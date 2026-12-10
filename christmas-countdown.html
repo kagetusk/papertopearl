@@ -55,18 +55,20 @@
       <img class="material-img" src="/img/occasions/christmas-countdown.svg" alt="Calendar showing 25 December" width="140" height="140">
       <p class="material-name" id="c-days">Fri 25 Dec</p>
       <p id="c-label">Friday 25 December 2026</p>
+      <button type="button" class="button" id="c-cal">Add a reminder to my calendar</button>
+      <p class="small muted" id="c-msg" role="status"></p>
     </div>
     <div class="ideas">
       <h2 class="h3">Christmas gift ideas</h2>
       <div class="gifts">
-<a class="gift" href="https://www.notonthehighstreet.com/search?term=personalised+christmas+bauble&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Personalised Christmas baubles</span><span class="gift-shop">See options at notonthehighstreet</span></a>
-<a class="gift" href="https://www.notonthehighstreet.com/search?term=stocking+fillers&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Stocking fillers</span><span class="gift-shop">See options at notonthehighstreet</span></a>
-<a class="gift" href="https://www.notonthehighstreet.com/search?term=christmas+eve+box&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Christmas Eve boxes</span><span class="gift-shop">See options at notonthehighstreet</span></a>
-<a class="gift" href="https://www.amazon.co.uk/s?k=advent+calendar&amp;tag=lordlibidan-21" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Advent calendars</span><span class="gift-shop">See options at Amazon</span></a>
-<a class="gift" href="https://www.amazon.co.uk/s?k=christmas+jumper&amp;tag=lordlibidan-21" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Christmas jumpers</span><span class="gift-shop">See options at Amazon</span></a>
-<a class="gift" href="https://www.amazon.co.uk/s?k=secret+santa+gifts+under+10&amp;tag=lordlibidan-21" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Secret Santa gifts</span><span class="gift-shop">See options at Amazon</span></a>
+<a class="gift" href="https://www.notonthehighstreet.com/search?term=personalised+christmas+bauble&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Personalised Christmas baubles</span><span class="gift-shop">Shop at notonthehighstreet</span></a>
+<a class="gift" href="https://www.notonthehighstreet.com/search?term=stocking+fillers&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Stocking fillers</span><span class="gift-shop">Shop at notonthehighstreet</span></a>
+<a class="gift" href="https://www.notonthehighstreet.com/search?term=christmas+eve+box&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Christmas Eve boxes</span><span class="gift-shop">Shop at notonthehighstreet</span></a>
+<a class="gift" href="https://www.amazon.co.uk/s?k=advent+calendar&amp;tag=lordlibidan-21" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Advent calendars</span><span class="gift-shop">Shop at Amazon</span></a>
+<a class="gift" href="https://www.amazon.co.uk/s?k=christmas+jumper&amp;tag=lordlibidan-21" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Christmas jumpers</span><span class="gift-shop">Shop at Amazon</span></a>
+<a class="gift" href="https://www.amazon.co.uk/s?k=secret+santa+gifts+under+10&amp;tag=lordlibidan-21" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Secret Santa gifts</span><span class="gift-shop">Shop at Amazon</span></a>
       </div>
-      <p class="small muted">We may earn a commission if you buy through these links. It never changes the price you pay.</p>
+      <p class="small muted">We may earn a commission if you buy through these links. It never changes the price you pay. <a href="/about#gift-ideas">How we choose gift ideas</a>.</p>
       
     </div>
   </div>
@@ -76,10 +78,13 @@
   <h2>How the date is worked out</h2>
   <p>Christmas Day is always 25 December, with Christmas Eve on the 24th and Boxing Day on the 26th. When Christmas Day or Boxing Day falls on a weekend, the UK bank holiday moves to the next weekday.</p>
   <h2>Christmas Eve, Christmas Day and Boxing Day: which day of the week?</h2>
+  <p class="muted">The last two years are included for reference.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th scope="col">Year</th><th scope="col">Christmas Eve</th><th scope="col">Christmas Day</th><th scope="col">Boxing Day</th></tr></thead>
       <tbody>
+<tr><th scope="row">2024</th><td>Tuesday</td><td>Wednesday</td><td>Thursday</td></tr>
+<tr><th scope="row">2025</th><td>Wednesday</td><td>Thursday</td><td>Friday</td></tr>
 <tr><th scope="row">2026</th><td>Thursday</td><td>Friday</td><td>Saturday</td></tr>
 <tr><th scope="row">2027</th><td>Friday</td><td>Saturday</td><td>Sunday</td></tr>
 <tr><th scope="row">2028</th><td>Sunday</td><td>Monday</td><td>Tuesday</td></tr>
@@ -112,6 +117,29 @@ if (next) {
   document.getElementById("c-days").textContent = days === 0 ? "Today" : days + (days === 1 ? " day" : " days");
   document.getElementById("c-label").textContent = days === 0 ? "It's Christmas today." : "to go until " + next.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
+function downloadIcs(name, date, title, desc, yearly) {
+  const p = (n) => String(n).padStart(2, "0");
+  const day = (d) => d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  const end = new Date(date); end.setDate(end.getDate() + 1);
+  const now = new Date();
+  const stamp = now.getUTCFullYear() + p(now.getUTCMonth() + 1) + p(now.getUTCDate()) + "T" + p(now.getUTCHours()) + p(now.getUTCMinutes()) + "00Z";
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Paper to Pearl//Reminder//EN", "BEGIN:VEVENT",
+    "UID:" + day(date) + "-" + Math.random().toString(36).slice(2) + "@papertopearl.co.uk", "DTSTAMP:" + stamp,
+    "DTSTART;VALUE=DATE:" + day(date), "DTEND;VALUE=DATE:" + day(end), "SUMMARY:" + title,
+    "DESCRIPTION:" + desc];
+  if (yearly) lines.push("RRULE:FREQ=YEARLY");
+  lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + title + " is in a week", "TRIGGER:-P7D", "END:VALARM", "END:VEVENT", "END:VCALENDAR");
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+document.getElementById("c-cal").addEventListener("click", () => {
+  if (!next) return;
+  downloadIcs("christmas-countdown.ics", next, "Christmas", "Gift ideas and the date for next year: https://papertopearl.co.uk/christmas-countdown", false);
+  document.getElementById("c-msg").textContent = "Calendar file made. Open it to add a reminder a week before.";
+});
 </script>
 
 </main>

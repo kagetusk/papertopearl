@@ -55,18 +55,20 @@
       <img class="material-img" src="/img/occasions/valentines-day.svg" alt="Calendar showing 14 February" width="140" height="140">
       <p class="material-name" id="c-days">Sun 14 Feb</p>
       <p id="c-label">Sunday 14 February 2027</p>
+      <button type="button" class="button" id="c-cal">Add a reminder to my calendar</button>
+      <p class="small muted" id="c-msg" role="status"></p>
     </div>
     <div class="ideas">
       <h2 class="h3">Valentine&#x27;s Day gift ideas</h2>
       <div class="gifts">
-<a class="gift" href="https://www.notonthehighstreet.com/search?term=personalised+couple+gift&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Personalised couple gifts</span><span class="gift-shop">See options at notonthehighstreet</span></a>
-<a class="gift" href="https://www.notonthehighstreet.com/search?term=red+roses+delivery&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Red roses delivered</span><span class="gift-shop">See options at notonthehighstreet</span></a>
-<a class="gift" href="https://www.notonthehighstreet.com/search?term=personalised+love+book&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Love letter and memory books</span><span class="gift-shop">See options at notonthehighstreet</span></a>
-<a class="gift" href="https://www.notonthehighstreet.com/search?term=luxury+chocolate+gift&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Chocolate gifts</span><span class="gift-shop">See options at notonthehighstreet</span></a>
-<a class="gift" href="https://www.amazon.co.uk/s?k=valentines+necklace+for+her&amp;tag=lordlibidan-21" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Jewellery for her</span><span class="gift-shop">See options at Amazon</span></a>
-<a class="gift" href="https://www.amazon.co.uk/s?k=valentines+gift+for+him&amp;tag=lordlibidan-21" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Gifts for him</span><span class="gift-shop">See options at Amazon</span></a>
+<a class="gift" href="https://www.notonthehighstreet.com/search?term=personalised+couple+gift&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Personalised couple gifts</span><span class="gift-shop">Shop at notonthehighstreet</span></a>
+<a class="gift" href="https://www.notonthehighstreet.com/search?term=red+roses+delivery&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Red roses delivered</span><span class="gift-shop">Shop at notonthehighstreet</span></a>
+<a class="gift" href="https://www.notonthehighstreet.com/search?term=personalised+love+book&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Love letter and memory books</span><span class="gift-shop">Shop at notonthehighstreet</span></a>
+<a class="gift" href="https://www.notonthehighstreet.com/search?term=luxury+chocolate+gift&amp;awinmid=18484&amp;awinaffid=538429" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Chocolate gifts</span><span class="gift-shop">Shop at notonthehighstreet</span></a>
+<a class="gift" href="https://www.amazon.co.uk/s?k=valentines+necklace+for+her&amp;tag=lordlibidan-21" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Jewellery for her</span><span class="gift-shop">Shop at Amazon</span></a>
+<a class="gift" href="https://www.amazon.co.uk/s?k=valentines+gift+for+him&amp;tag=lordlibidan-21" rel="sponsored nofollow noopener" target="_blank"><span class="gift-name">Gifts for him</span><span class="gift-shop">Shop at Amazon</span></a>
       </div>
-      <p class="small muted">We may earn a commission if you buy through these links. It never changes the price you pay.</p>
+      <p class="small muted">We may earn a commission if you buy through these links. It never changes the price you pay. <a href="/about#gift-ideas">How we choose gift ideas</a>.</p>
       <p class="small"><a href="/#finder">If it&#x27;s also near your wedding anniversary, the anniversary finder gives you a theme.</a></p>
     </div>
   </div>
@@ -76,10 +78,13 @@
   <h2>How the date is worked out</h2>
   <p>Valentine&#x27;s Day is always 14 February. The day of the week changes each year, which is worth knowing if you&#x27;re booking a table or a weekend away.</p>
   <h2>Valentine&#x27;s Day dates for the next five years</h2>
+  <p class="muted">The last two years are at the top for reference.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th scope="col">Year</th><th scope="col">UK date</th></tr></thead>
       <tbody>
+<tr><th scope="row">2025</th><td>Friday 14 February 2025</td></tr>
+<tr><th scope="row">2026</th><td>Saturday 14 February 2026</td></tr>
 <tr><th scope="row">2027</th><td>Sunday 14 February 2027</td></tr>
 <tr><th scope="row">2028</th><td>Monday 14 February 2028</td></tr>
 <tr><th scope="row">2029</th><td>Wednesday 14 February 2029</td></tr>
@@ -112,6 +117,29 @@ if (next) {
   document.getElementById("c-days").textContent = days === 0 ? "Today" : days + (days === 1 ? " day" : " days");
   document.getElementById("c-label").textContent = days === 0 ? "It's Valentine&#x27;s Day today." : "to go until " + next.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
+function downloadIcs(name, date, title, desc, yearly) {
+  const p = (n) => String(n).padStart(2, "0");
+  const day = (d) => d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  const end = new Date(date); end.setDate(end.getDate() + 1);
+  const now = new Date();
+  const stamp = now.getUTCFullYear() + p(now.getUTCMonth() + 1) + p(now.getUTCDate()) + "T" + p(now.getUTCHours()) + p(now.getUTCMinutes()) + "00Z";
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Paper to Pearl//Reminder//EN", "BEGIN:VEVENT",
+    "UID:" + day(date) + "-" + Math.random().toString(36).slice(2) + "@papertopearl.co.uk", "DTSTAMP:" + stamp,
+    "DTSTART;VALUE=DATE:" + day(date), "DTEND;VALUE=DATE:" + day(end), "SUMMARY:" + title,
+    "DESCRIPTION:" + desc];
+  if (yearly) lines.push("RRULE:FREQ=YEARLY");
+  lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + title + " is in a week", "TRIGGER:-P7D", "END:VALARM", "END:VEVENT", "END:VCALENDAR");
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+document.getElementById("c-cal").addEventListener("click", () => {
+  if (!next) return;
+  downloadIcs("valentines-day.ics", next, "Valentine's Day", "Gift ideas and the date for next year: https://papertopearl.co.uk/valentines-day", false);
+  document.getElementById("c-msg").textContent = "Calendar file made. Open it to add a reminder a week before.";
+});
 </script>
 
 </main>
