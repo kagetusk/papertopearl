@@ -42,6 +42,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
   - Data lives in `tools/anniversaries.py` and `tools/birthstones.py`.
   - `python3 tools/build.py` regenerates every HTML page, `sitemap.xml`, `robots.txt` and `CNAME`. Never hand-edit the generated HTML; change the data or the build script and rebuild.
   - `style.css` is the shared stylesheet.
+  - `tools/art.py` draws every image as original SVG: the logo, favicon, gemstones (`img/gems/`) and anniversary materials (`img/materials/`). The build writes them out.
 
 ## Affiliates
 
@@ -79,6 +80,7 @@ Check search volume in Semrush (UK database, `phrase_these`, cheap) before addin
 - **Writing style:** plain, friendly, direct British English. Never use em dashes or en dashes. Avoid AI writing tells (forced groups of three, "not X but Y", inflated significance, filler closers).
 - **Names:** never use "Lord Libidan" or "Rhys Turton" publicly on the site or in promotion. The Amazon tag is the one exception Rhys approved.
 - **Health and money advice:** none. No pet food, medication or health calculators.
+- **Images:** original illustrations only, drawn in `tools/art.py` in the same flat style. No photos or images copied from other sites, shops or image searches.
 - **Accessibility:** real buttons and links, labels, colour contrast 4.5:1, works at phone width.
 - **Testing before every push:** rebuild, check every new page loads with no JavaScript errors, the tool works, and the page has no dashes.
 

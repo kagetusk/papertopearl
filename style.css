@@ -91,3 +91,12 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(31,42,68,.25); margin-right: 8px; vertical-align: -1px; }
 .swatch.big { width: 30px; height: 30px; margin-right: 12px; vertical-align: 4px; }
 .faq { margin-top: 48px; }
+
+main { padding-bottom: 72px; }
+.wordmark { font-family: var(--serif); font-size: 28px; letter-spacing: .01em; }
+.wordmark em { font-style: italic; color: var(--plum); font-size: .82em; padding: 0 1px; }
+.hero-grid img { display: block; margin: 0 auto 4px; width: 56px; height: 56px; }
+.material-img { display: block; width: 140px; height: 140px; margin: -8px 0 8px -10px; }
+.with-img { display: flex; align-items: center; gap: 12px; }
+.with-img img { flex: none; }
+td { vertical-align: middle; }

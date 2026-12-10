@@ -11,6 +11,19 @@ from urllib.parse import quote_plus
 sys.path.insert(0, os.path.dirname(__file__))
 from anniversaries import YEARS  # noqa: E402
 from birthstones import MONTHS  # noqa: E402
+import art  # noqa: E402
+
+
+def slug(name):
+    return name.lower().replace(" ", "-")
+
+
+def mat_img(mat):
+    return f"/img/materials/{slug(mat)}.svg"
+
+
+def gem_img(stone):
+    return f"/img/gems/{slug(stone)}.svg"
 
 SITE = "https://papertopearl.co.uk"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -37,11 +50,11 @@ def shop_link(shop, term):
     return url, "notonthehighstreet"
 
 
-HEADER = """<header class="site-header">
+HEADER_TMPL = """<header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="/">
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="15" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="20" cy="17" r="6" fill="#EDE8F3" stroke="currentColor" stroke-width="1.8"/></svg>
-      <span>Paper to Pearl</span>
+      LOGO_MARK
+      <span class="wordmark">Paper <em>to</em> Pearl</span>
     </a>
     <nav aria-label="Main">
       <a href="/#finder">Anniversary gift finder</a>
@@ -51,6 +64,8 @@ HEADER = """<header class="site-header">
     </nav>
   </div>
 </header>"""
+
+HEADER = HEADER_TMPL.replace("LOGO_MARK", art.logo_mark(40))
 
 FOOTER = """<footer class="site-footer">
   <div class="wrap footer-row">
@@ -113,7 +128,7 @@ def build_index():
         for label, shop, term in gifts:
             url, shop_name = shop_link(shop, term)
             g.append({"label": label, "url": url, "shop": shop_name})
-        years_json.append({"y": y, "m": mat, "alt": alt, "meaning": meaning, "gifts": g})
+        years_json.append({"y": y, "m": mat, "alt": alt, "meaning": meaning, "img": mat_img(mat), "gifts": g})
 
     first = YEARS[0]
     buttons = "\n".join(
@@ -126,7 +141,7 @@ def build_index():
         ideas = ", ".join(esc(g[0]) for g in gifts)
         alt_html = f'<br><span class="alt">{esc(alt)}</span>' if alt else ""
         rows.append(
-            f'<tr id="year-{y}"><th scope="row">{y}</th><td><strong>{esc(mat)}</strong>{alt_html}</td><td>{ideas}</td></tr>'
+            f'<tr id="year-{y}"><th scope="row">{y}</th><td><div class="with-img"><img src="{mat_img(mat)}" alt="" width="36" height="36" loading="lazy"><span><strong>{esc(mat)}</strong>{alt_html}</span></div></td><td>{ideas}</td></tr>'
         )
 
     faq = [
@@ -160,8 +175,8 @@ def build_index():
     <a class="button" href="#finder">Find the gift</a>
   </div>
   <div class="hero-grid" aria-hidden="true">
-    <div><b>1</b><span>Paper</span></div><div class="tint"><b>5</b><span>Wood</span></div><div><b>10</b><span>Tin</span></div>
-    <div class="tint"><b>25</b><span>Silver</span></div><div class="pearl"><b>30</b><span>Pearl</span></div><div class="tint"><b>50</b><span>Gold</span></div>
+    <div><img src="/img/materials/paper.svg" alt="" width="64" height="64"><b>1</b><span>Paper</span></div><div class="tint"><img src="/img/materials/wood.svg" alt="" width="64" height="64"><b>5</b><span>Wood</span></div><div><img src="/img/materials/tin.svg" alt="" width="64" height="64"><b>10</b><span>Tin</span></div>
+    <div class="tint"><img src="/img/materials/silver.svg" alt="" width="64" height="64"><b>25</b><span>Silver</span></div><div class="pearl"><img src="/img/materials/pearl.svg" alt="" width="64" height="64"><b>30</b><span>Pearl</span></div><div class="tint"><img src="/img/materials/gold.svg" alt="" width="64" height="64"><b>50</b><span>Gold</span></div>
   </div>
 </section>
 
@@ -175,6 +190,7 @@ def build_index():
     <div class="result" aria-live="polite">
       <div class="material">
         <p class="eyebrow" id="r-year">Year {first[0]}</p>
+        <img class="material-img" id="r-img" src="{mat_img(first[1])}" alt="Illustration of {esc(first[1].lower())}" width="140" height="140">
         <p class="material-name" id="r-material">{esc(first[1])}</p>
         <p class="alt" id="r-alt"></p>
         <p id="r-meaning">{esc(first[3])}</p>
@@ -223,6 +239,7 @@ function show(year) {{
   if (!d) return;
   $("r-year").textContent = "Year " + d.y;
   $("r-material").textContent = d.m;
+  $("r-img").src = d.img; $("r-img").alt = "Illustration of " + d.m.toLowerCase();
   $("r-alt").textContent = d.alt;
   $("r-meaning").textContent = d.meaning;
   $("r-ideas-title").textContent = "Gift ideas for " + d.m.toLowerCase();
@@ -257,7 +274,7 @@ def build_birthstones():
         for label, shop, term in gifts:
             url, shop_name = shop_link(shop, term)
             g.append({"label": label, "url": url, "shop": shop_name})
-        months_json.append({"month": month, "stone": stone, "alt": alt, "colour": colour, "hex": hexv, "note": note, "gifts": g})
+        months_json.append({"month": month, "stone": stone, "alt": alt, "colour": colour, "img": gem_img(stone), "note": note, "gifts": g})
 
     first = MONTHS[0]
     buttons = "\n".join(
@@ -268,7 +285,7 @@ def build_birthstones():
     for month, stone, alt, colour, hexv, note, gifts in MONTHS:
         rows.append(
             f'<tr id="{month.lower()}"><th scope="row">{month}</th>'
-            f'<td><span class="swatch" style="background:{hexv}" aria-hidden="true"></span><strong>{esc(stone)}</strong></td>'
+            f'<td><div class="with-img"><img src="{gem_img(stone)}" alt="" width="36" height="36" loading="lazy"><strong>{esc(stone)}</strong></div></td>'
             f'<td>{esc(alt) if alt else "None"}</td><td>{esc(colour)}</td></tr>'
         )
     faq = [
@@ -299,7 +316,8 @@ def build_birthstones():
     <div class="result" aria-live="polite">
       <div class="material">
         <p class="eyebrow" id="b-month">{first[0]}</p>
-        <p class="material-name"><span class="swatch big" id="b-swatch" style="background:{first[4]}" aria-hidden="true"></span><span id="b-stone">{esc(first[1])}</span></p>
+        <img class="material-img" id="b-img" src="{gem_img(first[1])}" alt="Illustration of a {esc(first[1].lower())}" width="140" height="140">
+        <p class="material-name"><span id="b-stone">{esc(first[1])}</span></p>
         <p class="alt" id="b-alt"></p>
         <p id="b-colour">Colour: {esc(first[3])}</p>
         <p id="b-note">{esc(first[5])}</p>
@@ -341,7 +359,7 @@ function show(i) {{
   if (!d) return;
   $("b-month").textContent = d.month;
   $("b-stone").textContent = d.stone;
-  $("b-swatch").style.background = d.hex;
+  $("b-img").src = d.img; $("b-img").alt = "Illustration of a " + d.stone.toLowerCase();
   $("b-alt").textContent = d.alt ? "Alternatives: " + d.alt : "";
   $("b-colour").textContent = "Colour: " + d.colour;
   $("b-note").textContent = d.note;
@@ -412,12 +430,23 @@ def build_404():
     )
 
 
+def write_art():
+    for folder in ("img/gems", "img/materials"):
+        os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
+    for stone, fn in art.GEM_ART.items():
+        write(gem_img(stone).lstrip("/"), fn(slug(stone)))
+    for mat, fn in art.MATERIAL_ART.items():
+        write(mat_img(mat).lstrip("/"), fn(slug(mat)))
+    write("favicon.svg", art.favicon())
+
+
 def write(name, content):
     with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
         f.write(content)
 
 
 def main():
+    write_art()
     write("index.html", build_index())
     write("birthstones.html", build_birthstones())
     write("about.html", build_about())
