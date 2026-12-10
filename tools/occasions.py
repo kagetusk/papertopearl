@@ -1,0 +1,153 @@
+"""UK gift occasions: how each date is worked out, page copy and gift ideas.
+
+Dates are calculated, never typed in, so the pages stay right every year.
+Gift tuples are (label, shop, search term), the same as anniversaries.py.
+"""
+import datetime
+
+
+def easter(year):
+    """Western (Gregorian) Easter Sunday, anonymous Gregorian algorithm."""
+    a = year % 19
+    b, c = divmod(year, 100)
+    d, e = divmod(b, 4)
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    day = ((h + l - 7 * m + 114) % 31) + 1
+    return datetime.date(year, month, day)
+
+
+def mothering_sunday(year):
+    """UK Mother's Day: the fourth Sunday of Lent, three weeks before Easter Sunday."""
+    return easter(year) - datetime.timedelta(days=21)
+
+
+def nth_sunday(year, month, n):
+    d = datetime.date(year, month, 1)
+    d += datetime.timedelta(days=(6 - d.weekday()) % 7)
+    return d + datetime.timedelta(weeks=n - 1)
+
+
+def fathers_day(year):
+    """UK Father's Day: the third Sunday in June."""
+    return nth_sunday(year, 6, 3)
+
+
+def us_mothers_day(year):
+    return nth_sunday(year, 5, 2)
+
+
+OCCASIONS = [
+    {
+        "key": "mothers-day",
+        "name": "Mother's Day",
+        "short": "Mother's Day",
+        "date": mothering_sunday,
+        "accent": "#C25B78",
+        "title": "When Is Mother's Day {year} in the UK? Date and Countdown",
+        "description": "Mother's Day in the UK is on {date_long}. See the UK date for the next five years, a live countdown and gift ideas for mum.",
+        "h1": "When is Mother's Day {year} in the UK?",
+        "answer": "Mother's Day (Mothering Sunday) in the UK is on <strong>{date_long}</strong>.",
+        "rule": "In the UK, Mother's Day is Mothering Sunday: the fourth Sunday of Lent, which is always exactly three weeks before Easter Sunday. Easter moves every year, so Mother's Day moves with it and can fall anywhere from early March to early April.",
+        "extra": [
+            ("Why the UK date is different from the US",
+             "The US, Canada, Australia and many other countries celebrate Mother's Day on the second Sunday in May. If your mum lives abroad, check which date she goes by. The UK and Ireland both use Mothering Sunday."),
+            ("Where Mothering Sunday comes from",
+             "It grew out of an older church custom of returning to your home or \"mother\" church in the middle of Lent. Over time it became a day for visiting and thanking mothers, and later took on the Mother's Day name."),
+        ],
+        "show_us": True,
+        "gifts": [
+            ("Flowers delivered", "noths", "mothers day flowers"),
+            ("Personalised gifts for mum", "noths", "personalised mum gift"),
+            ("Afternoon tea gifts", "noths", "afternoon tea gift"),
+            ("Birthstone jewellery", "noths", "birthstone necklace"),
+            ("Pamper gift sets", "amazon", "pamper gift set for women"),
+            ("Mother's Day cards", "amazon", "mothers day card"),
+        ],
+        "related_note": "Her birthstone makes an easy personal touch.",
+    },
+    {
+        "key": "fathers-day",
+        "name": "Father's Day",
+        "short": "Father's Day",
+        "date": fathers_day,
+        "accent": "#2F5FA7",
+        "title": "When Is Father's Day {year} in the UK? Date and Countdown",
+        "description": "Father's Day in the UK is on {date_long}. See the UK date for the next five years, a live countdown and gift ideas for dad.",
+        "h1": "When is Father's Day {year} in the UK?",
+        "answer": "Father's Day in the UK is on <strong>{date_long}</strong>.",
+        "rule": "Father's Day in the UK is always the third Sunday in June, so it falls somewhere between 15 and 21 June.",
+        "extra": [
+            ("Is it the same date in other countries?",
+             "The US, Canada and Ireland use the same third Sunday in June. Australia and New Zealand celebrate on the first Sunday in September, so check if your dad lives there."),
+        ],
+        "show_us": False,
+        "gifts": [
+            ("Personalised gifts for dad", "noths", "personalised dad gift"),
+            ("Beer and gin gifts", "noths", "beer gift set"),
+            ("Engraved wallets", "noths", "engraved wallet"),
+            ("Gardening gifts", "noths", "gardening gift"),
+            ("Grooming kits", "amazon", "mens grooming kit"),
+            ("Father's Day cards", "amazon", "fathers day card"),
+        ],
+        "related_note": None,
+    },
+    {
+        "key": "valentines-day",
+        "name": "Valentine's Day",
+        "short": "Valentine's Day",
+        "date": lambda y: datetime.date(y, 2, 14),
+        "accent": "#B0153A",
+        "title": "When Is Valentine's Day {year}? Date, Day of the Week and Countdown",
+        "description": "Valentine's Day {year} is on {date_long}. See which day of the week it falls on for the next five years, a live countdown and gift ideas.",
+        "h1": "When is Valentine's Day {year}?",
+        "answer": "Valentine's Day {year} is on <strong>{date_long}</strong>.",
+        "rule": "Valentine's Day is always 14 February. The day of the week changes each year, which is worth knowing if you're booking a table or a weekend away.",
+        "extra": [
+            ("Is Valentine's Day only for couples?",
+             "No. Plenty of people send cards to friends, or \"Galentine's\" gifts, and children often swap cards at school."),
+        ],
+        "show_us": False,
+        "gifts": [
+            ("Personalised couple gifts", "noths", "personalised couple gift"),
+            ("Red roses delivered", "noths", "red roses delivery"),
+            ("Love letter and memory books", "noths", "personalised love book"),
+            ("Chocolate gifts", "noths", "luxury chocolate gift"),
+            ("Jewellery for her", "amazon", "valentines necklace for her"),
+            ("Gifts for him", "amazon", "valentines gift for him"),
+        ],
+        "related_note": "If it's also near your wedding anniversary, the anniversary finder gives you a theme.",
+    },
+    {
+        "key": "christmas-countdown",
+        "name": "Christmas",
+        "short": "Christmas",
+        "date": lambda y: datetime.date(y, 12, 25),
+        "accent": "#2E7D4F",
+        "title": "How Many Days Until Christmas? Live UK Christmas Countdown",
+        "description": "A live countdown to Christmas Day, {date_long}, with the days of the week for Christmas Eve, Christmas Day and Boxing Day for the next five years.",
+        "h1": "How many days until Christmas?",
+        "answer": "Christmas Day is on <strong>{date_long}</strong>.",
+        "rule": "Christmas Day is always 25 December, with Christmas Eve on the 24th and Boxing Day on the 26th. When Christmas Day or Boxing Day falls on a weekend, the UK bank holiday moves to the next weekday.",
+        "extra": [
+            ("When should I post Christmas cards and presents?",
+             "Royal Mail publishes its last recommended posting dates each autumn, and they change every year. Check its website before you send anything, especially to addresses abroad."),
+        ],
+        "show_us": False,
+        "christmas_table": True,
+        "gifts": [
+            ("Personalised Christmas baubles", "noths", "personalised christmas bauble"),
+            ("Stocking fillers", "noths", "stocking fillers"),
+            ("Christmas Eve boxes", "noths", "christmas eve box"),
+            ("Advent calendars", "amazon", "advent calendar"),
+            ("Christmas jumpers", "amazon", "christmas jumper"),
+            ("Secret Santa gifts", "amazon", "secret santa gifts under 10"),
+        ],
+        "related_note": None,
+    },
+]

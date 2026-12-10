@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Paper to Pearl</title>
+  <link>https://papertopearl.co.uk/</link>
+  <atom:link href="https://papertopearl.co.uk/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Free UK gift tools: anniversary gifts by year, birthstones, occasion dates and more.</description>
+  <language>en-gb</language>
+  <item>
+    <title>Anniversary gift finder</title>
+    <link>https://papertopearl.co.uk/</link>
+    <guid isPermaLink="true">https://papertopearl.co.uk/</guid>
+    <description>The traditional UK gift for every wedding anniversary, 1st to 70th, with gift ideas.</description>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 +0000</pubDate>
+    <enclosure url="https://papertopearl.co.uk/img/pins/home.png" type="image/png" length="0"/>
+    <media:content url="https://papertopearl.co.uk/img/pins/home.png" medium="image" type="image/png"/>
+  </item>
+  <item>
+    <title>Birthstone finder</title>
+    <link>https://papertopearl.co.uk/birthstones</link>
+    <guid isPermaLink="true">https://papertopearl.co.uk/birthstones</guid>
+    <description>Every month&#x27;s stone, its colour and its alternatives, with gift ideas.</description>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 +0000</pubDate>
+    <enclosure url="https://papertopearl.co.uk/img/pins/birthstones.png" type="image/png" length="0"/>
+    <media:content url="https://papertopearl.co.uk/img/pins/birthstones.png" medium="image" type="image/png"/>
+  </item>
+  <item>
+    <title>When is Mother&#x27;s Day?</title>
+    <link>https://papertopearl.co.uk/mothers-day</link>
+    <guid isPermaLink="true">https://papertopearl.co.uk/mothers-day</guid>
+    <description>The UK date for the next five years, a live countdown and gift ideas.</description>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 +0000</pubDate>
+    <enclosure url="https://papertopearl.co.uk/img/pins/mothers-day.png" type="image/png" length="0"/>
+    <media:content url="https://papertopearl.co.uk/img/pins/mothers-day.png" medium="image" type="image/png"/>
+  </item>
+  <item>
+    <title>When is Father&#x27;s Day?</title>
+    <link>https://papertopearl.co.uk/fathers-day</link>
+    <guid isPermaLink="true">https://papertopearl.co.uk/fathers-day</guid>
+    <description>The UK date for the next five years, a live countdown and gift ideas.</description>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 +0000</pubDate>
+    <enclosure url="https://papertopearl.co.uk/img/pins/fathers-day.png" type="image/png" length="0"/>
+    <media:content url="https://papertopearl.co.uk/img/pins/fathers-day.png" medium="image" type="image/png"/>
+  </item>
+  <item>
+    <title>When is Valentine&#x27;s Day?</title>
+    <link>https://papertopearl.co.uk/valentines-day</link>
+    <guid isPermaLink="true">https://papertopearl.co.uk/valentines-day</guid>
+    <description>Which day of the week 14 February falls on, a live countdown and gift ideas.</description>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 +0000</pubDate>
+    <enclosure url="https://papertopearl.co.uk/img/pins/valentines-day.png" type="image/png" length="0"/>
+    <media:content url="https://papertopearl.co.uk/img/pins/valentines-day.png" medium="image" type="image/png"/>
+  </item>
+  <item>
+    <title>Christmas countdown</title>
+    <link>https://papertopearl.co.uk/christmas-countdown</link>
+    <guid isPermaLink="true">https://papertopearl.co.uk/christmas-countdown</guid>
+    <description>Days until Christmas, and which days Christmas Eve, Christmas Day and Boxing Day fall on.</description>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 +0000</pubDate>
+    <enclosure url="https://papertopearl.co.uk/img/pins/christmas-countdown.png" type="image/png" length="0"/>
+    <media:content url="https://papertopearl.co.uk/img/pins/christmas-countdown.png" medium="image" type="image/png"/>
+  </item>
+</channel>
+</rss>

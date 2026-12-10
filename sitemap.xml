@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://papertopearl.co.uk/</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://papertopearl.co.uk/birthstones.html</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://papertopearl.co.uk/about.html</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://papertopearl.co.uk/privacy.html</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://papertopearl.co.uk/birthstones</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://papertopearl.co.uk/mothers-day</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://papertopearl.co.uk/fathers-day</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://papertopearl.co.uk/valentines-day</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://papertopearl.co.uk/christmas-countdown</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://papertopearl.co.uk/about</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://papertopearl.co.uk/privacy</loc><lastmod>2026-12-10</lastmod></url>
 </urlset>

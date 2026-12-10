@@ -42,7 +42,14 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
   - Data lives in `tools/anniversaries.py` and `tools/birthstones.py`.
   - `python3 tools/build.py` regenerates every HTML page, `sitemap.xml`, `robots.txt` and `CNAME`. Never hand-edit the generated HTML; change the data or the build script and rebuild.
   - `style.css` is the shared stylesheet.
-  - `tools/art.py` draws every image as original SVG: the logo, favicon, gemstones (`img/gems/`) and anniversary materials (`img/materials/`). The build writes them out.
+  - `tools/art.py` draws every image as original SVG: the logo, favicon, gemstones (`img/gems/`), anniversary materials (`img/materials/`) and occasion calendars (`img/occasions/`). The build writes them out.
+  - `tools/occasions.py` holds the occasion pages. Dates are calculated (Easter rule, nth Sunday), never typed in, and each page shows the next date from the build day, so the weekly rebuild keeps titles and dates current.
+  - `tools/cards.mjs` (Node and Playwright, run by the build) draws the share images (`img/share/`, 1200x630), Pinterest pins (`img/pins/`, 1000x1500) and printable PDFs (`printables/`). If Node is missing the build still works and keeps the old images.
+  - **Adding a page:** add it to `TOOLS` in `build.py` (path, file, image key, date added, name, blurb). That alone puts it in the sitemap, RSS feed, footer and every "More free gift tools" block. Call `card()` for its share and pin image, and pass `crumb=` and `img=` to `page()`.
+  - **URLs are clean:** link to `/birthstones`, not `/birthstones.html`. GitHub Pages serves the `.html` file at the clean path. Canonicals, sitemap and internal links all use the clean form.
+  - Fonts are self-hosted in `/fonts` (OFL licences included). Do not add Google Fonts back.
+  - `.github/workflows/indexnow.yml` pings IndexNow (Bing and others) after each push to `main` that changes a page. The key file is the 32 character `.txt` file in the root; do not delete it.
+  - `feed.xml` is an RSS feed of every tool page with its pin image, for Pinterest auto-publishing.
 
 ## Affiliates
 
@@ -57,18 +64,30 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 | Page | Target search | Added |
 |---|---|---|
 | `/` Anniversary gift finder and full UK list (1st to 70th) | anniversary gifts by year | 10 Dec 2026 |
-| `/birthstones.html` Birthstone finder and chart | birthstone by month | 10 Dec 2026 |
-| `/about.html`, `/privacy.html`, `/404.html` | n/a | 10 Dec 2026 |
+| `/birthstones` Birthstone finder and chart | birthstone by month | 10 Dec 2026 |
+| `/mothers-day` UK Mother's Day date and countdown | when is mothers day (110,000) | 10 Dec 2026 |
+| `/fathers-day` UK Father's Day date and countdown | when is fathers day (60,500) | 10 Dec 2026 |
+| `/valentines-day` Valentine's Day day of week and countdown | when is valentines day (22,200) | 10 Dec 2026 |
+| `/christmas-countdown` Christmas countdown | days until christmas (14,800) | 10 Dec 2026 |
+| `/about`, `/privacy`, `/404.html` | n/a | 10 Dec 2026 |
+| `/printables/*.pdf` Printable anniversary and birthstone charts | n/a | 10 Dec 2026 |
 
 ## Content backlog (build in this order)
 
-1. Birth flower finder (`/birth-flowers.html`): birth flower by month, 590 searches, difficulty 24.
-2. Personalised dog gifts guide (`/personalised-dog-gifts.html`): 2,400 searches, difficulty 11. Start of the pets section.
-3. Cat years to human years calculator (`/cat-years.html`): 12,100 searches, difficulty 21.
-4. Dog years to human years calculator (`/dog-years.html`): 9,900 searches, difficulty 39.
-5. Secret Santa picker (`/secret-santa.html`): build in time for October 2027; mostly seasonal.
-6. One guide per anniversary year with real search demand, starting with paper (1st), wood (5th), tin (10th), silver (25th), ruby (40th), gold (50th).
-7. Occasion countdowns (days until Christmas, Mother's Day, Valentine's Day).
+Reordered 10 December 2026 from the SEO growth list (codes in brackets, full list in the project files at `seo/traffic-growth-ideas.md`). UK monthly searches and keyword difficulty (KD) from Semrush.
+
+1. Birth flower finder (`/birth-flowers`): birth flower by month, 590, KD 24. Include sections on flower meanings (1,900, KD 21) and "month flowers" (1,000, KD 13) on the same page, not separate pages (C7).
+2. Birthday profile tool (`/birthday`) (B2): enter a date, get the day of the week born, birthstone, birth flower and star sign, with gifts for each. "what day was i born" 1,000, KD 43. Needs item 1 first.
+3. Milestone birthday gift finder (`/milestone-birthday-gifts`) (B3): ONE tool page, pick an age (18, 21, 30, 40, 50, 60, 70, 80), see ideas and any UK traditions. 60th 14,800, 18th 12,100, 40th, 50th and 70th 8,100 each, KD 16 to 26. Do not make one page per age.
+4. Personalised dog gifts guide (`/personalised-dog-gifts`): 2,400, KD 11. Start of the pets section.
+5. Pet lover gift guides (C6): gifts for cat lovers (1,900, KD 19), gifts for dog lovers (1,900, KD 23), personalised cat gifts (590, KD 8). One a week.
+6. Anniversary year guides, by volume (C1): golden 50th (4,400), ruby 40th (3,600), paper 1st (2,900), silver 25th (2,400), pearl 30th (2,400), tin 10th (1,900), wood 5th (880). All KD 9 to 24. One a week.
+7. Life event gift guides, one a week: christening gifts (12,100, KD 22) (C3), new home gifts (9,900, KD 18) (C2), retirement gifts (8,100, KD 17) (C4), gifts for grandparents (3,600, KD 10) (C5). Each needs real information, such as UK traditions, not just a product list.
+8. Secret Santa picker (`/secret-santa`) plus a Secret Santa ideas section (4,400, KD 14) (C8): live by October 2027.
+9. On hold until Rhys decides: cat years and dog years calculators (12,100 and 9,900). Rhys questioned whether they fit a gift site. Do not build them until this file says so.
+10. Parked: star sign dates (27,100) and Chinese zodiac (22,200), KD 66 to 75. Too hard for now; star sign can be a section of item 2.
+
+Done 10 Dec 2026: occasion countdowns (B1), share images (A1), self-hosted fonts (A2), breadcrumbs (A3), clean URLs (A4), automatic related links (A5), shareable finder links (A6), IndexNow (A7), RSS feed and pin images (D1), printable charts (D3).
 
 Check search volume in Semrush (UK database, `phrase_these`, cheap) before adding anything not on this list.
 
@@ -94,6 +113,10 @@ Check search volume in Semrush (UK database, `phrase_these`, cheap) before addin
 - Tick "Enforce HTTPS" in GitHub Pages once the certificate is issued.
 - Add papertopearl.co.uk to the Amazon Associates website list.
 - Verify the site in Google Search Console and submit https://papertopearl.co.uk/sitemap.xml.
+- Bing Webmaster Tools: sign in and import the site from Search Console (A8).
+- Pinterest: make a free business account, claim papertopearl.co.uk, then add https://papertopearl.co.uk/feed.xml under auto-publish (D1). After that new pages pin themselves.
+- Cookieless analytics (E1): sign up for a free GoatCounter account and send Claude the site code. Claude then adds the script and a line to the privacy page.
+- Monthly (E2, about five minutes): paste the Search Console Pages and Queries tables into a Claude chat so titles and descriptions can be tuned.
 - Later, optionally: Google AdSense once the site has traffic (needs Rhys's identity and tax details).
 
 ## Budget

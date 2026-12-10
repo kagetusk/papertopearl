@@ -2,15 +2,19 @@
 
 Run from the repository root:  python3 tools/build.py
 """
+import datetime
 import html
 import json
 import os
+import shutil
+import subprocess
 import sys
 from urllib.parse import quote_plus
 
 sys.path.insert(0, os.path.dirname(__file__))
 from anniversaries import YEARS  # noqa: E402
 from birthstones import MONTHS  # noqa: E402
+from occasions import OCCASIONS  # noqa: E402
 import art  # noqa: E402
 
 
@@ -28,6 +32,28 @@ def gem_img(stone):
 SITE = "https://papertopearl.co.uk"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UPDATED = "2026-12-10"
+TODAY = datetime.date.today()  # occasion pages pick the next date from the build day
+
+# Every public page: clean path, file it is written to, share image key, date added.
+# Tool pages also carry a name and blurb for the "More free gift tools" blocks and the footer.
+TOOLS = [
+    {"path": "/", "file": "index.html", "img": "home", "added": "2026-12-10",
+     "name": "Anniversary gift finder", "blurb": "The traditional UK gift for every wedding anniversary, 1st to 70th, with gift ideas."},
+    {"path": "/birthstones", "file": "birthstones.html", "img": "birthstones", "added": "2026-12-10",
+     "name": "Birthstone finder", "blurb": "Every month's stone, its colour and its alternatives, with gift ideas."},
+] + [
+    {"path": "/" + o["key"], "file": o["key"] + ".html", "img": o["key"], "added": "2026-12-10",
+     "name": (o["name"] + " countdown") if o["key"] == "christmas-countdown" else ("When is " + o["name"] + "?"),
+     "blurb": {"christmas-countdown": "Days until Christmas, and which days Christmas Eve, Christmas Day and Boxing Day fall on.",
+               "valentines-day": "Which day of the week 14 February falls on, a live countdown and gift ideas."}.get(
+                   o["key"], "The UK date for the next five years, a live countdown and gift ideas.")}
+    for o in OCCASIONS
+]
+OTHER_PAGES = [
+    {"path": "/about", "file": "about.html", "img": "home", "added": "2026-12-10"},
+    {"path": "/privacy", "file": "privacy.html", "img": "home", "added": "2026-12-10"},
+]
+CARDS = []  # share and pin image jobs, filled while pages build, drawn by tools/cards.mjs
 
 # Affiliate settings. Leave empty until the IDs are confirmed.
 AMAZON_TAG = "lordlibidan-21"
@@ -59,24 +85,48 @@ HEADER_TMPL = """<header class="site-header">
     <nav aria-label="Main">
       <a href="/#finder">Anniversary gift finder</a>
       <a href="/#list">Full list by year</a>
-      <a href="/birthstones.html">Birthstones</a>
-      <a href="/about.html">About</a>
+      <a href="/birthstones">Birthstones</a>
+      <a href="/#tools">More tools</a>
+      <a href="/about">About</a>
     </nav>
   </div>
 </header>"""
 
 HEADER = HEADER_TMPL.replace("LOGO_MARK", art.logo_mark(40))
 
-FOOTER = """<footer class="site-footer">
+FOOTER_TOOLS = " ".join(f'<a href="{t["path"]}">{esc(t["name"])}</a>' for t in TOOLS)
+
+FOOTER = f"""<footer class="site-footer">
+  <div class="wrap footer-tools">
+    <nav aria-label="All tools"><span class="footer-label">Free tools:</span> {FOOTER_TOOLS}</nav>
+  </div>
   <div class="wrap footer-row">
     <p>Paper to Pearl is written and built with AI, using published traditions such as the UK anniversary list and the modern birthstone list. Lists differ a little between sources, so we show the common alternatives too. As an Amazon Associate we earn from qualifying purchases. We also earn commission on some notonthehighstreet links. It never changes what you pay.</p>
-    <nav aria-label="Footer"><a href="/about.html">About and how we make this site</a> <a href="/privacy.html">Privacy</a></nav>
+    <nav aria-label="Footer"><a href="/about">About and how we make this site</a> <a href="/privacy">Privacy</a> <a href="/feed.xml">RSS</a></nav>
   </div>
 </footer>"""
 
 
-def page(title, description, path, body, extra_head=""):
+def share_image(key):
+    """Use the page's own share image if it has been drawn, else the home one."""
+    rel = f"/img/share/{key}.png"
+    if not os.path.exists(os.path.join(ROOT, rel.lstrip("/"))):
+        rel = "/img/share/home.png"
+    return SITE + rel
+
+
+def page(title, description, path, body, extra_head="", crumb=None, img="home"):
+    """crumb: the page's short name for the breadcrumb. None on the home page."""
     canonical = SITE + path
+    image = share_image(img)
+    crumb_html = ""
+    if crumb:
+        crumb_html = (f'<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> '
+                      f'<span aria-current="page">{esc(crumb)}</span></nav>')
+        crumb_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": crumb, "item": canonical}]}
+        extra_head += '\n<script type="application/ld+json">' + json.dumps(crumb_ld) + "</script>"
     return f"""<!doctype html>
 <html lang="en-GB">
 <head>
@@ -90,23 +140,47 @@ def page(title, description, path, body, extra_head=""):
 <meta property="og:url" content="{canonical}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Paper to Pearl">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="{image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Paper to Pearl" href="{SITE}/feed.xml">
 {extra_head}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 {HEADER}
 <main id="main">
+{crumb_html}
 {body}
 </main>
 {FOOTER}
 </body>
 </html>
 """
+
+
+def related(current_path, heading="More free gift tools"):
+    cards = "\n".join(
+        f'    <a class="tool" href="{t["path"]}"><span class="tool-name">{esc(t["name"])}</span><span class="muted">{esc(t["blurb"])}</span></a>'
+        for t in TOOLS if t["path"] != current_path)
+    return f"""<section id="tools" class="wrap">
+  <h2>{esc(heading)}</h2>
+  <div class="tools">
+{cards}
+  </div>
+</section>"""
+
+
+def card(key, eyebrow, title, svg):
+    if any(c["key"] == key for c in CARDS):
+        return
+    CARDS.append({"key": key, "eyebrow": eyebrow, "title": title, "svg": svg})
 
 
 def gift_cards(gifts):
@@ -208,7 +282,7 @@ def build_index():
 
 <section id="list" class="wrap">
   <h2>Wedding anniversary gifts by year: the full UK list</h2>
-  <p class="muted">Every traditional anniversary material from the 1st to the 70th. Where sources disagree, the common alternative is underneath.</p>
+  <p class="muted">Every traditional anniversary material from the 1st to the 70th. Where sources disagree, the common alternative is underneath. <a href="/printables/anniversary-gifts-by-year.pdf">Download the printable chart (PDF)</a>.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th scope="col">Year</th><th scope="col">Material</th><th scope="col">Gift ideas</th></tr></thead>
@@ -219,12 +293,7 @@ def build_index():
   </div>
 </section>
 
-<section class="wrap">
-  <h2>More free gift tools</h2>
-  <div class="tools">
-    <a class="tool" href="/birthstones.html"><span class="tool-name">Birthstone finder</span><span class="muted">Every month's stone, its colour and its alternatives, with gift ideas.</span></a>
-  </div>
-</section>
+{related("/")}
 
 <section class="wrap faq">
   <h2>Common questions</h2>
@@ -253,7 +322,11 @@ function show(year) {{
   }}));
   document.querySelectorAll(".year").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.year) === year)));
 }}
-document.querySelectorAll(".year").forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.year))));
+document.querySelectorAll(".year").forEach((b) => b.addEventListener("click", () => {{
+  const y = Number(b.dataset.year);
+  show(y);
+  history.replaceState(null, "", "#year-" + y);
+}}));
 const fromHash = Number((location.hash.match(/^#year-(\\d+)$/) || [])[1]);
 if (fromHash) show(fromHash);
 </script>
@@ -264,6 +337,7 @@ if (fromHash) show(fromHash);
         "/",
         body,
         extra_head,
+        img="home",
     )
 
 
@@ -335,7 +409,7 @@ def build_birthstones():
 
 <section id="list" class="wrap">
   <h2>Birthstone chart by month</h2>
-  <p class="muted">The modern birthstone list used by UK and US jewellers, with the usual alternatives.</p>
+  <p class="muted">The modern birthstone list used by UK and US jewellers, with the usual alternatives. <a href="/printables/birthstones-by-month.pdf">Download the printable chart (PDF)</a>.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th scope="col">Month</th><th scope="col">Birthstone</th><th scope="col">Alternatives</th><th scope="col">Colour</th></tr></thead>
@@ -345,6 +419,8 @@ def build_birthstones():
     </table>
   </div>
 </section>
+
+{related("/birthstones")}
 
 <section class="wrap faq">
   <h2>Common questions</h2>
@@ -373,7 +449,11 @@ function show(i) {{
   }}));
   document.querySelectorAll(".month").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.i) === i)));
 }}
-document.querySelectorAll(".month").forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.i))));
+document.querySelectorAll(".month").forEach((b) => b.addEventListener("click", () => {{
+  const i = Number(b.dataset.i);
+  show(i);
+  history.replaceState(null, "", "#" + MONTHS[i].month.toLowerCase());
+}}));
 const h = location.hash.slice(1).toLowerCase();
 const hi = MONTHS.findIndex((m) => m.month.toLowerCase() === h);
 if (hi >= 0) show(hi);
@@ -382,9 +462,11 @@ if (hi >= 0) show(hi);
     return page(
         "Birthstones by Month: Chart, Colours and Gift Ideas | Paper to Pearl",
         "Find the birthstone for every month, from January garnet to December tanzanite, with colours, alternative stones and gift ideas.",
-        "/birthstones.html",
+        "/birthstones",
         body,
         extra_head,
+        crumb="Birthstones",
+        img="birthstones",
     )
 
 
@@ -402,36 +484,198 @@ def build_about():
   <p>Email <a href="mailto:kagetusk+papertopearl@gmail.com">kagetusk+papertopearl@gmail.com</a>.</p>
 </section>
 """
-    return page("About Paper to Pearl", "Who makes Paper to Pearl, how the site is made with AI, and how it earns money.", "/about.html", body)
+    return page("About Paper to Pearl", "Who makes Paper to Pearl, how the site is made with AI, and how it earns money.", "/about", body, crumb="About")
 
 
 def build_privacy():
     body = f"""
 <section class="wrap prose">
   <h1>Privacy</h1>
-  <p>Last updated {UPDATED}.</p>
+  <p>Last updated 10 December 2026.</p>
   <p>This site doesn't ask you for any personal information, has no accounts and sets no cookies of its own. The gift finder runs entirely in your browser.</p>
-  <p>The site is hosted on GitHub Pages, which may log technical information such as IP addresses for security. Fonts load from Google Fonts. When you click a link to Amazon or notonthehighstreet, those shops (and their affiliate partners) may set their own cookies to track the referral. Their own privacy policies apply once you're on their sites.</p>
+  <p>The site is hosted on GitHub Pages, which may log technical information such as IP addresses for security. Fonts are served from this site, not from Google. When you click a link to Amazon or notonthehighstreet, those shops (and their affiliate partners) may set their own cookies to track the referral. Their own privacy policies apply once you're on their sites.</p>
   <p>Questions: <a href="mailto:kagetusk+papertopearl@gmail.com">kagetusk+papertopearl@gmail.com</a>.</p>
 </section>
 """
-    return page("Privacy | Paper to Pearl", "Privacy information for Paper to Pearl.", "/privacy.html", body)
+    return page("Privacy | Paper to Pearl", "Privacy information for Paper to Pearl.", "/privacy", body, crumb="Privacy")
 
 
 def build_404():
     body = """
 <section class="wrap prose">
   <h1>That page doesn't exist</h1>
-  <p>Try the <a href="/#finder">anniversary gift finder</a> or the <a href="/#list">full list by year</a>.</p>
+  <p>Try the <a href="/#finder">anniversary gift finder</a>, the <a href="/#list">full list by year</a> or the <a href="/birthstones">birthstone finder</a>.</p>
 </section>
 """
     return page("Page not found | Paper to Pearl", "Page not found.", "/404.html", body).replace(
         '<link rel="canonical" href="https://papertopearl.co.uk/404.html">', '<meta name="robots" content="noindex">'
-    )
+    ).replace('<meta property="og:url" content="https://papertopearl.co.uk/404.html">\n', "")
+
+
+def fmt_long(d):
+    return f"{d.strftime('%A')} {d.day} {d.strftime('%B %Y')}"
+
+
+def fmt_short(d):
+    return f"{d.strftime('%a')} {d.day} {d.strftime('%b')}"
+
+
+def build_occasion(o):
+    upcoming = [o["date"](y) for y in range(TODAY.year, TODAY.year + 12)]
+    upcoming = [d for d in upcoming if d >= TODAY]
+    nxt = upcoming[0]
+    fill = {"year": nxt.year, "date_long": fmt_long(nxt)}
+    path = "/" + o["key"]
+
+    if o.get("christmas_table"):
+        head = '<th scope="col">Year</th><th scope="col">Christmas Eve</th><th scope="col">Christmas Day</th><th scope="col">Boxing Day</th>'
+        rows = []
+        for d in upcoming[:5]:
+            eve, box = d - datetime.timedelta(days=1), d + datetime.timedelta(days=1)
+            rows.append(f'<tr><th scope="row">{d.year}</th><td>{eve.strftime("%A")}</td><td>{d.strftime("%A")}</td><td>{box.strftime("%A")}</td></tr>')
+        table_title = "Christmas Eve, Christmas Day and Boxing Day: which day of the week?"
+    else:
+        us_head = '<th scope="col">US and most other countries</th>' if o.get("show_us") else ""
+        head = f'<th scope="col">Year</th><th scope="col">UK date</th>{us_head}'
+        rows = []
+        for d in upcoming[:5]:
+            us = f"<td>{fmt_long(__import__('occasions').us_mothers_day(d.year))}</td>" if o.get("show_us") else ""
+            rows.append(f'<tr><th scope="row">{d.year}</th><td>{fmt_long(d)}</td>{us}</tr>')
+        table_title = f"{o['name']} dates for the next five years"
+
+    extra = "\n".join(f"<h2>{esc(h)}</h2>\n<p>{esc(t)}</p>" for h, t in o["extra"])
+    note = ""
+    if o.get("related_note"):
+        target = "/birthstones" if o["key"] == "mothers-day" else "/#finder"
+        note = f'<p class="small"><a href="{target}">{esc(o["related_note"])}</a></p>'
+    dates_json = json.dumps([d.isoformat() for d in upcoming])
+    cal = art.calendar(nxt.strftime("%b"), str(nxt.day), o["accent"])
+    write(f"img/occasions/{o['key']}.svg", cal)
+    card(o["key"], "Free UK date and countdown", o["h1"].format(**fill), cal)
+
+    body = f"""
+<section class="wrap hero-small">
+  <p class="eyebrow">UK date and countdown</p>
+  <h1>{esc(o["h1"].format(**fill))}</h1>
+  <p class="lede">{o["answer"].format(**fill)}</p>
+</section>
+
+<section class="wrap">
+  <div class="panel countdown-panel">
+    <div class="material countdown">
+      <img class="material-img" src="/img/occasions/{o['key']}.svg" alt="Calendar showing {nxt.day} {nxt.strftime('%B')}" width="140" height="140">
+      <p class="material-name" id="c-days">{fmt_short(nxt)}</p>
+      <p id="c-label">{esc(fmt_long(nxt))}</p>
+    </div>
+    <div class="ideas">
+      <h2 class="h3">{esc(o["short"])} gift ideas</h2>
+      <div class="gifts">
+{gift_cards(o["gifts"])}
+      </div>
+      <p class="small muted">We may earn a commission if you buy through these links. It never changes the price you pay.</p>
+      {note}
+    </div>
+  </div>
+</section>
+
+<section class="wrap prose-wide">
+  <h2>How the date is worked out</h2>
+  <p>{esc(o["rule"])}</p>
+  <h2>{esc(table_title)}</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>{head}</tr></thead>
+      <tbody>
+{chr(10).join(rows)}
+      </tbody>
+    </table>
+  </div>
+  {extra}
+</section>
+
+{related(path)}
+
+<script>
+const DATES = {dates_json};
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const next = DATES.map((s) => {{ const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }}).find((d) => d >= today);
+if (next) {{
+  const days = Math.round((next - today) / 86400000);
+  document.getElementById("c-days").textContent = days === 0 ? "Today" : days + (days === 1 ? " day" : " days");
+  document.getElementById("c-label").textContent = days === 0 ? "It's {esc(o['short'])} today." : "to go until " + next.toLocaleDateString("en-GB", {{ weekday: "long", day: "numeric", month: "long", year: "numeric" }});
+}}
+</script>
+"""
+    return page(o["title"].format(**fill) + " | Paper to Pearl", o["description"].format(**fill), path, body,
+                crumb=o["name"] if o["key"] != "christmas-countdown" else "Christmas countdown", img=o["key"])
+
+
+def build_printables():
+    """Print-ready chart pages. tools/cards.mjs turns them into PDFs in /printables."""
+    style = """<style>@font-face{font-family:"Instrument Serif";src:url(FONTS/instrument-serif-latin-400-normal.woff2)}
+@font-face{font-family:Inter;src:url(FONTS/inter-latin-400-normal.woff2)}
+body{font:11pt/1.35 Inter,sans-serif;color:#1F2A44;margin:0}h1{font:400 30pt "Instrument Serif",serif;margin:0 0 4pt}
+p{margin:0 0 10pt;color:#4A5468}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:3.5pt 6pt;border-bottom:1px solid #E6E1D8}
+thead th{background:#F3EFE7}.foot{margin-top:10pt;font-size:9pt}</style>"""
+    rows = "".join(f"<tr><td>{y}</td><td>{esc(m)}</td><td>{esc(a) if a else ''}</td></tr>" for y, m, a, *_ in YEARS)
+    ann = (f"<!doctype html><html><head><meta charset=utf-8>{style}</head><body><h1>Anniversary gifts by year</h1>"
+           "<p>The traditional UK list, with common alternatives.</p>"
+           f"<table><thead><tr><th>Year</th><th>Material</th><th>Alternative</th></tr></thead><tbody>{rows}</tbody></table>"
+           "<p class=foot>Free gift finder at papertopearl.co.uk</p></body></html>")
+    rows = "".join(f"<tr><td>{m}</td><td>{esc(st)}</td><td>{esc(a) if a else 'None'}</td><td>{esc(c)}</td></tr>" for m, st, a, c, *_ in MONTHS)
+    bs = (f"<!doctype html><html><head><meta charset=utf-8>{style}</head><body><h1>Birthstones by month</h1>"
+          "<p>The modern birthstone list used by UK and US jewellers, with the usual alternatives.</p>"
+          f"<table><thead><tr><th>Month</th><th>Birthstone</th><th>Alternatives</th><th>Colour</th></tr></thead><tbody>{rows}</tbody></table>"
+          "<p class=foot>Free birthstone finder at papertopearl.co.uk/birthstones</p></body></html>")
+    return {"anniversary-gifts-by-year": ann, "birthstones-by-month": bs}
+
+
+def build_feed():
+    """RSS feed of every tool page, newest first, with its tall pin image. Pinterest can auto-pin from this."""
+    items = []
+    for t in sorted(TOOLS, key=lambda t: t["added"], reverse=True):
+        added = datetime.datetime.strptime(t["added"], "%Y-%m-%d").replace(hour=9, tzinfo=datetime.timezone.utc)
+        pin = f"{SITE}/img/pins/{t['img']}.png"
+        url = SITE + t["path"]
+        items.append(f"""  <item>
+    <title>{esc(t["name"])}</title>
+    <link>{url}</link>
+    <guid isPermaLink="true">{url}</guid>
+    <description>{esc(t["blurb"])}</description>
+    <pubDate>{added.strftime("%a, %d %b %Y %H:%M:%S +0000")}</pubDate>
+    <enclosure url="{pin}" type="image/png" length="0"/>
+    <media:content url="{pin}" medium="image" type="image/png"/>
+  </item>""")
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Paper to Pearl</title>
+  <link>{SITE}/</link>
+  <atom:link href="{SITE}/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Free UK gift tools: anniversary gifts by year, birthstones, occasion dates and more.</description>
+  <language>en-gb</language>
+{chr(10).join(items)}
+</channel>
+</rss>
+"""
+
+
+def draw_cards(printables):
+    """Write the card manifest and run tools/cards.mjs (needs Node and Playwright) to draw share images, pins and PDFs."""
+    os.makedirs(os.path.join(ROOT, "tools", "_out"), exist_ok=True)
+    for name, html_doc in printables.items():
+        write(f"tools/_out/{name}.html", html_doc.replace("FONTS", "file://" + os.path.join(ROOT, "fonts")))
+    write("tools/_out/cards.json", json.dumps({"cards": CARDS, "printables": list(printables)}, indent=1))
+    if not shutil.which("node"):
+        print("Node not found: share images, pins and PDFs were not redrawn")
+        return
+    r = subprocess.run(["node", os.path.join(ROOT, "tools", "cards.mjs")], cwd=ROOT)
+    if r.returncode != 0:
+        print("cards.mjs failed: share images, pins and PDFs were not redrawn")
 
 
 def write_art():
-    for folder in ("img/gems", "img/materials"):
+    for folder in ("img/gems", "img/materials", "img/occasions"):
         os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
     for stone, fn in art.GEM_ART.items():
         write(gem_img(stone).lstrip("/"), fn(slug(stone)))
@@ -447,19 +691,34 @@ def write(name, content):
 
 def main():
     write_art()
+    card("home", "Free UK gift finder", "Anniversary gifts by year, from paper to platinum",
+         art.MATERIAL_ART["Pearl"]("card-pearl"))
+    card("birthstones", "Free birthstone finder", "Birthstones by month: stones, colours and alternatives",
+         art.GEM_ART[MONTHS[0][1]]("card-gem"))
     write("index.html", build_index())
     write("birthstones.html", build_birthstones())
+    for o in OCCASIONS:
+        write(o["key"] + ".html", build_occasion(o))
     write("about.html", build_about())
     write("privacy.html", build_privacy())
     write("404.html", build_404())
-    urls = ["/", "/birthstones.html", "/about.html", "/privacy.html"]
+    draw_cards(build_printables())
+    # Second pass so pages pick up share images drawn for the first time in this run.
+    write("index.html", build_index())
+    write("birthstones.html", build_birthstones())
+    for o in OCCASIONS:
+        write(o["key"] + ".html", build_occasion(o))
+    write("about.html", build_about())
+    write("privacy.html", build_privacy())
+    pages = TOOLS + OTHER_PAGES
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sitemap += "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{UPDATED}</lastmod></url>\n" for u in urls)
+    sitemap += "".join(f"  <url><loc>{SITE}{p['path']}</loc><lastmod>{UPDATED}</lastmod></url>\n" for p in pages)
     sitemap += "</urlset>\n"
     write("sitemap.xml", sitemap)
+    write("feed.xml", build_feed())
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
     write("CNAME", "papertopearl.co.uk\n")
-    print("built", len(YEARS), "years")
+    print("built", len(YEARS), "years,", len(OCCASIONS), "occasions,", len(CARDS), "cards")
 
 
 if __name__ == "__main__":
