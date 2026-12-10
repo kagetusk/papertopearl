@@ -108,3 +108,20 @@ YEARS = [
       ("Personalised family tree print", "noths", "family tree print personalised"),
       ("Platinum anniversary photo album", "amazon", "platinum anniversary gifts")]),
 ]
+
+# The modern (US) list, shown next to the traditional UK one. Years with no modern gift are left out.
+# Checked against The Knot's traditional and modern list (updated 22 Oct 2026).
+MODERN = {
+    1: "Clocks", 2: "China", 3: "Crystal or glass", 4: "Appliances", 5: "Silverware",
+    6: "Wood", 7: "Desk sets", 8: "Linen or lace", 9: "Leather", 10: "Diamond jewellery",
+    11: "Fashion jewellery", 12: "Pearls", 13: "Textiles or faux fur", 14: "Gold jewellery",
+    15: "Watches", 20: "Platinum", 25: "Silver", 30: "Diamond", 35: "Jade", 40: "Ruby",
+    45: "Sapphire", 50: "Gold", 55: "Emerald", 60: "Diamond",
+}
+
+# Where the lists come from. Shown on the page as sources.
+SOURCES = [
+    ("Debrett's: marital milestones (UK list)", "https://debretts.com/marital-milestones-how-to-celebrate-a-wedding-anniversary/"),
+    ("Wikipedia: wedding anniversary (UK and US lists)", "https://en.wikipedia.org/wiki/Wedding_anniversary"),
+    ("The Knot: traditional and modern anniversary gifts (US modern list)", "https://www.theknot.com/content/milestone-anniversary-gift-ideas"),
+]

@@ -46,6 +46,10 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
   - `tools/occasions.py` holds the occasion pages. Dates are calculated (Easter rule, nth Sunday), never typed in, and each page shows the next date from the build day, so the weekly rebuild keeps titles and dates current.
   - `tools/cards.mjs` (Node and Playwright, run by the build) draws the share images (`img/share/`, 1200x630), Pinterest pins (`img/pins/`, 1000x1500) and printable PDFs (`printables/`). If Node is missing the build still works and keeps the old images.
   - **Adding a page:** add it to `TOOLS` in `build.py` (path, file, image key, date added, name, blurb). That alone puts it in the sitemap, RSS feed, footer and every "More free gift tools" block. Call `card()` for its share and pin image, and pass `crumb=` and `img=` to `page()`.
+  - **Anniversary year guides:** when a year guide is built, add it to `GUIDES` in `build.py` (`{25: ("/silver-anniversary-gifts", "Silver anniversary gift guide")}`) so its row in the full list links to it.
+  - **Updated dates and sources:** tool pages show "Updated" from the last git commit of their data file (`data_date()`), never the build date, plus a sources line (`SOURCES` in each data file). Give every new tool page the same `byline()`.
+  - **Shop links:** every gift idea in a list or table is a link (`shop_link()`), and link text starts with the action ("Shop at notonthehighstreet"). Use `DISCLOSE` for the one-line disclosure under gift links.
+  - **Calendar reminders:** `ICS_JS` makes an .ics file in the browser (anniversary finder and occasion pages). Reuse it rather than adding email sign-ups.
   - **URLs are clean:** link to `/birthstones`, not `/birthstones.html`. GitHub Pages serves the `.html` file at the clean path. Canonicals, sitemap and internal links all use the clean form.
   - Fonts (Source Serif 4 and Inter) are self-hosted in `/fonts` (OFL licences included). Do not add Google Fonts back.
   - `.github/workflows/indexnow.yml` pings IndexNow (Bing and others) after each push to `main` that changes a page. The key file is the 32 character `.txt` file in the root; do not delete it.
@@ -86,6 +90,8 @@ Reordered 10 December 2026 from the SEO growth list (codes in brackets, full lis
 8. Secret Santa picker (`/secret-santa`) plus a Secret Santa ideas section (4,400, KD 14) (C8): live by October 2027.
 9. Cat years and dog years calculators (`/cat-years`, `/dog-years`): 12,100 and 9,900 searches. Confirmed by Rhys on 10 Dec 2026. Build them after the pet gift guides (items 4 and 5) and link each one prominently to those guides. Use "dog age calculator" (2,400) wording on the dog page. No health advice.
 10. Parked: star sign dates (27,100) and Chinese zodiac (22,200), KD 66 to 75. Too hard for now; star sign can be a section of item 2.
+
+Done 10 Dec 2026 from the competitor comparison (`seo/competitor-comparison.md` in the project files): F1 to F7, F9, G1 to G5. H1 (product photos from the notonthehighstreet Awin feed) is waiting on Ace. F8, G6 not doing.
 
 Done 10 Dec 2026: occasion countdowns (B1), share images (A1), self-hosted fonts (A2), breadcrumbs (A3), clean URLs (A4), automatic related links (A5), shareable finder links (A6), IndexNow (A7), RSS feed and pin images (D1), printable charts (D3).
 

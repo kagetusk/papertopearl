@@ -12,8 +12,8 @@ import sys
 from urllib.parse import quote_plus
 
 sys.path.insert(0, os.path.dirname(__file__))
-from anniversaries import YEARS  # noqa: E402
-from birthstones import MONTHS  # noqa: E402
+from anniversaries import YEARS, MODERN, SOURCES as ANN_SOURCES  # noqa: E402
+from birthstones import MONTHS, SOURCES as BS_SOURCES  # noqa: E402
 from occasions import OCCASIONS  # noqa: E402
 import art  # noqa: E402
 
@@ -62,6 +62,85 @@ NOTHS_PARAMS = "awinmid=18484&awinaffid=538429"  # appended to notonthehighstree
 
 def esc(s):
     return html.escape(s, quote=True)
+
+
+def data_date(*files):
+    """The last date any of these data files changed in git, so "Updated" only moves when the content does."""
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", *files], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout.strip()
+        return datetime.date.fromisoformat(out) if out else TODAY
+    except (subprocess.CalledProcessError, FileNotFoundError, ValueError):
+        return TODAY
+
+
+def fmt_day(d):
+    return f"{d.day} {d.strftime('%B %Y')}"
+
+
+def byline(updated, sources):
+    """Updated date, an honest note on how the page is made, and the sources used."""
+    links = "; ".join(f'<a href="{esc(u)}" rel="noopener">{esc(n)}</a>' for n, u in sources)
+    return (f'<p class="byline small muted">Updated <time datetime="{updated.isoformat()}">{fmt_day(updated)}</time>. '
+            f'Researched and written with AI, checked against the published lists below. '
+            f'<a href="/about">How we make this site</a>.</p>'
+            f'<p class="sources small muted">Sources: {links}.</p>')
+
+
+def webpage_ld(name, path, updated):
+    return {"@type": "WebPage", "name": name, "url": SITE + path, "dateModified": updated.isoformat(),
+            "inLanguage": "en-GB", "isPartOf": {"@type": "WebSite", "name": "Paper to Pearl", "url": SITE + "/"}}
+
+
+def ordinal(n):
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+# Year guides, once written: {year: ("/path", "link text")}. Each one is linked from its row in the full list.
+GUIDES = {}
+
+
+def recipient_links(year, mat):
+    """Shop searches for one year's material, by who it's for (no extra pages)."""
+    base = mat.lower()
+    out = []
+    for label, term in (("for him", f"{base} anniversary gifts for him"),
+                        ("for her", f"{base} anniversary gifts for her"),
+                        ("for you both", f"{ordinal(year)} anniversary gifts for couples")):
+        url, _ = shop_link("noths", term)
+        out.append({"label": label, "url": url})
+    return out
+
+
+def recipient_html(year, mat):
+    return ", ".join(f'<a href="{esc(f["url"])}" rel="sponsored nofollow noopener" target="_blank">{esc(f["label"])}</a>'
+                     for f in recipient_links(year, mat))
+
+
+# Makes a calendar (.ics) file in the browser with a reminder a week before. Nothing is sent anywhere.
+ICS_JS = r"""function downloadIcs(name, date, title, desc, yearly) {
+  const p = (n) => String(n).padStart(2, "0");
+  const day = (d) => d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  const end = new Date(date); end.setDate(end.getDate() + 1);
+  const now = new Date();
+  const stamp = now.getUTCFullYear() + p(now.getUTCMonth() + 1) + p(now.getUTCDate()) + "T" + p(now.getUTCHours()) + p(now.getUTCMinutes()) + "00Z";
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Paper to Pearl//Reminder//EN", "BEGIN:VEVENT",
+    "UID:" + day(date) + "-" + Math.random().toString(36).slice(2) + "@papertopearl.co.uk", "DTSTAMP:" + stamp,
+    "DTSTART;VALUE=DATE:" + day(date), "DTEND;VALUE=DATE:" + day(end), "SUMMARY:" + title,
+    "DESCRIPTION:" + desc];
+  if (yearly) lines.push("RRULE:FREQ=YEARLY");
+  lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + title + " is in a week", "TRIGGER:-P7D", "END:VALARM", "END:VEVENT", "END:VCALENDAR");
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}"""
+
+
+DISCLOSE = ('<p class="small muted">We may earn a commission if you buy through these links. It never changes the price you pay. '
+            '<a href="/about#gift-ideas">How we choose gift ideas</a>.</p>')
 
 
 def shop_link(shop, term):
@@ -191,7 +270,7 @@ def gift_cards(gifts):
         out.append(
             f'<a class="gift" href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">'
             f'<span class="gift-name">{esc(label)}</span>'
-            f'<span class="gift-shop">See options at {shop_name}</span></a>'
+            f'<span class="gift-shop">Shop at {shop_name}</span></a>'
         )
     return "\n".join(out)
 
@@ -203,7 +282,8 @@ def build_index():
         for label, shop, term in gifts:
             url, shop_name = shop_link(shop, term)
             g.append({"label": label, "url": url, "shop": shop_name})
-        years_json.append({"y": y, "m": mat, "alt": alt, "meaning": meaning, "img": mat_img(mat), "gifts": g})
+        years_json.append({"y": y, "m": mat, "alt": alt, "meaning": meaning, "img": mat_img(mat), "gifts": g,
+                           "for": recipient_links(y, mat)})
 
     first = YEARS[0]
     buttons = "\n".join(
@@ -213,11 +293,21 @@ def build_index():
 
     rows = []
     for y, mat, alt, meaning, gifts in YEARS:
-        ideas = ", ".join(esc(g[0]) for g in gifts)
+        ideas = "".join(
+            f'<li><a href="{esc(shop_link(shop, term)[0])}" rel="sponsored nofollow noopener" target="_blank">{esc(label)}</a></li>'
+            for label, shop, term in gifts)
         alt_html = f'<br><span class="alt">{esc(alt)}</span>' if alt else ""
+        guide = GUIDES.get(y)
+        guide_html = f' <a href="{guide[0]}">{esc(guide[1])}</a>' if guide else ""
         rows.append(
-            f'<tr id="year-{y}"><th scope="row">{y}</th><td><div class="with-img"><img src="{mat_img(mat)}" alt="" width="36" height="36" loading="lazy"><span><strong>{esc(mat)}</strong>{alt_html}</span></div></td><td>{ideas}</td></tr>'
+            f'<tr id="year-{y}"><th scope="row">{y}</th>'
+            f'<td><div class="with-img"><img src="{mat_img(mat)}" alt="" width="36" height="36" loading="lazy"><span><strong>{esc(mat)}</strong>{alt_html}</span></div>'
+            f'<p class="meaning">{esc(meaning)}{guide_html}</p></td>'
+            f'<td data-label="Modern (US)">{esc(MODERN.get(y, "No modern gift"))}</td>'
+            f'<td><ul class="row-gifts">{ideas}</ul></td></tr>'
         )
+    jump = " ".join(f'<a href="#year-{y}">{y}</a>' for y, *_ in YEARS)
+    updated = data_date("tools/anniversaries.py")
 
     faq = [
         ("What is the traditional gift for each wedding anniversary?",
@@ -234,6 +324,7 @@ def build_index():
         "@context": "https://schema.org",
         "@graph": [
             {"@type": "WebSite", "name": "Paper to Pearl", "url": SITE + "/"},
+            webpage_ld("Anniversary gifts by year", "/", updated),
             {"@type": "FAQPage", "mainEntity": [
                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq
             ]},
@@ -278,18 +369,29 @@ def build_index():
         <div class="gifts" id="r-gifts">
 {gift_cards(first[4])}
         </div>
-        <p class="small muted">We may earn a commission if you buy through these links. It never changes the price you pay.</p>
+        <p class="for-who">Browse {esc(first[1].lower())} anniversary gifts: <span id="r-for">{recipient_html(first[0], first[1])}</span></p>
+        {DISCLOSE}
       </div>
     </div>
+    <form class="remind" id="remind">
+      <h3>Get a reminder before your next anniversary</h3>
+      <p class="muted small">Enter your wedding date and we'll make a calendar file with a yearly reminder a week before, plus a link back here for gift ideas. Nothing is sent to us: the file is made in your browser.</p>
+      <label for="wed-date">Wedding date</label>
+      <input type="date" id="wed-date" required>
+      <button type="submit" class="button">Add to my calendar</button>
+      <p class="small muted" id="remind-msg" role="status"></p>
+    </form>
   </div>
 </section>
 
 <section id="list" class="wrap">
   <h2>Wedding anniversary gifts by year: the full UK list</h2>
-  <p class="muted">Every traditional anniversary material from the 1st to the 70th. Where sources disagree, the common alternative is underneath. <a href="/printables/anniversary-gifts-by-year.pdf">Download the printable chart (PDF)</a>.</p>
+  <p class="muted">Every traditional anniversary material from the 1st to the 70th, with what it stands for. Where sources disagree, the common alternative is underneath. The modern list comes from the US and is used less in the UK, but some couples prefer it. <a href="/printables/anniversary-gifts-by-year.pdf">Download the printable chart (PDF)</a>.</p>
+  {byline(updated, ANN_SOURCES)}
+  <nav class="jump" aria-label="Jump to a year"><span>Jump to year:</span> {jump}</nav>
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Year</th><th scope="col">Material</th><th scope="col">Gift ideas</th></tr></thead>
+      <thead><tr><th scope="col">Year</th><th scope="col">Traditional (UK)</th><th scope="col">Modern (US)</th><th scope="col">Gift ideas</th></tr></thead>
       <tbody>
 {chr(10).join(rows)}
       </tbody>
@@ -321,9 +423,15 @@ function show(year) {{
     const a = document.createElement("a");
     a.className = "gift"; a.href = g.url; a.rel = "sponsored nofollow noopener"; a.target = "_blank";
     const n = document.createElement("span"); n.className = "gift-name"; n.textContent = g.label;
-    const s = document.createElement("span"); s.className = "gift-shop"; s.textContent = "See options at " + g.shop;
+    const s = document.createElement("span"); s.className = "gift-shop"; s.textContent = "Shop at " + g.shop;
     a.append(n, s); return a;
   }}));
+  $("r-for").replaceChildren(...d.for.flatMap((f, i) => {{
+    const a = document.createElement("a");
+    a.href = f.url; a.rel = "sponsored nofollow noopener"; a.target = "_blank"; a.textContent = f.label;
+    return i ? [document.createTextNode(", "), a] : [a];
+  }}));
+  document.querySelector(".for-who").firstChild.textContent = "Browse " + d.m.toLowerCase() + " anniversary gifts: ";
   document.querySelectorAll(".year").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.year) === year)));
 }}
 document.querySelectorAll(".year").forEach((b) => b.addEventListener("click", () => {{
@@ -333,6 +441,19 @@ document.querySelectorAll(".year").forEach((b) => b.addEventListener("click", ()
 }}));
 const fromHash = Number((location.hash.match(/^#year-(\\d+)$/) || [])[1]);
 if (fromHash) show(fromHash);
+{ICS_JS}
+$("remind").addEventListener("submit", (e) => {{
+  e.preventDefault();
+  const v = $("wed-date").value;
+  if (!v) return;
+  const [y, m, d] = v.split("-").map(Number);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  let next = new Date(today.getFullYear(), m - 1, d);
+  if (next < today) next = new Date(today.getFullYear() + 1, m - 1, d);
+  downloadIcs("our-anniversary.ics", next, "Our wedding anniversary",
+    "Anniversary gift ideas by year: https://papertopearl.co.uk/", true);
+  $("remind-msg").textContent = "Calendar file made. Open it to add the reminder to your calendar.";
+}});
 </script>
 """
     return page(
@@ -361,11 +482,14 @@ def build_birthstones():
     )
     rows = []
     for month, stone, alt, colour, hexv, note, gifts in MONTHS:
+        url, shop_name = shop_link("noths", stone.lower() + " jewellery")
         rows.append(
             f'<tr id="{month.lower()}"><th scope="row">{month}</th>'
             f'<td><div class="with-img"><img src="{gem_img(stone)}" alt="" width="36" height="36" loading="lazy"><strong>{esc(stone)}</strong></div></td>'
-            f'<td>{esc(alt) if alt else "None"}</td><td>{esc(colour)}</td></tr>'
+            f'<td>{esc(alt) if alt else "None"}</td><td>{esc(colour)}</td>'
+            f'<td><a href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">Shop {esc(stone.lower())} jewellery</a></td></tr>'
         )
+    updated = data_date("tools/birthstones.py")
     faq = [
         ("What are the birthstones for each month?",
          "January garnet, February amethyst, March aquamarine, April diamond, May emerald, June pearl, July ruby, August peridot, September sapphire, October opal, November topaz and December tanzanite. Most months also have an alternative stone, listed in the table on this page."),
@@ -375,8 +499,10 @@ def build_birthstones():
          "It's an easy way to make jewellery personal without engraving, and it works for birthdays, christenings and new-baby gifts. If the main stone is expensive, as with diamond or emerald, the alternative stone or a coloured crystal gives the same idea for less."),
     ]
     faq_html = "\n".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
-    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+    ld = {"@context": "https://schema.org", "@graph": [
+        webpage_ld("Birthstones by month", "/birthstones", updated),
+        {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]}
     extra_head = '<script type="application/ld+json">' + json.dumps(ld) + "</script>"
 
     body = f"""
@@ -404,7 +530,7 @@ def build_birthstones():
         <div class="gifts" id="b-gifts">
 {gift_cards(first[6])}
         </div>
-        <p class="small muted">We may earn a commission if you buy through these links. It never changes the price you pay.</p>
+        {DISCLOSE}
       </div>
     </div>
   </div>
@@ -413,9 +539,10 @@ def build_birthstones():
 <section id="list" class="wrap">
   <h2>Birthstone chart by month</h2>
   <p class="muted">The modern birthstone list used by UK and US jewellers, with the usual alternatives. <a href="/printables/birthstones-by-month.pdf">Download the printable chart (PDF)</a>.</p>
+  {byline(updated, BS_SOURCES)}
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Month</th><th scope="col">Birthstone</th><th scope="col">Alternatives</th><th scope="col">Colour</th></tr></thead>
+      <thead><tr><th scope="col">Month</th><th scope="col">Birthstone</th><th scope="col">Alternatives</th><th scope="col">Colour</th><th scope="col">Shop</th></tr></thead>
       <tbody>
 {chr(10).join(rows)}
       </tbody>
@@ -447,7 +574,7 @@ function show(i) {{
     const a = document.createElement("a");
     a.className = "gift"; a.href = g.url; a.rel = "sponsored nofollow noopener"; a.target = "_blank";
     const n = document.createElement("span"); n.className = "gift-name"; n.textContent = g.label;
-    const s = document.createElement("span"); s.className = "gift-shop"; s.textContent = "See options at " + g.shop;
+    const s = document.createElement("span"); s.className = "gift-shop"; s.textContent = "Shop at " + g.shop;
     a.append(n, s); return a;
   }}));
   document.querySelectorAll(".month").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.i) === i)));
@@ -481,6 +608,8 @@ def build_about():
   <h2>How we make this site</h2>
   <p>The tools and the writing on this site are made with AI. We check the anniversary materials against the traditional UK list, and where sources disagree we show the alternatives instead of choosing one without saying so. If you spot a mistake, tell us and we'll fix it.</p>
   <p>There are no made-up reviews, fake experts or invented testimonials here. The gift ideas are suggestions of the kind of thing that fits each year, linked to searches on the shops so you can compare products and prices yourself.</p>
+  <h2 id="gift-ideas">How we choose gift ideas</h2>
+  <p>Each gift idea is picked because it fits the anniversary material, birthstone or occasion, not because a shop paid for it. Nobody pays to be listed here. The links open a search on notonthehighstreet or Amazon rather than one product, so you see everything that matches and can compare prices yourself.</p>
   <h2>How the site earns money</h2>
   <p>Some links go to Amazon and notonthehighstreet. If you buy something after clicking one, we may earn a small commission. You pay the same price either way. As an Amazon Associate we earn from qualifying purchases.</p>
   <h2>Contact</h2>
@@ -526,6 +655,8 @@ def fmt_short(d):
 def build_occasion(o):
     upcoming = [o["date"](y) for y in range(TODAY.year, TODAY.year + 12)]
     upcoming = [d for d in upcoming if d >= TODAY]
+    past = [o["date"](y) for y in range(TODAY.year - 3, TODAY.year + 1)]
+    past = [d for d in past if d < TODAY][-2:]
     nxt = upcoming[0]
     fill = {"year": nxt.year, "date_long": fmt_long(nxt)}
     path = "/" + o["key"]
@@ -533,18 +664,20 @@ def build_occasion(o):
     if o.get("christmas_table"):
         head = '<th scope="col">Year</th><th scope="col">Christmas Eve</th><th scope="col">Christmas Day</th><th scope="col">Boxing Day</th>'
         rows = []
-        for d in upcoming[:5]:
+        for d in past + upcoming[:5]:
             eve, box = d - datetime.timedelta(days=1), d + datetime.timedelta(days=1)
             rows.append(f'<tr><th scope="row">{d.year}</th><td>{eve.strftime("%A")}</td><td>{d.strftime("%A")}</td><td>{box.strftime("%A")}</td></tr>')
         table_title = "Christmas Eve, Christmas Day and Boxing Day: which day of the week?"
+        table_note = "The last two years are included for reference."
     else:
         us_head = '<th scope="col">US and most other countries</th>' if o.get("show_us") else ""
         head = f'<th scope="col">Year</th><th scope="col">UK date</th>{us_head}'
         rows = []
-        for d in upcoming[:5]:
+        for d in past + upcoming[:5]:
             us = f"<td>{fmt_long(__import__('occasions').us_mothers_day(d.year))}</td>" if o.get("show_us") else ""
             rows.append(f'<tr><th scope="row">{d.year}</th><td>{fmt_long(d)}</td>{us}</tr>')
         table_title = f"{o['name']} dates for the next five years"
+        table_note = "The last two years are at the top for reference."
 
     extra = "\n".join(f"<h2>{esc(h)}</h2>\n<p>{esc(t)}</p>" for h, t in o["extra"])
     note = ""
@@ -568,13 +701,15 @@ def build_occasion(o):
       <img class="material-img" src="/img/occasions/{o['key']}.svg" alt="Calendar showing {nxt.day} {nxt.strftime('%B')}" width="140" height="140">
       <p class="material-name" id="c-days">{fmt_short(nxt)}</p>
       <p id="c-label">{esc(fmt_long(nxt))}</p>
+      <button type="button" class="button" id="c-cal">Add a reminder to my calendar</button>
+      <p class="small muted" id="c-msg" role="status"></p>
     </div>
     <div class="ideas">
       <h2 class="h3">{esc(o["short"])} gift ideas</h2>
       <div class="gifts">
 {gift_cards(o["gifts"])}
       </div>
-      <p class="small muted">We may earn a commission if you buy through these links. It never changes the price you pay.</p>
+      {DISCLOSE}
       {note}
     </div>
   </div>
@@ -584,6 +719,7 @@ def build_occasion(o):
   <h2>How the date is worked out</h2>
   <p>{esc(o["rule"])}</p>
   <h2>{esc(table_title)}</h2>
+  <p class="muted">{table_note}</p>
   <div class="table-wrap">
     <table>
       <thead><tr>{head}</tr></thead>
@@ -606,6 +742,12 @@ if (next) {{
   document.getElementById("c-days").textContent = days === 0 ? "Today" : days + (days === 1 ? " day" : " days");
   document.getElementById("c-label").textContent = days === 0 ? "It's {esc(o['short'])} today." : "to go until " + next.toLocaleDateString("en-GB", {{ weekday: "long", day: "numeric", month: "long", year: "numeric" }});
 }}
+{ICS_JS}
+document.getElementById("c-cal").addEventListener("click", () => {{
+  if (!next) return;
+  downloadIcs("{o['key']}.ics", next, {json.dumps(o['name'])}, "Gift ideas and the date for next year: {SITE}{path}", false);
+  document.getElementById("c-msg").textContent = "Calendar file made. Open it to add a reminder a week before.";
+}});
 </script>
 """
     return page(o["title"].format(**fill) + " | Paper to Pearl", o["description"].format(**fill), path, body,

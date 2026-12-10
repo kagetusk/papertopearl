@@ -65,3 +65,8 @@ MONTHS = [
       ("Turquoise earrings", "noths", "turquoise earrings"),
       ("Blue zircon ring", "amazon", "blue zircon ring")]),
 ]
+
+SOURCES = [
+    ("GIA: birthstones by month", "https://www.gia.edu/birthstones"),
+    ("International Gem Society: birthstone chart", "https://www.gemsociety.org/article/birthstone-chart/"),
+]

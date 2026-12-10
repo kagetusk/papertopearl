@@ -111,3 +111,29 @@ h2.h3 { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 
 .footer-tools { padding-top: 24px; font-size: 14px; }
 .footer-tools nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .footer-label { font-weight: 600; color: var(--ink); }
+
+/* Full list extras: meanings, linked gift ideas, jump bar, byline */
+.meaning { margin: 6px 0 0; font-size: 14px; color: var(--muted); max-width: 46ch; }
+.row-gifts { list-style: none; margin: 0; padding: 0; }
+.row-gifts li { margin: 0 0 6px; }
+.row-gifts a, td a { color: var(--ink); }
+.jump { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 16px 0 0; font-size: 15px; }
+.jump span { font-weight: 600; }
+.jump a { display: inline-block; min-width: 28px; padding: 6px 0; }
+.byline { margin: 8px 0 0; }
+.sources { margin: 4px 0 0; }
+.for-who { margin: 16px 0 8px; font-size: 15px; }
+.gift-shop { font-size: 14px; color: var(--coral); font-weight: 500; }
+.remind { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.remind h3, .remind p { flex: 1 1 100%; margin: 0; }
+.remind label { font-weight: 600; }
+.remind input { font: 16px Inter, system-ui, sans-serif; padding: 10px 12px; border: 1px solid #CFC8BB; border-radius: 6px; min-height: 44px; }
+.remind .button, .countdown .button { border: 0; cursor: pointer; font: 600 16px Inter, system-ui, sans-serif; }
+.countdown .button { margin-top: 8px; }
+@media (max-width: 640px) {
+  #list table, #list tbody, #list tr, #list th, #list td { display: block; width: auto; }
+  #list thead { position: absolute; left: -9999px; }
+  #list tr { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  #list th, #list td { border: 0; padding: 4px 0; }
+  #list td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; }
+}
