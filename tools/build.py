@@ -80,7 +80,7 @@ HEADER_TMPL = """<header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="/">
       LOGO_MARK
-      <span class="wordmark">Paper <em>to</em> Pearl</span>
+      <span class="wordmark">Paper to Pearl</span>
     </a>
     <nav aria-label="Main">
       <a href="/#finder">Anniversary gift finder</a>
@@ -146,7 +146,7 @@ def page(title, description, path, body, extra_head="", crumb=None, img="home"):
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Paper to Pearl" href="{SITE}/feed.xml">
@@ -177,7 +177,7 @@ def related(current_path, heading="More free gift tools"):
 </section>"""
 
 
-def card(key, eyebrow, title, svg):
+def card(key, eyebrow, title, svg):  # eyebrow is no longer drawn on the image
     if any(c["key"] == key for c in CARDS):
         return
     CARDS.append({"key": key, "eyebrow": eyebrow, "title": title, "svg": svg})
@@ -243,15 +243,18 @@ def build_index():
     body = f"""
 <section class="hero wrap">
   <div class="hero-text">
-    <p class="eyebrow">Free anniversary gift finder</p>
     <h1>Anniversary gifts by year: which one is it, and what do you give?</h1>
     <p class="lede">Pick the year and you'll get the traditional UK material, what it's meant to stand for, and gift ideas that fit it.</p>
     <a class="button" href="#finder">Find the gift</a>
   </div>
-  <div class="hero-grid" aria-hidden="true">
-    <div><img src="/img/materials/paper.svg" alt="" width="64" height="64"><b>1</b><span>Paper</span></div><div class="tint"><img src="/img/materials/wood.svg" alt="" width="64" height="64"><b>5</b><span>Wood</span></div><div><img src="/img/materials/tin.svg" alt="" width="64" height="64"><b>10</b><span>Tin</span></div>
-    <div class="tint"><img src="/img/materials/silver.svg" alt="" width="64" height="64"><b>25</b><span>Silver</span></div><div class="pearl"><img src="/img/materials/pearl.svg" alt="" width="64" height="64"><b>30</b><span>Pearl</span></div><div class="tint"><img src="/img/materials/gold.svg" alt="" width="64" height="64"><b>50</b><span>Gold</span></div>
-  </div>
+  <ol class="hero-strip" aria-label="Some of the anniversary materials">
+    <li><img src="/img/materials/paper.svg" alt="" width="64" height="64"><span><b>1</b> Paper</span></li>
+    <li><img src="/img/materials/wood.svg" alt="" width="64" height="64"><span><b>5</b> Wood</span></li>
+    <li><img src="/img/materials/tin.svg" alt="" width="64" height="64"><span><b>10</b> Tin</span></li>
+    <li><img src="/img/materials/silver.svg" alt="" width="64" height="64"><span><b>25</b> Silver</span></li>
+    <li><img src="/img/materials/pearl.svg" alt="" width="64" height="64"><span><b>30</b> Pearl</span></li>
+    <li><img src="/img/materials/gold.svg" alt="" width="64" height="64"><span><b>50</b> Gold</span></li>
+  </ol>
 </section>
 
 <section id="finder" class="wrap">
@@ -263,7 +266,7 @@ def build_index():
     </div>
     <div class="result" aria-live="polite">
       <div class="material">
-        <p class="eyebrow" id="r-year">Year {first[0]}</p>
+        <p class="result-label" id="r-year">Year {first[0]}</p>
         <img class="material-img" id="r-img" src="{mat_img(first[1])}" alt="Illustration of {esc(first[1].lower())}" width="140" height="140">
         <p class="material-name" id="r-material">{esc(first[1])}</p>
         <p class="alt" id="r-alt"></p>
@@ -377,7 +380,6 @@ def build_birthstones():
 
     body = f"""
 <section class="wrap hero-small">
-  <p class="eyebrow">Free birthstone finder</p>
   <h1>Birthstones by month: every month's stone, colour and alternatives</h1>
   <p class="lede">Pick a month to see its birthstone, the colour to look for, the alternative stones and some gift ideas.</p>
 </section>
@@ -389,7 +391,7 @@ def build_birthstones():
     </div>
     <div class="result" aria-live="polite">
       <div class="material">
-        <p class="eyebrow" id="b-month">{first[0]}</p>
+        <p class="result-label" id="b-month">{first[0]}</p>
         <img class="material-img" id="b-img" src="{gem_img(first[1])}" alt="Illustration of a {esc(first[1].lower())}" width="140" height="140">
         <p class="material-name"><span id="b-stone">{esc(first[1])}</span></p>
         <p class="alt" id="b-alt"></p>
@@ -476,8 +478,8 @@ def build_about():
   <h1>About Paper to Pearl</h1>
   <p>Paper to Pearl is a small site of free gift tools. It started with one question people search for all the time: which anniversary is this, and what are you supposed to give?</p>
   <h2>How we make this site</h2>
-  <p>The tools and the writing on this site are made with AI. We check the anniversary materials against the traditional UK list, and where sources disagree we show the alternatives instead of picking one quietly. If you spot a mistake, tell us and we'll fix it.</p>
-  <p>There are no made-up reviews, fake experts or invented testimonials here. The gift ideas are suggestions of the kind of thing that fits each year, linked to searches on the shops so you can compare real products and prices yourself.</p>
+  <p>The tools and the writing on this site are made with AI. We check the anniversary materials against the traditional UK list, and where sources disagree we show the alternatives instead of choosing one without saying so. If you spot a mistake, tell us and we'll fix it.</p>
+  <p>There are no made-up reviews, fake experts or invented testimonials here. The gift ideas are suggestions of the kind of thing that fits each year, linked to searches on the shops so you can compare products and prices yourself.</p>
   <h2>How the site earns money</h2>
   <p>Some links go to Amazon and notonthehighstreet. If you buy something after clicking one, we may earn a small commission. You pay the same price either way. As an Amazon Associate we earn from qualifying purchases.</p>
   <h2>Contact</h2>
@@ -555,7 +557,6 @@ def build_occasion(o):
 
     body = f"""
 <section class="wrap hero-small">
-  <p class="eyebrow">UK date and countdown</p>
   <h1>{esc(o["h1"].format(**fill))}</h1>
   <p class="lede">{o["answer"].format(**fill)}</p>
 </section>
@@ -612,9 +613,9 @@ if (next) {{
 
 def build_printables():
     """Print-ready chart pages. tools/cards.mjs turns them into PDFs in /printables."""
-    style = """<style>@font-face{font-family:"Instrument Serif";src:url(FONTS/instrument-serif-latin-400-normal.woff2)}
+    style = """<style>@font-face{font-family:"Source Serif 4";src:url(FONTS/source-serif-4-latin-600-normal.woff2)}
 @font-face{font-family:Inter;src:url(FONTS/inter-latin-400-normal.woff2)}
-body{font:11pt/1.35 Inter,sans-serif;color:#1F2A44;margin:0}h1{font:400 30pt "Instrument Serif",serif;margin:0 0 4pt}
+body{font:11pt/1.35 Inter,sans-serif;color:#1F2A44;margin:0}h1{font:600 26pt "Source Serif 4",serif;margin:0 0 4pt}
 p{margin:0 0 10pt;color:#4A5468}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:3.5pt 6pt;border-bottom:1px solid #E6E1D8}
 thead th{background:#F3EFE7}.foot{margin-top:10pt;font-size:9pt}</style>"""
     rows = "".join(f"<tr><td>{y}</td><td>{esc(m)}</td><td>{esc(a) if a else ''}</td></tr>" for y, m, a, *_ in YEARS)

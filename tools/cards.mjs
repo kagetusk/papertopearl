@@ -18,20 +18,19 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 function html(c, w, h) {
   const tall = h > w;
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:"Instrument Serif";src:url(${fonts}/instrument-serif-latin-400-normal.woff2)}
+@font-face{font-family:"Source Serif 4";font-weight:600;src:url(${fonts}/source-serif-4-latin-600-normal.woff2)}
 @font-face{font-family:Inter;font-weight:600;src:url(${fonts}/inter-latin-600-normal.woff2)}
-body{margin:0;width:${w}px;height:${h}px;background:#FBFAF7;font-family:Inter,sans-serif;color:#1F2A44;overflow:hidden}
-.frame{position:absolute;inset:${tall ? 48 : 36}px;border:2px solid #E6E1D8;border-radius:28px;background:#fff;display:flex;
+body{margin:0;width:${w}px;height:${h}px;background:#FFFFFF;font-family:Inter,sans-serif;color:#1F2A44;overflow:hidden}
+.frame{position:absolute;inset:${tall ? 48 : 36}px;border:2px solid #E6E1D8;border-radius:10px;background:#fff;display:flex;
   ${tall ? "flex-direction:column;justify-content:space-between;padding:72px 64px" : "align-items:center;gap:48px;padding:0 64px"}}
-.art{flex:none;width:${tall ? 520 : 360}px;height:${tall ? 520 : 360}px;background:#F3EFE7;border-radius:24px;display:flex;align-items:center;justify-content:center;${tall ? "align-self:center" : ""}}
+.art{flex:none;width:${tall ? 520 : 360}px;height:${tall ? 520 : 360}px;background:#fff;border-radius:0;display:flex;align-items:center;justify-content:center;${tall ? "align-self:center" : ""}}
 .art svg{width:86%;height:86%}
-.eyebrow{font-weight:600;font-size:${tall ? 30 : 24}px;letter-spacing:.08em;text-transform:uppercase;color:#6B5B7A;margin:0 0 18px}
-h1{font-family:"Instrument Serif",serif;font-weight:400;font-size:${tall ? 88 : 64}px;line-height:1.02;margin:0}
-.brand{display:flex;align-items:center;gap:14px;font-family:"Instrument Serif",serif;font-size:${tall ? 44 : 34}px;margin-top:${tall ? 0 : 28}px}
+h1{font-family:"Source Serif 4",serif;font-weight:600;font-size:${tall ? 76 : 56}px;line-height:1.12;margin:0}
+.brand{display:flex;align-items:center;gap:14px;font-family:"Source Serif 4",serif;font-weight:600;font-size:${tall ? 44 : 34}px;margin-top:${tall ? 0 : 28}px}
 .brand svg{width:${tall ? 60 : 48}px;height:${tall ? 60 : 48}px}
 </style></head><body><div class="frame">
 ${tall ? "" : `<div class="art">${c.svg}</div>`}
-<div><p class="eyebrow">${esc(c.eyebrow)}</p><h1>${esc(c.title)}</h1>${tall ? "" : `<div class="brand">${logo}<span>Paper to Pearl</span></div>`}</div>
+<div><h1>${esc(c.title)}</h1>${tall ? "" : `<div class="brand">${logo}<span>Paper to Pearl</span></div>`}</div>
 ${tall ? `<div class="art">${c.svg}</div><div class="brand">${logo}<span>Paper to Pearl</span></div>` : ""}
 </div></body></html>`;
 }

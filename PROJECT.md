@@ -47,7 +47,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
   - `tools/cards.mjs` (Node and Playwright, run by the build) draws the share images (`img/share/`, 1200x630), Pinterest pins (`img/pins/`, 1000x1500) and printable PDFs (`printables/`). If Node is missing the build still works and keeps the old images.
   - **Adding a page:** add it to `TOOLS` in `build.py` (path, file, image key, date added, name, blurb). That alone puts it in the sitemap, RSS feed, footer and every "More free gift tools" block. Call `card()` for its share and pin image, and pass `crumb=` and `img=` to `page()`.
   - **URLs are clean:** link to `/birthstones`, not `/birthstones.html`. GitHub Pages serves the `.html` file at the clean path. Canonicals, sitemap and internal links all use the clean form.
-  - Fonts are self-hosted in `/fonts` (OFL licences included). Do not add Google Fonts back.
+  - Fonts (Source Serif 4 and Inter) are self-hosted in `/fonts` (OFL licences included). Do not add Google Fonts back.
   - `.github/workflows/indexnow.yml` pings IndexNow (Bing and others) after each push to `main` that changes a page. The key file is the 32 character `.txt` file in the root; do not delete it.
   - `feed.xml` is an RSS feed of every tool page with its pin image, for Pinterest auto-publishing.
 
@@ -100,6 +100,7 @@ Check search volume in Semrush (UK database, `phrase_these`, cheap) before addin
 - **Names:** never use "Lord Libidan" or "Rhys Turton" publicly on the site or in promotion. The Amazon tag is the one exception Rhys approved.
 - **Health and money advice:** none. No pet food, medication or health calculators.
 - **Images:** original illustrations only, drawn in `tools/art.py` in the same flat style. No photos or images copied from other sites, shops or image searches.
+- **Design (no AI template look, set 10 Dec 2026):** white background, Source Serif 4 for headings and Inter for text. Do not add: eyebrow or pill labels above headings, italic words in headlines, cream backgrounds, everything boxed in cards, rows of three icon cards, arrows on buttons, sparkle icons, glows, coloured left borders, numbered sections, fade-in on scroll, dithering, made-up stats, or very short fragment sentences. Lists and dividers instead of cards; one panel for each interactive tool is fine. Avoid the words "real" and "quiet" as filler.
 - **Accessibility:** real buttons and links, labels, colour contrast 4.5:1, works at phone width.
 - **Testing before every push:** rebuild, check every new page loads with no JavaScript errors, the tool works, and the page has no dashes.
 
