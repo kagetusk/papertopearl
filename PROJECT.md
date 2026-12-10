@@ -84,7 +84,7 @@ Reordered 10 December 2026 from the SEO growth list (codes in brackets, full lis
 6. Anniversary year guides, by volume (C1): golden 50th (4,400), ruby 40th (3,600), paper 1st (2,900), silver 25th (2,400), pearl 30th (2,400), tin 10th (1,900), wood 5th (880). All KD 9 to 24. One a week.
 7. Life event gift guides, one a week: christening gifts (12,100, KD 22) (C3), new home gifts (9,900, KD 18) (C2), retirement gifts (8,100, KD 17) (C4), gifts for grandparents (3,600, KD 10) (C5). Each needs real information, such as UK traditions, not just a product list.
 8. Secret Santa picker (`/secret-santa`) plus a Secret Santa ideas section (4,400, KD 14) (C8): live by October 2027.
-9. On hold until Rhys decides: cat years and dog years calculators (12,100 and 9,900). Rhys questioned whether they fit a gift site. Do not build them until this file says so.
+9. Cat years and dog years calculators (`/cat-years`, `/dog-years`): 12,100 and 9,900 searches. Confirmed by Rhys on 10 Dec 2026. Build them after the pet gift guides (items 4 and 5) and link each one prominently to those guides. Use "dog age calculator" (2,400) wording on the dog page. No health advice.
 10. Parked: star sign dates (27,100) and Chinese zodiac (22,200), KD 66 to 75. Too hard for now; star sign can be a section of item 2.
 
 Done 10 Dec 2026: occasion countdowns (B1), share images (A1), self-hosted fonts (A2), breadcrumbs (A3), clean URLs (A4), automatic related links (A5), shareable finder links (A6), IndexNow (A7), RSS feed and pin images (D1), printable charts (D3).
