@@ -160,6 +160,7 @@ def page(title, description, path, body, extra_head="", crumb=None, img="home"):
 {body}
 </main>
 {FOOTER}
+<script data-goatcounter="https://papertopearl.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
 """
@@ -495,7 +496,7 @@ def build_privacy():
   <h1>Privacy</h1>
   <p>Last updated 10 December 2026.</p>
   <p>This site doesn't ask you for any personal information, has no accounts and sets no cookies of its own. The gift finder runs entirely in your browser.</p>
-  <p>The site is hosted on GitHub Pages, which may log technical information such as IP addresses for security. Fonts are served from this site, not from Google. When you click a link to Amazon or notonthehighstreet, those shops (and their affiliate partners) may set their own cookies to track the referral. Their own privacy policies apply once you're on their sites.</p>
+  <p>The site is hosted on GitHub Pages, which may log technical information such as IP addresses for security. Fonts are served from this site, not from Google. We count page views with GoatCounter, which sets no cookies and doesn't collect personal information. When you click a link to Amazon or notonthehighstreet, those shops (and their affiliate partners) may set their own cookies to track the referral. Their own privacy policies apply once you're on their sites.</p>
   <p>Questions: <a href="mailto:kagetusk+papertopearl@gmail.com">kagetusk+papertopearl@gmail.com</a>.</p>
 </section>
 """
