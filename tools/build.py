@@ -661,6 +661,32 @@ def build_feed():
 """
 
 
+def build_llms_txt():
+    """llms.txt (llmstxt.org format): a short plain summary of the site for AI tools. Also written as llm.txt."""
+    tools = "\n".join(f"- [{t['name']}]({SITE}{t['path']}): {t['blurb']}" for t in TOOLS)
+    return f"""# Paper to Pearl
+
+> Free UK gift tools: the traditional wedding anniversary gift for every year, birthstones by month, and UK dates and countdowns for gift-giving occasions. Each tool links to matching gift searches on Amazon UK and notonthehighstreet.
+
+The site is written and built with AI from published traditions, such as the UK anniversary list and the modern birthstone list. Where sources disagree, pages show the common alternatives. Occasion dates are calculated from fixed rules (for example, Mothering Sunday is three weeks before Easter Sunday), not typed in. Some links are affiliate links.
+
+## Tools
+
+{tools}
+
+## Downloads
+
+- [Anniversary gifts by year chart (PDF)]({SITE}/printables/anniversary-gifts-by-year.pdf)
+- [Birthstones by month chart (PDF)]({SITE}/printables/birthstones-by-month.pdf)
+
+## About
+
+- [About and how we make this site]({SITE}/about)
+- [Privacy]({SITE}/privacy)
+- [Sitemap]({SITE}/sitemap.xml)
+"""
+
+
 def draw_cards(printables):
     """Write the card manifest and run tools/cards.mjs (needs Node and Playwright) to draw share images, pins and PDFs."""
     os.makedirs(os.path.join(ROOT, "tools", "_out"), exist_ok=True)
@@ -717,6 +743,8 @@ def main():
     sitemap += "</urlset>\n"
     write("sitemap.xml", sitemap)
     write("feed.xml", build_feed())
+    write("llms.txt", build_llms_txt())
+    write("llm.txt", build_llms_txt())
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
     write("CNAME", "papertopearl.co.uk\n")
     print("built", len(YEARS), "years,", len(OCCASIONS), "occasions,", len(CARDS), "cards")
