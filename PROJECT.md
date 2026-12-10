@@ -33,7 +33,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 
 ## How it is set up
 
-- **Domain:** papertopearl.co.uk, registered at 123-reg (about £5 a year).
+- **Domain:** papertopearl.co.uk, registered at 123-reg (£20).
 - **DNS (123-reg):** four A records on `@` to 185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153; CNAME `www` to `kagetusk.github.io`.
 - **Hosting:** GitHub Pages, free. Repository `kagetusk/papertopearl` (public), deployed from branch `main`, folder `/` (root). The `CNAME` file holds the custom domain. `.nojekyll` turns off Jekyll.
 - **HTTPS:** certificate issued by GitHub. Once issued, tick "Enforce HTTPS" in the repository's Settings, Pages.
@@ -122,4 +122,4 @@ Check search volume in Semrush (UK database, `phrase_these`, cheap) before addin
 
 ## Budget
 
-Seed money available: under £100. Spent so far: domain, about £5.
+Seed money available: under £100. Spent so far: domain, £20.
