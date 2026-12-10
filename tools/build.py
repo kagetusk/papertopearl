@@ -10,14 +10,15 @@ from urllib.parse import quote_plus
 
 sys.path.insert(0, os.path.dirname(__file__))
 from anniversaries import YEARS  # noqa: E402
+from birthstones import MONTHS  # noqa: E402
 
 SITE = "https://papertopearl.co.uk"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UPDATED = "2026-12-10"
 
 # Affiliate settings. Leave empty until the IDs are confirmed.
-AMAZON_TAG = ""          # e.g. "papertopearl-21"
-NOTHS_WRAPPER = ""       # affiliate deep-link prefix; the shop URL is appended URL-encoded
+AMAZON_TAG = "lordlibidan-21"
+NOTHS_PARAMS = "awinmid=18484&awinaffid=538429"  # appended to notonthehighstreet URLs
 
 
 def esc(s):
@@ -31,8 +32,8 @@ def shop_link(shop, term):
             url += "&tag=" + AMAZON_TAG
         return url, "Amazon"
     url = "https://www.notonthehighstreet.com/search?term=" + quote_plus(term)
-    if NOTHS_WRAPPER:
-        url = NOTHS_WRAPPER + quote_plus(url)
+    if NOTHS_PARAMS:
+        url += "&" + NOTHS_PARAMS
     return url, "notonthehighstreet"
 
 
@@ -45,6 +46,7 @@ HEADER = """<header class="site-header">
     <nav aria-label="Main">
       <a href="/#finder">Anniversary gift finder</a>
       <a href="/#list">Full list by year</a>
+      <a href="/birthstones.html">Birthstones</a>
       <a href="/about.html">About</a>
     </nav>
   </div>
@@ -52,7 +54,7 @@ HEADER = """<header class="site-header">
 
 FOOTER = """<footer class="site-footer">
   <div class="wrap footer-row">
-    <p>Paper to Pearl is written and built with AI, using the traditional UK anniversary list. Lists differ a little between sources, so we show the common alternatives too. As an Amazon Associate we earn from qualifying purchases. We also earn commission on some notonthehighstreet links. It never changes what you pay.</p>
+    <p>Paper to Pearl is written and built with AI, using published traditions such as the UK anniversary list and the modern birthstone list. Lists differ a little between sources, so we show the common alternatives too. As an Amazon Associate we earn from qualifying purchases. We also earn commission on some notonthehighstreet links. It never changes what you pay.</p>
     <nav aria-label="Footer"><a href="/about.html">About and how we make this site</a> <a href="/privacy.html">Privacy</a></nav>
   </div>
 </footer>"""
@@ -201,6 +203,13 @@ def build_index():
   </div>
 </section>
 
+<section class="wrap">
+  <h2>More free gift tools</h2>
+  <div class="tools">
+    <a class="tool" href="/birthstones.html"><span class="tool-name">Birthstone finder</span><span class="muted">Every month's stone, its colour and its alternatives, with gift ideas.</span></a>
+  </div>
+</section>
+
 <section class="wrap faq">
   <h2>Common questions</h2>
 {faq_html}
@@ -236,6 +245,126 @@ if (fromHash) show(fromHash);
         "Anniversary Gifts by Year: Free UK Gift Finder | Paper to Pearl",
         "Find the traditional anniversary gift for every year, from paper (1st) to platinum (70th), with gift ideas for each. Free UK anniversary gift finder.",
         "/",
+        body,
+        extra_head,
+    )
+
+
+def build_birthstones():
+    months_json = []
+    for month, stone, alt, colour, hexv, note, gifts in MONTHS:
+        g = []
+        for label, shop, term in gifts:
+            url, shop_name = shop_link(shop, term)
+            g.append({"label": label, "url": url, "shop": shop_name})
+        months_json.append({"month": month, "stone": stone, "alt": alt, "colour": colour, "hex": hexv, "note": note, "gifts": g})
+
+    first = MONTHS[0]
+    buttons = "\n".join(
+        f'<button type="button" class="year month" data-i="{i}" aria-pressed="{"true" if i == 0 else "false"}">{m[0][:3]}</button>'
+        for i, m in enumerate(MONTHS)
+    )
+    rows = []
+    for month, stone, alt, colour, hexv, note, gifts in MONTHS:
+        rows.append(
+            f'<tr id="{month.lower()}"><th scope="row">{month}</th>'
+            f'<td><span class="swatch" style="background:{hexv}" aria-hidden="true"></span><strong>{esc(stone)}</strong></td>'
+            f'<td>{esc(alt) if alt else "None"}</td><td>{esc(colour)}</td></tr>'
+        )
+    faq = [
+        ("What are the birthstones for each month?",
+         "January garnet, February amethyst, March aquamarine, April diamond, May emerald, June pearl, July ruby, August peridot, September sapphire, October opal, November topaz and December tanzanite. Most months also have an alternative stone, listed in the table on this page."),
+        ("Why do some months have more than one birthstone?",
+         "Jewellers' trade bodies have added stones over the years, often to give a cheaper or more available option. June, August, October, November and December are the months most likely to have two or three."),
+        ("Is a birthstone a good gift?",
+         "It's an easy way to make jewellery personal without engraving, and it works for birthdays, christenings and new-baby gifts. If the main stone is expensive, as with diamond or emerald, the alternative stone or a coloured crystal gives the same idea for less."),
+    ]
+    faq_html = "\n".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+    extra_head = '<script type="application/ld+json">' + json.dumps(ld) + "</script>"
+
+    body = f"""
+<section class="wrap hero-small">
+  <p class="eyebrow">Free birthstone finder</p>
+  <h1>Birthstones by month: every month's stone, colour and alternatives</h1>
+  <p class="lede">Pick a month to see its birthstone, the colour to look for, the alternative stones and some gift ideas.</p>
+</section>
+
+<section id="finder" class="wrap">
+  <div class="panel">
+    <div class="years" role="group" aria-label="Birth month">
+{buttons}
+    </div>
+    <div class="result" aria-live="polite">
+      <div class="material">
+        <p class="eyebrow" id="b-month">{first[0]}</p>
+        <p class="material-name"><span class="swatch big" id="b-swatch" style="background:{first[4]}" aria-hidden="true"></span><span id="b-stone">{esc(first[1])}</span></p>
+        <p class="alt" id="b-alt"></p>
+        <p id="b-colour">Colour: {esc(first[3])}</p>
+        <p id="b-note">{esc(first[5])}</p>
+      </div>
+      <div class="ideas">
+        <h3 id="b-ideas-title">{esc(first[1])} gift ideas</h3>
+        <div class="gifts" id="b-gifts">
+{gift_cards(first[6])}
+        </div>
+        <p class="small muted">We may earn a commission if you buy through these links. It never changes the price you pay.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="list" class="wrap">
+  <h2>Birthstone chart by month</h2>
+  <p class="muted">The modern birthstone list used by UK and US jewellers, with the usual alternatives.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Month</th><th scope="col">Birthstone</th><th scope="col">Alternatives</th><th scope="col">Colour</th></tr></thead>
+      <tbody>
+{chr(10).join(rows)}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="wrap faq">
+  <h2>Common questions</h2>
+{faq_html}
+</section>
+
+<script>
+const MONTHS = {json.dumps(months_json)};
+const $ = (id) => document.getElementById(id);
+function show(i) {{
+  const d = MONTHS[i];
+  if (!d) return;
+  $("b-month").textContent = d.month;
+  $("b-stone").textContent = d.stone;
+  $("b-swatch").style.background = d.hex;
+  $("b-alt").textContent = d.alt ? "Alternatives: " + d.alt : "";
+  $("b-colour").textContent = "Colour: " + d.colour;
+  $("b-note").textContent = d.note;
+  $("b-ideas-title").textContent = d.stone + " gift ideas";
+  $("b-gifts").replaceChildren(...d.gifts.map((g) => {{
+    const a = document.createElement("a");
+    a.className = "gift"; a.href = g.url; a.rel = "sponsored nofollow noopener"; a.target = "_blank";
+    const n = document.createElement("span"); n.className = "gift-name"; n.textContent = g.label;
+    const s = document.createElement("span"); s.className = "gift-shop"; s.textContent = "See options at " + g.shop;
+    a.append(n, s); return a;
+  }}));
+  document.querySelectorAll(".month").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.i) === i)));
+}}
+document.querySelectorAll(".month").forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.i))));
+const h = location.hash.slice(1).toLowerCase();
+const hi = MONTHS.findIndex((m) => m.month.toLowerCase() === h);
+if (hi >= 0) show(hi);
+</script>
+"""
+    return page(
+        "Birthstones by Month: Chart, Colours and Gift Ideas | Paper to Pearl",
+        "Find the birthstone for every month, from January garnet to December tanzanite, with colours, alternative stones and gift ideas.",
+        "/birthstones.html",
         body,
         extra_head,
     )
@@ -290,10 +419,11 @@ def write(name, content):
 
 def main():
     write("index.html", build_index())
+    write("birthstones.html", build_birthstones())
     write("about.html", build_about())
     write("privacy.html", build_privacy())
     write("404.html", build_404())
-    urls = ["/", "/about.html", "/privacy.html"]
+    urls = ["/", "/birthstones.html", "/about.html", "/privacy.html"]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap += "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{UPDATED}</lastmod></url>\n" for u in urls)
     sitemap += "</urlset>\n"

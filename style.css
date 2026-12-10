@@ -81,3 +81,13 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .footer-row { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; padding-top: 28px; padding-bottom: 28px; font-size: 14px; color: var(--muted); }
 .footer-row p { margin: 0; max-width: 620px; }
 .footer-row nav { display: flex; gap: 18px; }
+
+.hero-small { padding-top: 56px; }
+.hero-small h1 { font-size: clamp(38px, 5.5vw, 56px); margin: 0 0 16px; max-width: 860px; }
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+.tool { display: flex; flex-direction: column; gap: 6px; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.tool:hover { border-color: var(--ink); }
+.tool-name { font-size: 18px; font-weight: 600; }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(31,42,68,.25); margin-right: 8px; vertical-align: -1px; }
+.swatch.big { width: 30px; height: 30px; margin-right: 12px; vertical-align: 4px; }
+.faq { margin-top: 48px; }
