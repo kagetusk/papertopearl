@@ -11,11 +11,16 @@
 <meta property="og:url" content="https://papertopearl.co.uk/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Paper to Pearl">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://papertopearl.co.uk/img/share/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Paper to Pearl" href="https://papertopearl.co.uk/feed.xml">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Paper to Pearl", "url": "https://papertopearl.co.uk/"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the traditional gift for each wedding anniversary?", "acceptedAnswer": {"@type": "Answer", "text": "The UK list starts with paper for the first year, cotton for the second and leather for the third, then runs year by year to 15 (crystal). After that it moves in fives: china for 20, silver for 25, pearl for 30, ruby for 40, gold for 50 and diamond for 60. The full table on this page lists every year."}}, {"@type": "Question", "name": "Are the UK and US anniversary lists the same?", "acceptedAnswer": {"@type": "Answer", "text": "Mostly. They differ on a few years, such as the 4th (fruit and flowers in the UK, linen in the US) and the 6th (sugar in the UK, iron in the US). We follow the UK list and show the alternatives."}}, {"@type": "Question", "name": "Do I have to stick to the traditional material?", "acceptedAnswer": {"@type": "Answer", "text": "No. The material is a starting point. Plenty of people pick something with the colour or feel of the material, like a silver-toned frame for a 25th, rather than the material itself."}}]}]}</script>
 </head>
 <body>
@@ -29,12 +34,14 @@
     <nav aria-label="Main">
       <a href="/#finder">Anniversary gift finder</a>
       <a href="/#list">Full list by year</a>
-      <a href="/birthstones.html">Birthstones</a>
-      <a href="/about.html">About</a>
+      <a href="/birthstones">Birthstones</a>
+      <a href="/#tools">More tools</a>
+      <a href="/about">About</a>
     </nav>
   </div>
 </header>
 <main id="main">
+
 
 <section class="hero wrap">
   <div class="hero-text">
@@ -104,7 +111,7 @@
 
 <section id="list" class="wrap">
   <h2>Wedding anniversary gifts by year: the full UK list</h2>
-  <p class="muted">Every traditional anniversary material from the 1st to the 70th. Where sources disagree, the common alternative is underneath.</p>
+  <p class="muted">Every traditional anniversary material from the 1st to the 70th. Where sources disagree, the common alternative is underneath. <a href="/printables/anniversary-gifts-by-year.pdf">Download the printable chart (PDF)</a>.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th scope="col">Year</th><th scope="col">Material</th><th scope="col">Gift ideas</th></tr></thead>
@@ -140,10 +147,14 @@
   </div>
 </section>
 
-<section class="wrap">
+<section id="tools" class="wrap">
   <h2>More free gift tools</h2>
   <div class="tools">
-    <a class="tool" href="/birthstones.html"><span class="tool-name">Birthstone finder</span><span class="muted">Every month's stone, its colour and its alternatives, with gift ideas.</span></a>
+    <a class="tool" href="/birthstones"><span class="tool-name">Birthstone finder</span><span class="muted">Every month&#x27;s stone, its colour and its alternatives, with gift ideas.</span></a>
+    <a class="tool" href="/mothers-day"><span class="tool-name">When is Mother&#x27;s Day?</span><span class="muted">The UK date for the next five years, a live countdown and gift ideas.</span></a>
+    <a class="tool" href="/fathers-day"><span class="tool-name">When is Father&#x27;s Day?</span><span class="muted">The UK date for the next five years, a live countdown and gift ideas.</span></a>
+    <a class="tool" href="/valentines-day"><span class="tool-name">When is Valentine&#x27;s Day?</span><span class="muted">Which day of the week 14 February falls on, a live countdown and gift ideas.</span></a>
+    <a class="tool" href="/christmas-countdown"><span class="tool-name">Christmas countdown</span><span class="muted">Days until Christmas, and which days Christmas Eve, Christmas Day and Boxing Day fall on.</span></a>
   </div>
 </section>
 
@@ -176,16 +187,23 @@ function show(year) {
   }));
   document.querySelectorAll(".year").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.year) === year)));
 }
-document.querySelectorAll(".year").forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.year))));
+document.querySelectorAll(".year").forEach((b) => b.addEventListener("click", () => {
+  const y = Number(b.dataset.year);
+  show(y);
+  history.replaceState(null, "", "#year-" + y);
+}));
 const fromHash = Number((location.hash.match(/^#year-(\d+)$/) || [])[1]);
 if (fromHash) show(fromHash);
 </script>
 
 </main>
 <footer class="site-footer">
+  <div class="wrap footer-tools">
+    <nav aria-label="All tools"><span class="footer-label">Free tools:</span> <a href="/">Anniversary gift finder</a> <a href="/birthstones">Birthstone finder</a> <a href="/mothers-day">When is Mother&#x27;s Day?</a> <a href="/fathers-day">When is Father&#x27;s Day?</a> <a href="/valentines-day">When is Valentine&#x27;s Day?</a> <a href="/christmas-countdown">Christmas countdown</a></nav>
+  </div>
   <div class="wrap footer-row">
     <p>Paper to Pearl is written and built with AI, using published traditions such as the UK anniversary list and the modern birthstone list. Lists differ a little between sources, so we show the common alternatives too. As an Amazon Associate we earn from qualifying purchases. We also earn commission on some notonthehighstreet links. It never changes what you pay.</p>
-    <nav aria-label="Footer"><a href="/about.html">About and how we make this site</a> <a href="/privacy.html">Privacy</a></nav>
+    <nav aria-label="Footer"><a href="/about">About and how we make this site</a> <a href="/privacy">Privacy</a> <a href="/feed.xml">RSS</a></nav>
   </div>
 </footer>
 </body>
