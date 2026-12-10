@@ -1,0 +1,25 @@
+# Paper to Pearl
+
+> Free UK gift tools: the traditional wedding anniversary gift for every year, birthstones by month, and UK dates and countdowns for gift-giving occasions. Each tool links to matching gift searches on Amazon UK and notonthehighstreet.
+
+The site is written and built with AI from published traditions, such as the UK anniversary list and the modern birthstone list. Where sources disagree, pages show the common alternatives. Occasion dates are calculated from fixed rules (for example, Mothering Sunday is three weeks before Easter Sunday), not typed in. Some links are affiliate links.
+
+## Tools
+
+- [Anniversary gift finder](https://papertopearl.co.uk/): The traditional UK gift for every wedding anniversary, 1st to 70th, with gift ideas.
+- [Birthstone finder](https://papertopearl.co.uk/birthstones): Every month's stone, its colour and its alternatives, with gift ideas.
+- [When is Mother's Day?](https://papertopearl.co.uk/mothers-day): The UK date for the next five years, a live countdown and gift ideas.
+- [When is Father's Day?](https://papertopearl.co.uk/fathers-day): The UK date for the next five years, a live countdown and gift ideas.
+- [When is Valentine's Day?](https://papertopearl.co.uk/valentines-day): Which day of the week 14 February falls on, a live countdown and gift ideas.
+- [Christmas countdown](https://papertopearl.co.uk/christmas-countdown): Days until Christmas, and which days Christmas Eve, Christmas Day and Boxing Day fall on.
+
+## Downloads
+
+- [Anniversary gifts by year chart (PDF)](https://papertopearl.co.uk/printables/anniversary-gifts-by-year.pdf)
+- [Birthstones by month chart (PDF)](https://papertopearl.co.uk/printables/birthstones-by-month.pdf)
+
+## About
+
+- [About and how we make this site](https://papertopearl.co.uk/about)
+- [Privacy](https://papertopearl.co.uk/privacy)
+- [Sitemap](https://papertopearl.co.uk/sitemap.xml)
