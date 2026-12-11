@@ -137,3 +137,11 @@ h2.h3 { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 
   #list th, #list td { border: 0; padding: 4px 0; }
   #list td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; }
 }
+
+/* Product photos from the notonthehighstreet feed */
+.examples { margin: 20px 0 4px; }
+.photos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 16px; }
+.photos li { flex: 0 1 150px; }
+.photos a { display: block; text-decoration: none; font-size: 14px; line-height: 1.35; }
+.photos a:hover span { text-decoration: underline; }
+.photos img { display: block; width: 120px; height: 120px; object-fit: cover; border-radius: 6px; margin-bottom: 6px; background: var(--sand); }

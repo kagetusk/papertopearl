@@ -97,6 +97,49 @@ def ordinal(n):
     return f"{n}{suffix}"
 
 
+# Product photos matched from the notonthehighstreet Awin feed by tools/products.py (weekly GitHub Action).
+_PRODUCTS_FILE = os.path.join(ROOT, "tools", "products.json")
+PRODUCTS = json.load(open(_PRODUCTS_FILE, encoding="utf-8")) if os.path.exists(_PRODUCTS_FILE) else {}
+
+
+def examples(gifts, limit=3):
+    """Up to three real products for a set of gift ideas, one per idea first. No prices."""
+    lists = [PRODUCTS.get(term, []) for _, shop, term in gifts if shop == "noths"]
+    out, names = [], set()
+    for i in range(3):
+        for lst in lists:
+            if i < len(lst) and lst[i]["name"] not in names and len(out) < limit:
+                out.append(lst[i])
+                names.add(lst[i]["name"])
+    return out
+
+
+def examples_html(items, box_id):
+    lis = "\n".join(
+        f'<li><a href="{esc(x["url"])}" rel="sponsored nofollow noopener" target="_blank">'
+        f'<img src="{esc(x["img"])}" alt="{esc(x["name"])}" width="120" height="120" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'li\').remove()">'
+        f'<span>{esc(x["name"])}</span></a></li>' for x in items)
+    hidden = "" if items else " hidden"
+    return (f'<div class="examples" id="{box_id}"{hidden}><p class="result-label">Examples at notonthehighstreet</p>'
+            f'<ul class="photos">{lis}</ul></div>')
+
+
+EXAMPLES_JS = r"""function showExamples(box, items) {
+  const ul = box.querySelector("ul");
+  ul.replaceChildren(...items.map((x) => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = x.url; a.rel = "sponsored nofollow noopener"; a.target = "_blank";
+    const img = document.createElement("img");
+    img.src = x.img; img.alt = x.name; img.width = 120; img.height = 120; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+    img.onerror = () => li.remove();
+    const n = document.createElement("span"); n.textContent = x.name;
+    a.append(img, n); li.append(a); return li;
+  }));
+  box.hidden = items.length === 0;
+}"""
+
+
 # Year guides, once written: {year: ("/path", "link text")}. Each one is linked from its row in the full list.
 GUIDES = {}
 
@@ -283,7 +326,7 @@ def build_index():
             url, shop_name = shop_link(shop, term)
             g.append({"label": label, "url": url, "shop": shop_name})
         years_json.append({"y": y, "m": mat, "alt": alt, "meaning": meaning, "img": mat_img(mat), "gifts": g,
-                           "for": recipient_links(y, mat)})
+                           "for": recipient_links(y, mat), "ex": examples(gifts)})
 
     first = YEARS[0]
     buttons = "\n".join(
@@ -369,6 +412,7 @@ def build_index():
         <div class="gifts" id="r-gifts">
 {gift_cards(first[4])}
         </div>
+        {examples_html(examples(first[4]), "r-examples")}
         <p class="for-who">Browse {esc(first[1].lower())} anniversary gifts: <span id="r-for">{recipient_html(first[0], first[1])}</span></p>
         {DISCLOSE}
       </div>
@@ -431,6 +475,7 @@ function show(year) {{
     a.href = f.url; a.rel = "sponsored nofollow noopener"; a.target = "_blank"; a.textContent = f.label;
     return i ? [document.createTextNode(", "), a] : [a];
   }}));
+  showExamples($("r-examples"), d.ex);
   document.querySelector(".for-who").firstChild.textContent = "Browse " + d.m.toLowerCase() + " anniversary gifts: ";
   document.querySelectorAll(".year").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.year) === year)));
 }}
@@ -442,6 +487,7 @@ document.querySelectorAll(".year").forEach((b) => b.addEventListener("click", ()
 const fromHash = Number((location.hash.match(/^#year-(\\d+)$/) || [])[1]);
 if (fromHash) show(fromHash);
 {ICS_JS}
+{EXAMPLES_JS}
 $("remind").addEventListener("submit", (e) => {{
   e.preventDefault();
   const v = $("wed-date").value;
@@ -473,7 +519,7 @@ def build_birthstones():
         for label, shop, term in gifts:
             url, shop_name = shop_link(shop, term)
             g.append({"label": label, "url": url, "shop": shop_name})
-        months_json.append({"month": month, "stone": stone, "alt": alt, "colour": colour, "img": gem_img(stone), "note": note, "gifts": g})
+        months_json.append({"month": month, "stone": stone, "alt": alt, "colour": colour, "img": gem_img(stone), "note": note, "gifts": g, "ex": examples(gifts)})
 
     first = MONTHS[0]
     buttons = "\n".join(
@@ -530,6 +576,7 @@ def build_birthstones():
         <div class="gifts" id="b-gifts">
 {gift_cards(first[6])}
         </div>
+        {examples_html(examples(first[6]), "b-examples")}
         {DISCLOSE}
       </div>
     </div>
@@ -577,8 +624,10 @@ function show(i) {{
     const s = document.createElement("span"); s.className = "gift-shop"; s.textContent = "Shop at " + g.shop;
     a.append(n, s); return a;
   }}));
+  showExamples($("b-examples"), d.ex);
   document.querySelectorAll(".month").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.i) === i)));
 }}
+{EXAMPLES_JS}
 document.querySelectorAll(".month").forEach((b) => b.addEventListener("click", () => {{
   const i = Number(b.dataset.i);
   show(i);
@@ -709,6 +758,7 @@ def build_occasion(o):
       <div class="gifts">
 {gift_cards(o["gifts"])}
       </div>
+      {examples_html(examples(o["gifts"]), "o-examples")}
       {DISCLOSE}
       {note}
     </div>

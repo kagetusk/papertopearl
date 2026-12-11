@@ -91,7 +91,7 @@ Reordered 10 December 2026 from the SEO growth list (codes in brackets, full lis
 9. Cat years and dog years calculators (`/cat-years`, `/dog-years`): 12,100 and 9,900 searches. Confirmed by Rhys on 10 Dec 2026. Build them after the pet gift guides (items 4 and 5) and link each one prominently to those guides. Use "dog age calculator" (2,400) wording on the dog page. No health advice.
 10. Parked: star sign dates (27,100) and Chinese zodiac (22,200), KD 66 to 75. Too hard for now; star sign can be a section of item 2.
 
-Done 10 Dec 2026 from the competitor comparison (`seo/competitor-comparison.md` in the project files): F1 to F7, F9, G1 to G5. H1 (product photos from the notonthehighstreet Awin feed) is waiting on Ace. F8, G6 not doing.
+Done 10 Dec 2026 from the competitor comparison (`seo/competitor-comparison.md` in the project files): F1 to F7, F9, G1 to G5. H1 (product photos from the notonthehighstreet Awin feed) built 11 Dec; live once the NOTHS_FEED_URL secret is added. F8, G6 not doing.
 
 Done 10 Dec 2026: occasion countdowns (B1), share images (A1), self-hosted fonts (A2), breadcrumbs (A3), clean URLs (A4), automatic related links (A5), shareable finder links (A6), IndexNow (A7), RSS feed and pin images (D1), printable charts (D3).
 
@@ -105,7 +105,7 @@ Check search volume in Semrush (UK database, `phrase_these`, cheap) before addin
 - **Writing style:** plain, friendly, direct British English. Never use em dashes or en dashes. Avoid AI writing tells (forced groups of three, "not X but Y", inflated significance, filler closers).
 - **Names:** never use "Lord Libidan" or "Rhys Turton" publicly on the site or in promotion. The Amazon tag is the one exception Rhys approved.
 - **Health and money advice:** none. No pet food, medication or health calculators.
-- **Images:** original illustrations only, drawn in `tools/art.py` in the same flat style. No photos or images copied from other sites, shops or image searches.
+- **Images:** original illustrations only, drawn in `tools/art.py` in the same flat style. No photos or images copied from other sites, shops or image searches. One exception, approved by Ace on 10 Dec 2026 (H1): notonthehighstreet product photos from its Awin product feed, shown as "Examples at notonthehighstreet" next to the gift ideas. They are hotlinked from Awin's image URLs (never downloaded into the repository), link to the product with the feed's tracked link, and show no prices. `tools/products.py` matches them weekly through `.github/workflows/products.yml`, which needs the repository secret `NOTHS_FEED_URL`. No Amazon product images: Amazon's rules forbid storing or caching them.
 - **Design (no AI template look, set 10 Dec 2026):** white background, Source Serif 4 for headings and Inter for text. Do not add: eyebrow or pill labels above headings, italic words in headlines, cream backgrounds, everything boxed in cards, rows of three icon cards, arrows on buttons, sparkle icons, glows, coloured left borders, numbered sections, fade-in on scroll, dithering, made-up stats, or very short fragment sentences. Lists and dividers instead of cards; one panel for each interactive tool is fine. Avoid the words "real" and "quiet" as filler.
 - **Accessibility:** real buttons and links, labels, colour contrast 4.5:1, works at phone width.
 - **Testing before every push:** rebuild, check every new page loads with no JavaScript errors, the tool works, and the page has no dashes.
