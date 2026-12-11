@@ -26,18 +26,40 @@ from occasions import OCCASIONS  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tools", "products.json")
 PER_TERM = 3
+CANDIDATES = 40  # matches kept per idea before the best three are picked
+
+# Words that put a product in the wrong place unless the gift idea itself uses them:
+# other occasions, other people, or things that aren't the gift (cards, wrap, vouchers).
+OFF_CONTEXT = {"baby", "babies", "child", "children", "kid", "christening", "pet", "dog", "cat", "loss", "memory",
+               "memorial", "remembrance", "sympathy", "teacher", "graduation", "thanksgiving", "halloween", "easter",
+               "retirement", "birthday", "christma", "valentine", "card", "wrap", "voucher", "funeral", "18th", "21st",
+               "bestie", "dinosaur", "unicorn", "santa", "elf"}
 csv.field_size_limit(10_000_000)
 
 
 def noths_terms():
-    terms = set()
+    """{search term: words its page allows from OFF_CONTEXT}"""
+    terms = {}
     for *_, gifts in YEARS:
-        terms.update(t for _, shop, t in gifts if shop == "noths")
+        for _, shop, t in gifts:
+            if shop == "noths":
+                terms.setdefault(t, set())
     for *_, gifts in MONTHS:
-        terms.update(t for _, shop, t in gifts if shop == "noths")
+        for _, shop, t in gifts:
+            if shop == "noths":
+                terms.setdefault(t, set()).update({"birthday"})
     for o in OCCASIONS:
-        terms.update(t for _, shop, t in o["gifts"] if shop == "noths")
-    return sorted(terms)
+        allow = words(o["name"]) | ({"christma", "santa", "elf"} if o["key"] == "christmas-countdown" else set())
+        for _, shop, t in o["gifts"]:
+            if shop == "noths":
+                terms.setdefault(t, set()).update(allow)
+    return terms
+
+
+def score(term, name):
+    """Higher is better: the exact phrase beats the words in any order, shorter names beat long ones."""
+    n = name.lower()
+    return (2 if term in n else 0) + (1 if n.startswith(term.split()[0]) else 0) - len(n) / 1000
 
 
 def words(text):
@@ -77,6 +99,7 @@ def main():
         return 0
     terms = noths_terms()
     need = {t: words(t) for t in terms}
+    blocked = {t: OFF_CONTEXT - need[t] - allow for t, allow in terms.items()}
     found = {t: [] for t in terms}
     seen = {t: set() for t in terms}
     rows = 0
@@ -91,13 +114,13 @@ def main():
             continue
         have = words(name)
         for t, ws in need.items():
-            if len(found[t]) < PER_TERM and ws <= have and name.lower() not in seen[t]:
+            if len(found[t]) < CANDIDATES and ws <= have and not (have & blocked[t]) and name.lower() not in seen[t]:
                 found[t].append({"name": name[:120], "url": url, "img": img})
                 seen[t].add(name.lower())
     if rows == 0:
         print("Feed was empty: products left as they were")
         return 1
-    found = {t: v for t, v in found.items() if v}
+    found = {t: sorted(v, key=lambda x: -score(t, x["name"]))[:PER_TERM] for t, v in found.items() if v}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(found, f, indent=1, sort_keys=True)
     print(f"read {rows} products, matched {len(found)} of {len(terms)} gift ideas")
