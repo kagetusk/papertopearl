@@ -11,7 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
-from urllib.parse import quote_plus
+from urllib.parse import quote, quote_plus
 
 sys.path.insert(0, os.path.dirname(__file__))
 from anniversaries import YEARS, MODERN, COLOURS, SOURCES as ANN_SOURCES  # noqa: E402
@@ -59,6 +59,7 @@ CARDS = []  # share and pin image jobs, filled while pages build, drawn by tools
 # Affiliate settings. Leave empty until the IDs are confirmed.
 AMAZON_TAG = "lordlibidan-21"
 NOTHS_PARAMS = "awinmid=18484&awinaffid=538429"  # appended to notonthehighstreet URLs
+RAKUTEN_ID, ETSY_MID = "mt7iQ2z6fN4", "54054"  # Etsy UK through Rakuten deep links (approved by Ace 11 Dec 2026)
 
 
 def esc(s):
@@ -231,7 +232,13 @@ def shop_all(mat):
     """Solid button to every anniversary gift for one material (V8)."""
     url, _ = shop_link("noths", f"{mat.lower()} anniversary gifts")
     return (f'<a class="button button-small" href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">'
-            f'Shop {esc(mat.lower())} gifts</a>')
+            f'Shop {esc(mat.lower())} gifts</a>' + etsy_link(f"{mat.lower()} anniversary gift", "Browse on Etsy"))
+
+
+def etsy_link(term, text, link_id=""):
+    url, _ = shop_link("etsy", term)
+    idattr = f' id="{link_id}"' if link_id else ""
+    return (f' <a class="text-link"{idattr} href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">{esc(text)}</a>')
 
 
 MILESTONES = [25, 30, 40, 50, 60]
@@ -332,6 +339,9 @@ def shop_link(shop, term):
         if AMAZON_TAG:
             url += "&tag=" + AMAZON_TAG
         return url, "Amazon"
+    if shop == "etsy":
+        target = "https://www.etsy.com/uk/search?q=" + quote_plus(term)
+        return (f"https://click.linksynergy.com/deeplink?id={RAKUTEN_ID}&mid={ETSY_MID}&murl=" + quote(target, safe=""), "Etsy")
     url = "https://www.notonthehighstreet.com/search?term=" + quote_plus(term)
     if NOTHS_PARAMS:
         url += "&" + NOTHS_PARAMS
@@ -385,7 +395,7 @@ FOOTER = f"""<footer class="site-footer">
     <nav aria-label="All tools"><span class="footer-label">Free tools:</span> {FOOTER_TOOLS}</nav>
   </div>
   <div class="wrap footer-row">
-    <p>Paper to Pearl is written and built with AI, using published traditions such as the UK anniversary list and the modern birthstone list. Lists differ a little between sources, so we show the common alternatives too. As an Amazon Associate we earn from qualifying purchases. We also earn commission on some notonthehighstreet links. It never changes what you pay.</p>
+    <p>Paper to Pearl is written and built with AI, using published traditions such as the UK anniversary list and the modern birthstone list. Lists differ a little between sources, so we show the common alternatives too. As an Amazon Associate we earn from qualifying purchases. We also earn commission on some notonthehighstreet and Etsy links. It never changes what you pay.</p>
     <nav aria-label="Footer"><a href="/about">About and how we make this site</a> <a href="/about#gift-ideas">How we choose gift ideas</a> <a href="/privacy">Privacy</a> <a href="/feed.xml">RSS</a></nav>
   </div>
 </footer>"""
@@ -490,7 +500,8 @@ def build_index():
             g.append({"label": label, "url": url, "shop": shop_name})
         years_json.append({"y": y, "m": mat, "alt": alt, "meaning": meaning, "img": mat_img(mat), "gifts": g,
                            "for": recipient_links(y, mat), "ex": examples(gifts), "c": COLOURS[mat],
-                           "all": shop_link("noths", f"{mat.lower()} anniversary gifts")[0]})
+                           "all": shop_link("noths", f"{mat.lower()} anniversary gifts")[0],
+                           "etsy": shop_link("etsy", f"{mat.lower()} anniversary gift")[0]})
 
     first = YEARS[0]
     buttons = "\n".join(
@@ -572,7 +583,7 @@ def build_index():
 {gift_cards(first[4])}
         </div>
         {examples_html(examples(first[4]), "r-examples")}
-        <p><a class="button" id="r-all" href="{esc(shop_link("noths", first[1].lower() + " anniversary gifts")[0])}" rel="sponsored nofollow noopener" target="_blank">Shop all {esc(first[1].lower())} gifts</a></p>
+        <p><a class="button" id="r-all" href="{esc(shop_link("noths", first[1].lower() + " anniversary gifts")[0])}" rel="sponsored nofollow noopener" target="_blank">Shop all {esc(first[1].lower())} gifts</a>{etsy_link(first[1].lower() + " anniversary gift", "Browse " + first[1].lower() + " gifts on Etsy", "r-etsy")}</p>
         <p class="for-who">Browse {esc(first[1].lower())} anniversary gifts: <span id="r-for">{recipient_html(first[0], first[1])}</span></p>
       </div>
     </div>
@@ -639,6 +650,7 @@ function show(year) {{
   showExamples($("r-examples"), d.ex);
   $("r-panel").style.setProperty("--c", d.c);
   $("r-all").href = d.all; $("r-all").textContent = "Shop all " + d.m.toLowerCase() + " gifts";
+  $("r-etsy").href = d.etsy; $("r-etsy").textContent = "Browse " + d.m.toLowerCase() + " gifts on Etsy";
   document.querySelector(".for-who").firstChild.textContent = "Browse " + d.m.toLowerCase() + " anniversary gifts: ";
   document.querySelectorAll(".year").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.year) === year)));
 }}
@@ -696,7 +708,7 @@ def build_birthstones():
             f'<tr id="{month.lower()}" {tint(hexv)}><th scope="row"><span class="badge badge-wide">{month}</span></th>'
             f'<td><div class="with-img">{thumb(gifts, gem_img(stone), alt=stone)}<strong>{esc(stone)}</strong></div></td>'
             f'<td>{esc(alt) if alt else "None"}</td><td>{esc(colour)}</td>'
-            f'<td><a class="button button-small" href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">Shop {esc(stone.lower())}</a></td></tr>'
+            f'<td><a class="button button-small" href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">Shop {esc(stone.lower())}</a>{etsy_link(stone.lower() + " jewellery", "Browse on Etsy")}</td></tr>'
         )
     updated = data_date("tools/birthstones.py")
     faq = [
@@ -826,11 +838,11 @@ def build_about():
   <p>The tools and the writing on this site are made with AI. We check the anniversary materials against the traditional UK list, and where sources disagree we show the alternatives instead of choosing one without saying so. If you spot a mistake, tell us and we'll fix it.</p>
   <p>There are no made-up reviews, fake experts or invented testimonials here. The gift ideas are suggestions of the kind of thing that fits each year, linked to searches on the shops so you can compare products and prices yourself.</p>
   <h2 id="gift-ideas">How we choose gift ideas</h2>
-  <p>Each gift idea is picked because it fits the anniversary material, birthstone or occasion, not because a shop paid for it. Nobody pays to be listed here. The links open a search on notonthehighstreet or Amazon rather than one product, so you see everything that matches and can compare prices yourself.</p>
+  <p>Each gift idea is picked because it fits the anniversary material, birthstone or occasion, not because a shop paid for it. Nobody pays to be listed here. The links open a search on notonthehighstreet, Etsy or Amazon rather than one product, so you see everything that matches and can compare prices yourself.</p>
   <h2 id="photos">Photos</h2>
   <p>Product photos come from notonthehighstreet's own product listings, through its affiliate programme. The other photos are free to use under the Unsplash licence: {PHOTO_CREDITS}. The drawings of gems and anniversary materials are our own.</p>
   <h2>How the site earns money</h2>
-  <p>Some links go to Amazon and notonthehighstreet. If you buy something after clicking one, we may earn a small commission. You pay the same price either way. As an Amazon Associate we earn from qualifying purchases.</p>
+  <p>Some links go to Amazon, notonthehighstreet and Etsy (through Rakuten Advertising). If you buy something after clicking one, we may earn a small commission. You pay the same price either way. As an Amazon Associate we earn from qualifying purchases.</p>
   <h2>Contact</h2>
   <p>Email <a href="mailto:kagetusk+papertopearl@gmail.com">kagetusk+papertopearl@gmail.com</a>.</p>
 </section>
@@ -845,7 +857,7 @@ def build_privacy():
   <h1>Privacy</h1>
   <p>Last updated 11 December 2026.</p>
   <p>This site doesn't ask you for any personal information, has no accounts and sets no cookies of its own. The gift finder runs entirely in your browser.</p>
-  <p>The site is hosted on GitHub Pages, which may log technical information such as IP addresses for security. Fonts are served from this site, not from Google. Product photos are loaded from Awin's image server (images2.productserve.com), which sees your IP address like any website you visit. We count page views with GoatCounter, which sets no cookies and doesn't collect personal information. When you click a link to Amazon or notonthehighstreet, those shops (and their affiliate partners) may set their own cookies to track the referral. Their own privacy policies apply once you're on their sites.</p>
+  <p>The site is hosted on GitHub Pages, which may log technical information such as IP addresses for security. Fonts are served from this site, not from Google. Product photos are loaded from Awin's image server (images2.productserve.com), which sees your IP address like any website you visit. We count page views with GoatCounter, which sets no cookies and doesn't collect personal information. When you click a link to Amazon, notonthehighstreet or Etsy, those shops (and their affiliate partners) may set their own cookies to track the referral. Their own privacy policies apply once you're on their sites.</p>
   <p>Questions: <a href="mailto:kagetusk+papertopearl@gmail.com">kagetusk+papertopearl@gmail.com</a>.</p>
 </section>
 """
@@ -1035,7 +1047,7 @@ def build_llms_txt():
     tools = "\n".join(f"- [{t['name']}]({SITE}{t['path']}): {t['blurb']}" for t in TOOLS)
     return f"""# Paper to Pearl
 
-> Free UK gift tools: the traditional wedding anniversary gift for every year, birthstones by month, and UK dates and countdowns for gift-giving occasions. Each tool links to matching gift searches on Amazon UK and notonthehighstreet.
+> Free UK gift tools: the traditional wedding anniversary gift for every year, birthstones by month, and UK dates and countdowns for gift-giving occasions. Each tool links to matching gift searches on Amazon UK, notonthehighstreet and Etsy.
 
 The site is written and built with AI from published traditions, such as the UK anniversary list and the modern birthstone list. Where sources disagree, pages show the common alternatives. Occasion dates are calculated from fixed rules (for example, Mothering Sunday is three weeks before Easter Sunday), not typed in. Some links are affiliate links.
 

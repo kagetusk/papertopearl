@@ -1,6 +1,6 @@
 # Paper to Pearl
 
-> Free UK gift tools: the traditional wedding anniversary gift for every year, birthstones by month, and UK dates and countdowns for gift-giving occasions. Each tool links to matching gift searches on Amazon UK and notonthehighstreet.
+> Free UK gift tools: the traditional wedding anniversary gift for every year, birthstones by month, and UK dates and countdowns for gift-giving occasions. Each tool links to matching gift searches on Amazon UK, notonthehighstreet and Etsy.
 
 The site is written and built with AI from published traditions, such as the UK anniversary list and the modern birthstone list. Where sources disagree, pages show the common alternatives. Occasion dates are calculated from fixed rules (for example, Mothering Sunday is three weeks before Easter Sunday), not typed in. Some links are affiliate links.
 

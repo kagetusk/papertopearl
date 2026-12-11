@@ -48,7 +48,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
   - **Adding a page:** add it to `TOOLS` in `build.py` (path, file, image key, date added, name, blurb). That alone puts it in the sitemap, RSS feed, footer and every "More free gift tools" block. Call `card()` for its share and pin image, and pass `crumb=` and `img=` to `page()`.
   - **Anniversary year guides:** when a year guide is built, add it to `GUIDES` in `build.py` (`{25: ("/silver-anniversary-gifts", "Silver anniversary gift guide")}`) so its row in the full list links to it.
   - **Updated dates and sources:** tool pages show "Updated" from the last git commit of their data file (`data_date()`), never the build date, plus a sources line (`SOURCES` in each data file). Give every new tool page the same `byline()`.
-  - **Shop links:** every gift idea in a list or table is a link (`shop_link()`), and link text starts with the action ("Shop at notonthehighstreet"). Use `DISCLOSE` for the one-line disclosure under gift links.
+  - **Shop links:** every gift idea in a list or table is a link (`shop_link()`), and link text starts with the action ("Shop at notonthehighstreet"). The disclosure lives in the footer only (Ace, 11 Dec 2026); no extra line under gift links.
   - **Calendar reminders:** `ICS_JS` makes an .ics file in the browser (anniversary finder and occasion pages). Reuse it rather than adding email sign-ups.
   - **URLs are clean:** link to `/birthstones`, not `/birthstones.html`. GitHub Pages serves the `.html` file at the clean path. Canonicals, sitemap and internal links all use the clean form.
   - Fonts (Source Serif 4 and Public Sans) are self-hosted in `/fonts` (OFL licences included). Do not add Google Fonts back.
@@ -60,9 +60,10 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 
 - **Amazon UK:** tracking tag `lordlibidan-21` (Rhys's existing account, he is fine with it showing). papertopearl.co.uk must be listed in the Associates account's website list.
 - **notonthehighstreet (via Awin):** append `awinmid=18484&awinaffid=538429` to any notonthehighstreet URL.
-- Only these two programmes. No others without Rhys agreeing first.
+- **Etsy UK (via Rakuten Advertising, approved by Ace 11 Dec 2026):** `shop_link("etsy", term)` builds `https://click.linksynergy.com/deeplink?id=mt7iQ2z6fN4&mid=54054&murl=` plus the encoded Etsy UK search URL. Never use the Rakuten Automate script: it rewrites every click handler and loads remote code. Etsy shows as a "Browse on Etsy" link beside each NOTHS shop button and for ideas NOTHS does not stock.
+- Only these three programmes. No others without Rhys agreeing first.
 - Links point to shop searches, not to individual products, so they don't go stale.
-- Every affiliate link carries `rel="sponsored nofollow noopener"`. Every page has the affiliate disclosure in the footer, and gift sections carry a one-line disclosure.
+- Every affiliate link carries `rel="sponsored nofollow noopener"`. Every page has the affiliate disclosure in the footer, and only there.
 
 ## Pages so far
 
