@@ -229,7 +229,17 @@ def logo_mark(size=40):
 
 
 def favicon():
-    return logo_mark(48).replace('width="48" height="48" ', 'xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true"', "")
+    """A single pearl: lustre gradient, soft shadow side, one highlight. Reads on light and dark tabs."""
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
+            '<defs><radialGradient id="fp" cx="36%" cy="32%" r="72%"><stop offset="0" stop-color="#fff"/>'
+            '<stop offset=".45" stop-color="#F1ECF6"/><stop offset=".8" stop-color="#C9BBD9"/>'
+            '<stop offset="1" stop-color="#8E7FA6"/></radialGradient>'
+            '<radialGradient id="fs" cx="70%" cy="78%" r="45%"><stop offset="0" stop-color="#F6D9E4" stop-opacity=".9"/>'
+            '<stop offset="1" stop-color="#F6D9E4" stop-opacity="0"/></radialGradient></defs>'
+            '<circle cx="24" cy="24" r="21" fill="url(#fp)" stroke="#45204F" stroke-width="2.5"/>'
+            '<circle cx="24" cy="24" r="19.5" fill="url(#fs)"/>'
+            '<ellipse cx="17" cy="15.5" rx="6" ry="4" fill="#fff" transform="rotate(-30 17 15.5)"/>'
+            '<circle cx="31" cy="31" r="1.6" fill="#fff" opacity=".8"/></svg>')
 
 
 # ---------- occasions ----------

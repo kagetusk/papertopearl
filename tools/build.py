@@ -326,10 +326,6 @@ ICS_JS = r"""function downloadIcs(name, date, title, desc, yearly) {
 }"""
 
 
-DISCLOSE = ('<p class="small muted">We may earn a commission if you buy through these links. It never changes the price you pay. '
-            '<a href="/about#gift-ideas">How we choose gift ideas</a>.</p>')
-
-
 def shop_link(shop, term):
     if shop == "amazon":
         url = "https://www.amazon.co.uk/s?k=" + quote_plus(term)
@@ -390,7 +386,7 @@ FOOTER = f"""<footer class="site-footer">
   </div>
   <div class="wrap footer-row">
     <p>Paper to Pearl is written and built with AI, using published traditions such as the UK anniversary list and the modern birthstone list. Lists differ a little between sources, so we show the common alternatives too. As an Amazon Associate we earn from qualifying purchases. We also earn commission on some notonthehighstreet links. It never changes what you pay.</p>
-    <nav aria-label="Footer"><a href="/about">About and how we make this site</a> <a href="/privacy">Privacy</a> <a href="/feed.xml">RSS</a></nav>
+    <nav aria-label="Footer"><a href="/about">About and how we make this site</a> <a href="/about#gift-ideas">How we choose gift ideas</a> <a href="/privacy">Privacy</a> <a href="/feed.xml">RSS</a></nav>
   </div>
 </footer>"""
 
@@ -578,7 +574,6 @@ def build_index():
         {examples_html(examples(first[4]), "r-examples")}
         <p><a class="button" id="r-all" href="{esc(shop_link("noths", first[1].lower() + " anniversary gifts")[0])}" rel="sponsored nofollow noopener" target="_blank">Shop all {esc(first[1].lower())} gifts</a></p>
         <p class="for-who">Browse {esc(first[1].lower())} anniversary gifts: <span id="r-for">{recipient_html(first[0], first[1])}</span></p>
-        {DISCLOSE}
       </div>
     </div>
     <form class="remind" id="remind">
@@ -750,7 +745,6 @@ def build_birthstones():
 {gift_cards(first[6])}
         </div>
         {examples_html(examples(first[6]), "b-examples")}
-        {DISCLOSE}
       </div>
     </div>
   </div>
@@ -942,7 +936,6 @@ def build_occasion(o):
 {gift_cards(o["gifts"])}
       </div>
       {examples_html(examples(o["gifts"]), "o-examples")}
-      {DISCLOSE}
       {note}
     </div>
   </div>

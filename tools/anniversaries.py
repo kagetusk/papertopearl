@@ -65,8 +65,8 @@ YEARS = [
       ("Crystal photo block", "noths", "crystal photo block")]),
     (20, "China", "", "China is precious but made to be used every day, much like a marriage at twenty years.",
      [("Fine china tea set", "amazon", "fine bone china tea set"),
-      ("Personalised china plate", "noths", "personalised china plate"),
-      ("China vase", "amazon", "bone china vase")]),
+      ("Bone china mug", "noths", "bone china mug"),
+      ("China anniversary keepsake", "noths", "china anniversary")]),
     (25, "Silver", "", "Silver marks a quarter of a century together and is the first of the big milestone anniversaries.",
      [("Silver necklace", "noths", "silver necklace"),
       ("Engraved silver frame", "noths", "silver anniversary frame"),
@@ -105,7 +105,7 @@ YEARS = [
       ("Blue glass decanter", "amazon", "blue glass decanter")]),
     (70, "Platinum", "", "Platinum is rare and very durable, for an anniversary very few couples get to celebrate.",
      [("Platinum anniversary keepsake", "noths", "platinum anniversary gift"),
-      ("Personalised family tree print", "noths", "family tree print personalised"),
+      ("Personalised platinum anniversary print", "noths", "platinum anniversary"),
       ("Platinum anniversary photo album", "amazon", "platinum anniversary gifts")]),
 ]
 
