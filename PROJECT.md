@@ -120,11 +120,14 @@ Check search volume in Semrush (UK database, `phrase_these`, cheap) before addin
 - Tick "Enforce HTTPS" in GitHub Pages once the certificate is issued.
 - Add papertopearl.co.uk to the Amazon Associates website list.
 - Verify the site in Google Search Console and submit https://papertopearl.co.uk/sitemap.xml.
-- Bing Webmaster Tools: sign in and import the site from Search Console (A8).
-- Pinterest: make a free business account, claim papertopearl.co.uk, then add https://papertopearl.co.uk/feed.xml under auto-publish (D1). After that new pages pin themselves.
-- Cookieless analytics (E1): sign up for a free GoatCounter account and send Claude the site code. Claude then adds the script and a line to the privacy page.
+- Pinterest (D1): paused by Rhys on 11 Dec 2026 until the site has photo-style images. The feed and pin images stay in place; when ready, make a business account, claim the site and add https://papertopearl.co.uk/feed.xml under auto-publish.
 - Monthly (E2, about five minutes): paste the Search Console Pages and Queries tables into a Claude chat so titles and descriptions can be tuned.
 - Later, optionally: Google AdSense once the site has traffic (needs Rhys's identity and tax details).
+
+## Done by Rhys
+
+- Bing Webmaster Tools set up from Search Console (11 Dec 2026).
+- GoatCounter analytics at papertopearl.goatcounter.com (10 Dec 2026), script on every page.
 
 ## Budget
 
