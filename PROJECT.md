@@ -53,6 +53,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
   - **URLs are clean:** link to `/birthstones`, not `/birthstones.html`. GitHub Pages serves the `.html` file at the clean path. Canonicals, sitemap and internal links all use the clean form.
   - Fonts (Source Serif 4 and Public Sans) are self-hosted in `/fonts` (OFL licences included). Do not add Google Fonts back.
   - `.github/workflows/indexnow.yml` pings IndexNow (Bing and others) after each push to `main` that changes a page. The key file is the 32 character `.txt` file in the root; do not delete it.
+  - Offer banner (approved by Ace 11 Dec 2026): `tools/offers.py`, run daily by `.github/workflows/offers.yml` with the repository secret `AWIN_API_TOKEN`, asks the Awin Promotions API for a live notonthehighstreet offer for the UK and writes `tools/offer.json`. The build shows one dark plum strip above the header only when an offer exists; a small script hides it after its end date. Never write an offer by hand or invent one.
   - `feed.xml` is an RSS feed of every tool page with its pin image, for Pinterest auto-publishing.
 
 ## Affiliates

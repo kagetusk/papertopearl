@@ -360,6 +360,28 @@ HEADER_TMPL = """<header class="site-header">
 
 HEADER = HEADER_TMPL.replace("LOGO_MARK", art.logo_mark(40))
 
+# Offer banner (tools/offers.py fills tools/offer.json daily from the Awin Promotions API).
+# The script hides it after its end date, in case the daily job stops.
+_OFFER_FILE = os.path.join(ROOT, "tools", "offer.json")
+OFFER = json.load(open(_OFFER_FILE, encoding="utf-8")) if os.path.exists(_OFFER_FILE) else {}
+
+
+def offer_banner():
+    if not OFFER.get("title") or not OFFER.get("end"):
+        return ""
+    url = OFFER.get("url") or "https://www.notonthehighstreet.com/"
+    url += ("&" if "?" in url else "?") + NOTHS_PARAMS
+    end = datetime.date.fromisoformat(OFFER["end"])
+    code = f' Use code <strong>{esc(OFFER["code"])}</strong>.' if OFFER.get("code") else ""
+    return (f'<aside class="offer" aria-label="Current offer" data-end="{end.isoformat()}"><div class="wrap">'
+            f'<a href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">'
+            f'notonthehighstreet: {esc(OFFER["title"])}.{code} Ends {end.day} {end:%B}.</a></div></aside>\n'
+            '<script>(function(){var o=document.querySelector(".offer");'
+            'if(o&&new Date()>new Date(o.dataset.end+"T23:59:59"))o.remove();})();</script>')
+
+
+OFFER_HTML = offer_banner()
+
 FOOTER_TOOLS = " ".join(f'<a href="{t["path"]}">{esc(t["name"])}</a>' for t in TOOLS)
 
 FOOTER = f"""<footer class="site-footer">
@@ -421,7 +443,7 @@ def page(title, description, path, body, extra_head="", crumb=None, img="home"):
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-{HEADER}
+{OFFER_HTML}{HEADER}
 <main id="main">
 {crumb_html}
 {body}
