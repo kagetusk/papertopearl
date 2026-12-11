@@ -1,0 +1,36 @@
+# Daily: asks the Awin Promotions API for a live notonthehighstreet offer (tools/offers.py),
+# rebuilds the site so the banner shows or disappears, and pushes if anything changed.
+# Needs the repository secret AWIN_API_TOKEN (Awin, your name, API Credentials).
+# Without it the job does nothing. Runs every day at 05:30 UTC, or by hand from the Actions tab.
+name: Offer banner
+on:
+  schedule:
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Find a live offer
+        env:
+          AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
+        run: python3 tools/offers.py
+      - name: Rebuild pages
+        run: python3 tools/build.py
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/offer.json
+          git add -A *.html sitemap.xml tools/lastmod.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update the notonthehighstreet offer banner"
+          git push

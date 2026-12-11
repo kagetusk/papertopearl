@@ -32,6 +32,9 @@ h3 { font-size: 18px; margin: 0 0 14px; }
 .small { font-size: 13px; }
 .result-label { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--muted); }
 
+.offer { background: var(--brand-dark); color: #fff; font-size: 0.95rem; text-align: center; padding: 8px 0; }
+.offer a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.offer a:hover { color: #fff; text-decoration-thickness: 2px; }
 .site-header { background: var(--card); border-bottom: 1px solid var(--line); }
 .header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; padding-bottom: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
