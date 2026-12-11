@@ -27,6 +27,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SITE = "https://papertopearl.co.uk";
 const AMAZON_TAG = "tag=lordlibidan-21";
 const AWIN = "awinmid=18484&awinaffid=538429";
+const RAKUTEN = { id: "mt7iQ2z6fN4", mid: "54054" }; // Etsy UK
 const QUICK = process.argv.includes("--quick");
 const MIN_SCORES = { performance: 0.9, accessibility: 0.95, "best-practices": 0.9, seo: 0.9 };
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
@@ -210,12 +211,15 @@ async function main() {
             continue;
           }
           const u = new URL(h, base + p);
-          const shop = /amazon\.co\.uk|notonthehighstreet\.com|awin1\.com/.test(u.hostname);
+          const shop = /amazon\.co\.uk|notonthehighstreet\.com|awin1\.com|linksynergy\.com/.test(u.hostname);
           if (shop) {
             if (/amazon/.test(u.hostname) && !u.search.includes(AMAZON_TAG)) fail(p, `Amazon link without the tag: ${h}`);
             if (/notonthehighstreet/.test(u.hostname) && !u.search.includes(AWIN)) fail(p, `notonthehighstreet link without the Awin tag: ${h}`);
             if (/awin1/.test(u.hostname) && !(u.searchParams.get("a") === "538429" && u.searchParams.get("m") === "18484"))
               fail(p, `Awin product link without our publisher and merchant ids: ${h}`);
+            if (/linksynergy/.test(u.hostname) && !(u.searchParams.get("id") === RAKUTEN.id && u.searchParams.get("mid") === RAKUTEN.mid))
+              fail(p, `Etsy link without our Rakuten ids: ${h}`);
+            if (/etsy\.com/.test(u.hostname)) fail(p, `Etsy link not through Rakuten: ${h}`);
             for (const word of ["sponsored", "nofollow", "noopener"]) if (!l.rel.includes(word)) fail(p, `shop link missing rel ${word}: ${h}`);
             continue;
           }
