@@ -140,6 +140,7 @@ Check search volume in Semrush (UK database, `phrase_these`, cheap) before addin
 
 - **Weekly content task** (scheduled, runs in the cloud): adds the next backlog item, rebuilds, tests and pushes to `main`, updates this file's tables, then sends Rhys a short summary.
 - **Friday seasonal task** (scheduled, Fridays 18 December 2026 to 5 March 2027, approved by Ace 11 Dec 2026, T17): takes the first undone item in "Seasonal queue", or the main backlog when the queue is empty. Same build, test and push rules as the weekly task. Mark items done in the queue with the date.
+- **Search Console report** (T8, approved by Ace 11 Dec 2026): `.github/workflows/gsc.yml` runs `tools/gsc.py` on the 1st of each month and keeps the last 28 days of pages and queries as the `gsc-report` workflow artifact (90 days, nothing committed). Needs the repository secret `GSC_SERVICE_ACCOUNT_KEY`. A monthly Claude task reads it and tunes titles and descriptions for pages with impressions but few clicks.
 - **Competition finder** (separate strand of the same experiment): runs Mondays and Thursdays.
 
 ## Still to do (Rhys)
