@@ -30,7 +30,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -f tools/products.json ] && git add tools/products.json
-          git add -A *.html
+          git add -A *.html sitemap.xml tools/lastmod.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Refresh product photos from the notonthehighstreet feed"
           git push
