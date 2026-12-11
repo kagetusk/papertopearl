@@ -204,3 +204,13 @@ tbody th { width: auto; }
   .milestone:nth-of-type(even) { flex-direction: row; }
   .text-link { display: block; margin: 10px 0 0; }
 }
+
+/* Space above every section heading (Ace, 11 Dec 2026) */
+main > section:not(.band), main > div > section { margin-top: 88px; }
+main > nav.crumbs + section:not(.band) { margin-top: 32px; }
+main > section:not(.band) > h2:not(:first-child), .prose h2:not(:first-child) { margin-top: 56px; }
+.prose h3 { margin-top: 32px; }
+@media (max-width: 640px) {
+  main > section:not(.band), main > div > section { margin-top: 64px; }
+  main > section:not(.band) > h2:not(:first-child), .prose h2:not(:first-child) { margin-top: 44px; }
+}
