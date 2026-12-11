@@ -3,9 +3,11 @@
 Run from the repository root:  python3 tools/build.py
 """
 import datetime
+import hashlib
 import html
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -31,7 +33,6 @@ def gem_img(stone):
 
 SITE = "https://papertopearl.co.uk"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UPDATED = "2026-12-10"
 TODAY = datetime.date.today()  # occasion pages pick the next date from the build day
 
 # Every public page: clean path, file it is written to, share image key, date added.
@@ -72,6 +73,58 @@ def data_date(*files):
         return datetime.date.fromisoformat(out) if out else TODAY
     except (subprocess.CalledProcessError, FileNotFoundError, ValueError):
         return TODAY
+
+
+LASTMOD_FILE = os.path.join(ROOT, "tools", "lastmod.json")
+
+
+def page_lastmods(pages):
+    """Sitemap dates that move only when a page's own content changes.
+
+    Hashes the page's <main> without the shared "More free gift tools" block, so adding a new tool
+    elsewhere does not bump every page. A changed hash records today's date in tools/lastmod.json.
+    Pages missing from the file start from the last git commit of their HTML file."""
+    try:
+        with open(LASTMOD_FILE) as f:
+            known = json.load(f)
+    except (FileNotFoundError, ValueError):
+        known = {}
+    out = {}
+    for p in pages:
+        with open(os.path.join(ROOT, p["file"])) as f:
+            text = f.read()
+        main_html = text.split('<main id="main">', 1)[-1].split("</main>", 1)[0]
+        main_html = re.sub(r'<section id="tools" class="wrap">.*?</section>', "", main_html, flags=re.S)
+        digest = hashlib.sha256(main_html.encode()).hexdigest()
+        entry = known.get(p["path"])
+        if entry is None:
+            entry = {"hash": digest, "date": data_date(p["file"]).isoformat()}
+        elif entry["hash"] != digest:
+            entry = {"hash": digest, "date": TODAY.isoformat()}
+        out[p["path"]] = entry
+    with open(LASTMOD_FILE, "w") as f:
+        json.dump(out, f, indent=1, sort_keys=True)
+        f.write("\n")
+    return {k: v["date"] for k, v in out.items()}
+
+
+ANSWER_YEARS = (1, 2, 3, 5, 10, 25, 30, 40, 50, 60)
+
+
+def join_and(items):
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def anniversary_answer():
+    """First sentence of the home page: the answer to "anniversary gifts by year", built from the data."""
+    names = {y[0]: y[1] for y in YEARS}
+    return "The traditional UK anniversary gifts are " + join_and(
+        [f"{names[n].lower()} for the {ordinal(n)}" for n in ANSWER_YEARS]) + "."
+
+
+def birthstone_answer():
+    """First sentence of the birthstones page, built from the data."""
+    return "Each month has a main birthstone: " + join_and([f"{m[0]} {m[1].lower()}" for m in MONTHS]) + "."
 
 
 def fmt_day(d):
@@ -213,6 +266,7 @@ def page(title, description, path, body, extra_head="", crumb=None, img="home"):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
+<meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="{canonical}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
@@ -336,7 +390,7 @@ def build_index():
 <section class="hero wrap">
   <div class="hero-text">
     <h1>Anniversary gifts by year: which one is it, and what do you give?</h1>
-    <p class="lede">Pick the year and you'll get the traditional UK material, what it's meant to stand for, and gift ideas that fit it.</p>
+    <p class="lede">{esc(anniversary_answer())} Pick any year to see what its material stands for and gift ideas that fit it.</p>
     <a class="button" href="#finder">Find the gift</a>
   </div>
   <ol class="hero-strip" aria-label="Some of the anniversary materials">
@@ -508,7 +562,7 @@ def build_birthstones():
     body = f"""
 <section class="wrap hero-small">
   <h1>Birthstones by month: every month's stone, colour and alternatives</h1>
-  <p class="lede">Pick a month to see its birthstone, the colour to look for, the alternative stones and some gift ideas.</p>
+  <p class="lede">{esc(birthstone_answer())} Several months also have alternative stones. Pick a month to see them, the colour to look for and some gift ideas.</p>
 </section>
 
 <section id="finder" class="wrap">
@@ -640,7 +694,8 @@ def build_404():
 </section>
 """
     return page("Page not found | Paper to Pearl", "Page not found.", "/404.html", body).replace(
-        '<link rel="canonical" href="https://papertopearl.co.uk/404.html">', '<meta name="robots" content="noindex">'
+        '<link rel="canonical" href="https://papertopearl.co.uk/404.html">\n', ""
+    ).replace('<meta name="robots" content="max-image-preview:large">', '<meta name="robots" content="noindex">'
     ).replace('<meta property="og:url" content="https://papertopearl.co.uk/404.html">\n', "")
 
 
@@ -882,7 +937,8 @@ def main():
     write("privacy.html", build_privacy())
     pages = TOOLS + OTHER_PAGES
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sitemap += "".join(f"  <url><loc>{SITE}{p['path']}</loc><lastmod>{UPDATED}</lastmod></url>\n" for p in pages)
+    lastmods = page_lastmods(pages)
+    sitemap += "".join(f"  <url><loc>{SITE}{p['path']}</loc><lastmod>{lastmods[p['path']]}</lastmod></url>\n" for p in pages)
     sitemap += "</urlset>\n"
     write("sitemap.xml", sitemap)
     write("feed.xml", build_feed())
