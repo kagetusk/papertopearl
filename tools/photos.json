@@ -1,0 +1,9 @@
+{
+ "_note": "Free-licence photos (Unsplash licence: free to use, no permission needed). The 'Photos' GitHub Action downloads each one into img/photos/ at 1600 and 800 pixels wide. Credits are shown on the About page.",
+ "home": {"src": "https://images.unsplash.com/photo-1514415008039-efa173293080", "page": "https://unsplash.com/photos/glpYh1cWf0o", "by": "Esther Ann", "alt": "An older couple by the sea, the man kissing the woman on the cheek"},
+ "birthstones": {"src": "https://images.unsplash.com/photo-1542990254-85e6a9a2ef92", "page": "https://unsplash.com/photos/lk7s8i5NdqE", "by": "Maddi Bazzocco", "alt": "A hand wearing five rings, held up against a field"},
+ "mothers-day": {"src": "https://images.unsplash.com/photo-1697112725137-4da79921debb", "page": "https://unsplash.com/photos/40Ug5nvcPlc", "by": "JIEUN KWON", "alt": "A mother and young child in a field of yellow flowers"},
+ "fathers-day": {"src": "https://images.unsplash.com/photo-1560328055-e938bb2ed50a", "page": "https://unsplash.com/photos/wBgAVAGjzFg", "by": "Kelli McClintock", "alt": "A father carrying his young son on his shoulders"},
+ "valentines-day": {"src": "https://images.unsplash.com/photo-1512056495345-913a0c261dc8", "page": "https://unsplash.com/photos/8PnMHV05UHU", "by": "Nick Karvounis", "alt": "A bouquet of red flowers on a wooden table"},
+ "christmas-countdown": {"src": "https://images.unsplash.com/photo-1549227082-0ea18ce30397", "page": "https://unsplash.com/photos/c_rnPbSYVFM", "by": "Ann Danilina", "alt": "A family reading a book together beside a Christmas tree"}
+}

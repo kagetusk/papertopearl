@@ -19,8 +19,8 @@ function html(c, w, h) {
   const tall = h > w;
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:"Source Serif 4";font-weight:600;src:url(${fonts}/source-serif-4-latin-600-normal.woff2)}
-@font-face{font-family:Inter;font-weight:600;src:url(${fonts}/inter-latin-600-normal.woff2)}
-body{margin:0;width:${w}px;height:${h}px;background:#FFFFFF;font-family:Inter,sans-serif;color:#1F2A44;overflow:hidden}
+@font-face{font-family:"Public Sans";font-weight:600;src:url(${fonts}/public-sans-latin-600-normal.woff2)}
+body{margin:0;width:${w}px;height:${h}px;background:#FFFFFF;font-family:"Public Sans",sans-serif;color:#1F2A44;overflow:hidden}
 .frame{position:absolute;inset:${tall ? 48 : 36}px;border:2px solid #E6E1D8;border-radius:10px;background:#fff;display:flex;
   ${tall ? "flex-direction:column;justify-content:space-between;padding:72px 64px" : "align-items:center;gap:48px;padding:0 64px"}}
 .art{flex:none;width:${tall ? 520 : 360}px;height:${tall ? 520 : 360}px;background:#fff;border-radius:0;display:flex;align-items:center;justify-content:center;${tall ? "align-self:center" : ""}}

@@ -1,8 +1,8 @@
 @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/source-serif-4-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/source-serif-4-latin-600-normal.woff2) format("woff2"); }
-@font-face { font-family: Inter; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/inter-latin-400-normal.woff2) format("woff2"); }
-@font-face { font-family: Inter; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/inter-latin-500-normal.woff2) format("woff2"); }
-@font-face { font-family: Inter; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/inter-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Public Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/public-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Public Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/public-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Public Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/public-sans-latin-600-normal.woff2) format("woff2"); }
 :root {
   --ink: #1F2A44;
   --muted: #4A5468;
@@ -13,12 +13,15 @@
   --pearl: #EDE8F3;
   --plum: #6B5B7A;
   --coral: #B94A34;
+  --brand: #5B2D6B;
+  --brand-dark: #45204F;
+  --c: #5B2D6B;
   --serif: "Source Serif 4", Georgia, serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 "Public Sans", system-ui, sans-serif; }
 a { color: var(--ink); }
-a:hover { color: var(--coral); }
+a:hover { color: var(--brand); }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 8px; top: 8px; background: var(--card); padding: 8px 12px; z-index: 10; }
@@ -39,8 +42,8 @@ h3 { font-size: 18px; margin: 0 0 14px; }
 .hero-text { flex: 1 1 460px; min-width: 0; }
 .hero h1 { font-size: clamp(34px, 5vw, 50px); margin: 0 0 18px; }
 .lede { font-size: 19px; color: var(--muted); max-width: 520px; margin: 0 0 26px; }
-.button { display: inline-block; background: var(--coral); color: #fff; text-decoration: none; font-weight: 600; padding: 14px 24px; border-radius: 10px; }
-.button:hover { color: #fff; background: #9E3E2B; }
+.button { display: inline-block; background: var(--brand); color: #fff; text-decoration: none; font-weight: 600; padding: 14px 24px; border-radius: 10px; }
+.button:hover { color: #fff; background: var(--brand-dark); }
 .hero-strip { flex: 1 1 340px; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 12px; }
 .hero-strip li { text-align: center; font-size: 14px; color: var(--muted); }
 .hero-strip img { display: block; margin: 0 auto 2px; width: 72px; height: 72px; }
@@ -49,9 +52,9 @@ h3 { font-size: 18px; margin: 0 0 14px; }
 section { margin-bottom: 56px; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: clamp(20px, 4vw, 32px); }
 .years { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 28px; }
-.year { min-width: 52px; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #CFC8BB; background: var(--card); color: var(--ink); font: 600 16px Inter, system-ui, sans-serif; cursor: pointer; }
+.year { min-width: 52px; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #CFC8BB; background: var(--card); color: var(--ink); font: 600 16px "Public Sans", system-ui, sans-serif; cursor: pointer; }
 .year:hover { border-color: var(--ink); }
-.year[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.year[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
 .result { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
 .material { flex: 1 1 280px; min-width: 0; background: var(--sand); border-radius: 8px; padding: 24px; }
 .material p { margin: 0 0 10px; color: var(--muted); }
@@ -96,7 +99,7 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 
 main { padding-bottom: 72px; }
 .wordmark { font-family: var(--serif); font-weight: 600; font-size: 24px; }
-.material-img { display: block; width: 140px; height: 140px; margin: -8px 0 8px -10px; }
+.material-img { display: block; width: 180px; height: 180px; margin: -8px 0 8px -10px; }
 .with-img { display: flex; align-items: center; gap: 12px; }
 .with-img img { flex: none; }
 td { vertical-align: middle; }
@@ -105,7 +108,7 @@ td { vertical-align: middle; }
 .crumbs + section.hero-small { padding-top: 28px; }
 .countdown-panel { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
 .countdown .material-name { font-size: 40px; }
-h2.h3 { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 18px; line-height: 1.3; margin: 0 0 14px; }
+h2.h3 { font-family: "Public Sans", system-ui, sans-serif; font-weight: 600; font-size: 18px; line-height: 1.3; margin: 0 0 14px; }
 .prose-wide { max-width: 860px; }
 .prose-wide h2 { font-size: 26px; margin-top: 36px; }
 .footer-tools { padding-top: 24px; font-size: 14px; }
@@ -123,12 +126,12 @@ h2.h3 { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 
 .byline { margin: 8px 0 0; }
 .sources { margin: 4px 0 0; }
 .for-who { margin: 16px 0 8px; font-size: 15px; }
-.gift-shop { font-size: 14px; color: var(--coral); font-weight: 500; }
+.gift-shop { font-size: 14px; color: var(--brand); font-weight: 600; }
 .remind { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .remind h3, .remind p { flex: 1 1 100%; margin: 0; }
 .remind label { font-weight: 600; }
-.remind input { font: 16px Inter, system-ui, sans-serif; padding: 10px 12px; border: 1px solid #CFC8BB; border-radius: 6px; min-height: 44px; }
-.remind .button, .countdown .button { border: 0; cursor: pointer; font: 600 16px Inter, system-ui, sans-serif; }
+.remind input { font: 16px "Public Sans", system-ui, sans-serif; padding: 10px 12px; border: 1px solid #CFC8BB; border-radius: 6px; min-height: 44px; }
+.remind .button, .countdown .button { border: 0; cursor: pointer; font: 600 16px "Public Sans", system-ui, sans-serif; }
 .countdown .button { margin-top: 8px; }
 @media (max-width: 640px) {
   #list table, #list tbody, #list tr, #list th, #list td { display: block; width: auto; }
@@ -145,3 +148,55 @@ h2.h3 { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 
 .photos a { display: block; text-decoration: none; font-size: 14px; line-height: 1.35; }
 .photos a:hover span { text-decoration: underline; }
 .photos img { display: block; width: 120px; height: 120px; object-fit: cover; border-radius: 6px; margin-bottom: 6px; background: var(--sand); }
+
+/* V4: brand band behind each page title */
+.band { background: var(--brand); color: #fff; margin-bottom: 48px; }
+.band h1, .band .lede { color: #fff; }
+.band .lede { opacity: .92; }
+.band a:not(.button) { color: #fff; }
+.band .hero { padding-top: 48px; padding-bottom: 48px; align-items: center; }
+.band .hero-small { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; padding-top: 40px; padding-bottom: 40px; }
+.band .hero-small .hero-text { flex: 1 1 420px; min-width: 0; }
+.button-light { background: #fff; color: var(--brand); }
+.button-light:hover { background: #F1E8F4; color: var(--brand-dark); }
+.button-small { padding: 9px 14px; font-size: 14px; border-radius: 8px; margin-top: 6px; }
+.text-link { margin-left: 12px; font-size: 15px; }
+.hero-photo { flex: 1 1 340px; max-width: 520px; width: 100%; height: auto; border-radius: 12px; display: block; }
+
+/* V1: hero mosaic */
+.mosaic { flex: 1 1 420px; min-width: 0; display: grid; gap: 12px; }
+.mosaic-main { width: 100%; height: auto; border-radius: 12px; display: block; }
+.mosaic-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.mosaic-tiles a { display: block; text-decoration: none; color: #fff; font-size: 14px; }
+.mosaic-tiles img { display: block; width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 10px; background: #fff; border: 3px solid color-mix(in srgb, var(--c) 70%, white); }
+.mosaic-tiles span { display: block; margin-top: 6px; }
+
+/* V3: material and gem colours */
+#r-panel, #b-panel, .countdown { background: color-mix(in srgb, var(--c) 13%, white); transition: background-color .2s; }
+.badge { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 22px;
+  background: color-mix(in srgb, var(--c) 16%, white); color: color-mix(in srgb, var(--c) 55%, black); font-family: var(--serif); font-weight: 600; font-size: 19px; }
+.badge-wide { font-size: 16px; padding: 0 14px; }
+tbody th { width: auto; }
+
+/* V2: product photo per row */
+.thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex: 0 0 64px; background: #fff; border: 1px solid var(--line); }
+.thumb-art { border: 0; background: transparent; }
+.with-img { display: flex; align-items: center; gap: 14px; }
+
+/* V7: big anniversaries */
+.milestones { margin-top: 64px; }
+.milestones h2 { margin-bottom: 20px; }
+.milestone { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; background: color-mix(in srgb, var(--c) 11%, white); border-radius: 12px; padding: clamp(18px, 3vw, 28px); margin-bottom: 18px; }
+.milestone:nth-of-type(even) { flex-direction: row-reverse; }
+.milestone-pics { flex: 1 1 300px; display: flex; gap: 12px; }
+.milestone-pics a, .milestone-pics > img { flex: 1 1 0; min-width: 0; }
+.milestone-pics img { display: block; width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 10px; background: #fff; }
+.milestone-text { flex: 1 1 320px; min-width: 0; }
+.milestone-text h3 { font-family: var(--serif); font-size: 26px; margin: 0 0 10px; color: color-mix(in srgb, var(--c) 55%, black); }
+.milestone-text p { margin: 0 0 14px; }
+
+@media (max-width: 640px) {
+  .mosaic-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .milestone:nth-of-type(even) { flex-direction: row; }
+  .text-link { display: block; margin: 10px 0 0; }
+}

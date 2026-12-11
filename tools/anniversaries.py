@@ -125,3 +125,13 @@ SOURCES = [
     ("Wikipedia: wedding anniversary (UK and US lists)", "https://en.wikipedia.org/wiki/Wedding_anniversary"),
     ("The Knot: traditional and modern anniversary gifts (US modern list)", "https://www.theknot.com/content/milestone-anniversary-gift-ideas"),
 ]
+
+# A colour for each material (V3): tints the finder panel, the year badge and the milestone rows.
+COLOURS = {
+    "Paper": "#6F7F99", "Cotton": "#6F93B3", "Leather": "#8B5A3C", "Fruit and flowers": "#C9557A", "Wood": "#9C6B3F",
+    "Sugar": "#D0708F", "Wool": "#A4834F", "Bronze": "#A8692E", "Pottery": "#B5633F", "Tin": "#7D8891",
+    "Steel": "#5F6E7B", "Silk": "#B84C76", "Lace": "#9A82B5", "Ivory": "#8A8F99", "Crystal": "#4F94B8",
+    "China": "#3F68A6", "Silver": "#7E8A96", "Pearl": "#8E7FA6", "Coral": "#D4583F", "Ruby": "#B0153A",
+    "Sapphire": "#1F4FA0", "Gold": "#B8861E", "Emerald": "#2E8B57", "Diamond": "#5E8FB3", "Blue sapphire": "#23408E",
+    "Platinum": "#6E7884",
+}
