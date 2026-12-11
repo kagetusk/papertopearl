@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy | Paper to Pearl</title>
-<meta name="description" content="Privacy information for Paper to Pearl.">
+<meta name="description" content="How Paper to Pearl handles your data: no cookies, cookie-free visitor counts, your rights and how to contact us.">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://papertopearl.co.uk/privacy">
 <meta property="og:title" content="Privacy | Paper to Pearl">
-<meta property="og:description" content="Privacy information for Paper to Pearl.">
+<meta property="og:description" content="How Paper to Pearl handles your data: no cookies, cookie-free visitor counts, your rights and how to contact us.">
 <meta property="og:url" content="https://papertopearl.co.uk/privacy">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Paper to Pearl">
@@ -47,10 +47,49 @@
 <section class="wrap prose">
   <h1>Privacy</h1>
   <p>Last updated 11 December 2026.</p>
-  <p>This site doesn't ask you for any personal information, has no accounts and sets no cookies of its own. The gift finder runs entirely in your browser.</p>
-  <p>The site is hosted on GitHub Pages, which may log technical information such as IP addresses for security. Fonts are served from this site, not from Google. Product photos are loaded from Awin's image server (images2.productserve.com), which sees your IP address like any website you visit. We count page views with GoatCounter, which sets no cookies and doesn't collect personal information. When you click a link to Amazon, notonthehighstreet or Etsy, those shops (and their affiliate partners) may set their own cookies to track the referral. Their own privacy policies apply once you're on their sites.</p>
-  <p>Questions: <a href="mailto:kagetusk+papertopearl@gmail.com">kagetusk+papertopearl@gmail.com</a>.</p>
+  <p>Paper to Pearl runs this website and is the data controller for it under UK data protection law (the UK GDPR and the Data Protection Act 2018). You can reach us at <a href="mailto:kagetusk+papertopearl@gmail.com">kagetusk+papertopearl@gmail.com</a>.</p>
+  <p>You don't need to give us any personal information to use the site. There are no accounts or forms, and the gift finder, birthstone finder and countdowns all run in your browser.</p>
+
+  <h2 id="data">What is collected and why</h2>
+  <h3>Hosting</h3>
+  <p>The site is hosted on GitHub Pages. When your browser asks for a page, GitHub receives your IP address and browser details, as any web server does, and may log them to keep the service running and secure. We can't see these logs. Our lawful basis is legitimate interests: the site can't be delivered without them. GitHub decides how long it keeps them; see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</p>
+  <h3>Visitor counts</h3>
+  <p>We count visits with GoatCounter, so we know which pages people use. GoatCounter sets no cookies and stores nothing on your device. It works out the page, the referring site, your browser, screen size, language and rough country, then keeps only totals. It doesn't store your IP address or a tracking ID; it uses them for a few hours in memory to avoid counting the same visit twice. GoatCounter's servers are in Finland and Germany. Our lawful basis is legitimate interests: knowing which tools are useful, at no real cost to your privacy. See the <a href="https://www.goatcounter.com/privacy" rel="noopener">GoatCounter privacy policy</a>.</p>
+  <p id="opt-out">You can switch counting off for this browser: <button type="button" class="button button-small" id="gc-toggle">Stop counting my visits</button> <span id="gc-state" class="muted" aria-live="polite"></span></p>
+  <h3>Product photos</h3>
+  <p>Photos of notonthehighstreet products load from Awin's image server (images2.productserve.com). Awin receives your IP address when your browser fetches an image, in the same way GitHub does. Awin is based in Germany; see the <a href="https://www.awin.com/gb/privacy" rel="noopener">Awin privacy policy</a>.</p>
+  <h3>Shop links</h3>
+  <p>Links to Amazon, notonthehighstreet (through Awin) and Etsy (through Rakuten Advertising) are affiliate links. When you click one, the shop or affiliate network may set cookies on its own website to record that you came from us, so we can earn a commission. That happens on their sites, under their privacy policies and cookie settings, not on ours. We see only totals of clicks and sales, never who you are.</p>
+  <h3>Emails</h3>
+  <p>If you email us, we use your address and message only to reply. Our lawful basis is legitimate interests. We delete emails within 12 months of the conversation ending.</p>
+
+  <h2 id="cookies">Cookies</h2>
+  <p>This site sets no cookies and stores nothing on your device, so there is no cookie banner. The one exception is the opt-out button above: if you use it, your browser keeps a small note (skipgc) so GoatCounter knows not to count you. Press the button again to remove it.</p>
+
+  <h2 id="sharing">Who receives data</h2>
+  <p>Only the services named above: GitHub (hosting), GoatCounter (visitor totals) and Awin (product photos). GitHub is in the United States, so data it handles can leave the UK; GitHub is certified under the UK Extension to the EU-US Data Privacy Framework, which UK law accepts for these transfers. We don't sell data or share it with anyone else.</p>
+
+  <h2 id="rights">Your rights</h2>
+  <p>Under UK data protection law you can ask to see the personal data we hold about you, have it corrected or deleted, restrict or object to how we use it, and ask for a copy to take elsewhere. In practice we hold almost nothing that identifies you, but email us and we'll answer within one month. If you're unhappy with how we handle your data, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/" rel="noopener">ico.org.uk/make-a-complaint</a>.</p>
+
+  <h2 id="changes">Changes</h2>
+  <p>If we change how the site handles data, we'll update this page and the date at the top.</p>
 </section>
+<script>
+(function () {
+  var b = document.getElementById("gc-toggle"), st = document.getElementById("gc-state");
+  function show() {
+    var off = localStorage.getItem("skipgc") === "t";
+    b.textContent = off ? "Count my visits again" : "Stop counting my visits";
+    st.textContent = off ? "Your visits are not being counted." : "";
+  }
+  b.addEventListener("click", function () {
+    if (localStorage.getItem("skipgc") === "t") localStorage.removeItem("skipgc"); else localStorage.setItem("skipgc", "t");
+    show();
+  });
+  show();
+})();
+</script>
 
 </main>
 <footer class="site-footer">
