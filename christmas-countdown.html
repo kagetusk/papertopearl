@@ -17,7 +17,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -45,14 +45,19 @@
 <main id="main">
 <nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Christmas countdown</span></nav>
 
-<section class="wrap hero-small">
-  <h1>How many days until Christmas?</h1>
-  <p class="lede">Christmas Day is on <strong>Friday 25 December 2026</strong>.</p>
+<section class="band">
+  <div class="wrap hero-small">
+    <div class="hero-text">
+      <h1>How many days until Christmas?</h1>
+      <p class="lede">Christmas Day is on <strong>Friday 25 December 2026</strong>.</p>
+    </div>
+    
+  </div>
 </section>
 
 <section class="wrap">
   <div class="panel countdown-panel">
-    <div class="material countdown">
+    <div class="material countdown" style="--c:#2E7D4F">
       <img class="material-img" src="/img/occasions/christmas-countdown.svg" alt="Calendar showing 25 December" width="140" height="140">
       <p class="material-name" id="c-days">Fri 25 Dec</p>
       <p id="c-label">Friday 25 December 2026</p>

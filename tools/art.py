@@ -41,16 +41,26 @@ def round_cut(c, uid):
         xo2, yo2 = 60 + 42 * math.cos(a2), 56 + 42 * math.sin(a2)
         tone = _shade(c, 0.35) if i % 2 else _shade(c, -0.25)
         facets += f'<polygon points="{x1:.1f},{y1:.1f} {x2:.1f},{y2:.1f} {xo2:.1f},{yo2:.1f} {xo1:.1f},{yo1:.1f}" fill="{tone}" opacity=".85"/>'
+    star = ""
+    for i in range(8):
+        a = i * math.pi / 4
+        x1, y1 = 60 + 22 * math.cos(a + math.pi / 8), 56 + 22 * math.sin(a + math.pi / 8)
+        star += f'<line x1="60" y1="56" x2="{x1:.1f}" y2="{y1:.1f}" stroke="{_shade(c, 0.45)}" stroke-width=".8" opacity=".7"/>'
+    defs = (f'<linearGradient id="sUID" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/>'
+            f'<stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="{_shade(c, -0.6)}" stop-opacity=".35"/></linearGradient>')
     body = (_shadow() + f'<circle cx="60" cy="56" r="42" fill="{c}"/>' + facets
-            + f'<polygon points="{table}" fill="{_shade(c, 0.2)}"/>'
+            + f'<polygon points="{table}" fill="{_shade(c, 0.2)}"/>' + star
+            + '<circle cx="60" cy="56" r="42" fill="url(#sUID)"/>'
             + f'<circle cx="60" cy="56" r="42" fill="none" stroke="{_shade(c, -0.45)}" stroke-width="1.5"/>'
-            + '<path d="M44 40 L54 36 L50 48 Z" fill="#fff" opacity=".7"/>')
-    return _svg(body, uid)
+            + '<path d="M44 40 L54 36 L50 48 Z" fill="#fff" opacity=".8"/>'
+            + '<path d="M70 64 L76 62 L73 69 Z" fill="#fff" opacity=".5"/>'
+            + '<circle cx="78" cy="38" r="1.8" fill="#fff" opacity=".9"/>')
+    return _svg(body, uid, defs)
 
 
 def oval_cut(c, uid):
     inner = round_cut(c, uid)
-    return inner.replace('<defs></defs>', '<defs></defs><g transform="translate(60 56) scale(1 0.78) translate(-60 -56)">', 1).replace("</svg>", "</g></svg>")
+    return inner.replace('</defs>', '</defs><g transform="translate(60 56) scale(1 0.78) translate(-60 -56)">', 1).replace("</svg>", "</g></svg>")
 
 
 def emerald_cut(c, uid):
@@ -60,9 +70,14 @@ def emerald_cut(c, uid):
     body = _shadow()
     for i, (m, f) in enumerate([(0, -0.3), (7, 0.1), (14, -0.1), (21, 0.3)]):
         body += f'<polygon points="{rect(m)}" fill="{_shade(c, f)}"/>'
+    defs = (f'<linearGradient id="sUID" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/>'
+            f'<stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="{_shade(c, -0.6)}" stop-opacity=".35"/></linearGradient>')
+    body += f'<polygon points="{rect(0)}" fill="url(#sUID)"/>'
+    body += f'<g stroke="{_shade(c, 0.45)}" stroke-width=".8" opacity=".7"><path d="M18 34 L39 43 M102 34 L81 43 M18 80 L39 71 M102 80 L81 71"/></g>'
     body += f'<polygon points="{rect(0)}" fill="none" stroke="{_shade(c, -0.5)}" stroke-width="1.5"/>'
-    body += '<path d="M30 30 L48 30 L36 40 Z" fill="#fff" opacity=".6"/>'
-    return _svg(body, uid)
+    body += '<path d="M30 30 L48 30 L36 40 Z" fill="#fff" opacity=".7"/>'
+    body += '<path d="M76 70 L88 70 L80 77 Z" fill="#fff" opacity=".45"/>'
+    return _svg(body, uid, defs)
 
 
 def sphere(c, uid, sheen="#ffffff"):
@@ -226,6 +241,6 @@ def calendar(month, day, accent="#B94A34"):
             '<rect x="24" y="22" width="72" height="78" rx="10" fill="#fff" stroke="#1F2A44" stroke-width="2"/>'
             f'<path d="M24 32 Q24 22 34 22 H86 Q96 22 96 32 V44 H24 Z" fill="{accent}" stroke="#1F2A44" stroke-width="2"/>'
             '<g stroke="#1F2A44" stroke-width="3" stroke-linecap="round"><path d="M42 16 V28 M78 16 V28"/></g>'
-            f'<text x="60" y="40" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="12" fill="#fff" letter-spacing="1.5">{month.upper()}</text>'
+            f'<text x="60" y="40" text-anchor="middle" font-family="Public Sans, Arial, sans-serif" font-weight="600" font-size="12" fill="#fff" letter-spacing="1.5">{month.upper()}</text>'
             f'<text x="60" y="84" text-anchor="middle" font-family="Georgia, serif" font-size="38" fill="#1F2A44">{day}</text>'
             '</svg>')

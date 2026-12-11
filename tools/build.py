@@ -14,7 +14,7 @@ import sys
 from urllib.parse import quote_plus
 
 sys.path.insert(0, os.path.dirname(__file__))
-from anniversaries import YEARS, MODERN, SOURCES as ANN_SOURCES  # noqa: E402
+from anniversaries import YEARS, MODERN, COLOURS, SOURCES as ANN_SOURCES  # noqa: E402
 from birthstones import MONTHS, SOURCES as BS_SOURCES  # noqa: E402
 from occasions import OCCASIONS  # noqa: E402
 import art  # noqa: E402
@@ -153,6 +153,11 @@ def ordinal(n):
 # Product photos matched from the notonthehighstreet Awin feed by tools/products.py (weekly GitHub Action).
 _PRODUCTS_FILE = os.path.join(ROOT, "tools", "products.json")
 PRODUCTS = json.load(open(_PRODUCTS_FILE, encoding="utf-8")) if os.path.exists(_PRODUCTS_FILE) else {}
+# Shop product names can contain en or em dashes, which the site never shows.
+for _items in PRODUCTS.values():
+    for _p in _items:
+        if isinstance(_p, dict) and isinstance(_p.get("name"), str):
+            _p["name"] = re.sub(r"\s*[\u2013\u2014]\s*", ", ", _p["name"])
 
 
 def examples(gifts, limit=3):
@@ -191,6 +196,92 @@ EXAMPLES_JS = r"""function showExamples(box, items) {
   }));
   box.hidden = items.length === 0;
 }"""
+
+
+# Free-licence photos (V9), downloaded into img/photos by the "Photos" Action from tools/photos.json.
+PHOTOS = {k: v for k, v in json.load(open(os.path.join(ROOT, "tools", "photos.json"), encoding="utf-8")).items()
+          if not k.startswith("_")}
+
+
+def photo_html(key, cls="hero-photo", sizes="(min-width: 900px) 520px, 100vw", eager=True):
+    """<img> for a downloaded photo, or "" if the Action hasn't fetched it yet."""
+    p = PHOTOS.get(key)
+    if not p or not os.path.exists(os.path.join(ROOT, "img", "photos", f"{key}-800.jpg")):
+        return ""
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return (f'<img class="{cls}" src="/img/photos/{key}-800.jpg" srcset="/img/photos/{key}-800.jpg 800w, /img/photos/{key}-1600.jpg 1600w" '
+            f'sizes="{sizes}" width="800" height="533" alt="{esc(p["alt"])}" {load}>')
+
+
+def thumb(gifts, fallback_svg, size=64, alt=""):
+    """First feed product photo for a row (V2), else the drawing."""
+    ex = examples(gifts, 1)
+    if ex:
+        x = ex[0]
+        return (f'<img class="thumb" src="{esc(x["img"])}" alt="{esc(x["name"])}" width="{size}" height="{size}" loading="lazy" '
+                f'referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'{fallback_svg}\'">')
+    return f'<img class="thumb thumb-art" src="{fallback_svg}" alt="{esc(alt)}" width="{size}" height="{size}" loading="lazy">'
+
+
+def tint(hexv):
+    return f'style="--c:{hexv}"'
+
+
+def shop_all(mat):
+    """Solid button to every anniversary gift for one material (V8)."""
+    url, _ = shop_link("noths", f"{mat.lower()} anniversary gifts")
+    return (f'<a class="button button-small" href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">'
+            f'Shop {esc(mat.lower())} gifts</a>')
+
+
+MILESTONES = [25, 30, 40, 50, 60]
+PHOTO_CREDITS = ", ".join(f'<a href="{esc(p["page"])}" rel="noopener">{esc(p["alt"].split(",")[0].lower())}</a> by {esc(p["by"])}' for p in PHOTOS.values())
+
+
+def hero_mosaic():
+    """Home hero (V1, V9): the couple photo plus feed product photos for the big anniversaries."""
+    main = photo_html("home", cls="mosaic-main")
+    tiles = []
+    for y, mat, alt, meaning, gifts in YEARS:
+        if y in (25, 30, 40, 50):
+            ex = examples(gifts, 1)
+            if ex:
+                x = ex[0]
+                tiles.append(f'<li {tint(COLOURS[mat])}><a href="{esc(x["url"])}" rel="sponsored nofollow noopener" target="_blank">'
+                             f'<img src="{esc(x["img"])}" alt="{esc(x["name"])}" width="160" height="160" referrerpolicy="no-referrer" '
+                             f'onerror="this.closest(\'li\').remove()"><span><b>{y}</b> {esc(mat)}</span></a></li>')
+    if not tiles:  # no feed yet: fall back to the drawings
+        tiles = [f'<li {tint(COLOURS[m])}><a href="#year-{y}"><img src="{mat_img(m)}" alt="" width="160" height="160"><span><b>{y}</b> {m}</span></a></li>'
+                 for y, m in ((25, "Silver"), (30, "Pearl"), (40, "Ruby"), (50, "Gold"))]
+    return f'<div class="mosaic">{main}<ul class="mosaic-tiles" aria-label="Gifts for the big anniversaries">{"".join(tiles)}</ul></div>'
+
+
+def milestone_rows():
+    """The big anniversaries as wide rows, photo on one side and text on the other (V7)."""
+    rows = []
+    for y, mat, alt, meaning, gifts in YEARS:
+        if y not in MILESTONES:
+            continue
+        pics = "".join(
+            f'<a href="{esc(x["url"])}" rel="sponsored nofollow noopener" target="_blank"><img src="{esc(x["img"])}" alt="{esc(x["name"])}" '
+            f'width="240" height="240" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'a\').remove()"></a>'
+            for x in examples(gifts, 2))
+        if not pics:
+            pics = f'<img src="{mat_img(mat)}" alt="" width="240" height="240" loading="lazy">'
+        modern = MODERN.get(y)
+        modern_txt = f" The modern list says {modern.lower()}." if modern and modern != mat else ""
+        rows.append(f"""  <div class="milestone" {tint(COLOURS[mat])}>
+    <div class="milestone-pics">{pics}</div>
+    <div class="milestone-text">
+      <h3>{ordinal(y)} anniversary: {esc(mat.lower())}</h3>
+      <p>{esc(meaning)}{esc(modern_txt)}</p>
+      {shop_all(mat)} <a class="text-link" href="#year-{y}">See the {ordinal(y)} in the full list</a>
+    </div>
+  </div>""")
+    return f"""<section class="wrap milestones" aria-labelledby="ms-title">
+  <h2 id="ms-title">The big anniversaries</h2>
+{chr(10).join(rows)}
+</section>"""
 
 
 # Year guides, once written: {year: ("/path", "link text")}. Each one is linked from its row in the full list.
@@ -321,7 +412,7 @@ def page(title, description, path, body, extra_head="", crumb=None, img="home"):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -380,7 +471,8 @@ def build_index():
             url, shop_name = shop_link(shop, term)
             g.append({"label": label, "url": url, "shop": shop_name})
         years_json.append({"y": y, "m": mat, "alt": alt, "meaning": meaning, "img": mat_img(mat), "gifts": g,
-                           "for": recipient_links(y, mat), "ex": examples(gifts)})
+                           "for": recipient_links(y, mat), "ex": examples(gifts), "c": COLOURS[mat],
+                           "all": shop_link("noths", f"{mat.lower()} anniversary gifts")[0]})
 
     first = YEARS[0]
     buttons = "\n".join(
@@ -397,11 +489,11 @@ def build_index():
         guide = GUIDES.get(y)
         guide_html = f' <a href="{guide[0]}">{esc(guide[1])}</a>' if guide else ""
         rows.append(
-            f'<tr id="year-{y}"><th scope="row">{y}</th>'
-            f'<td><div class="with-img"><img src="{mat_img(mat)}" alt="" width="36" height="36" loading="lazy"><span><strong>{esc(mat)}</strong>{alt_html}</span></div>'
+            f'<tr id="year-{y}" {tint(COLOURS[mat])}><th scope="row"><span class="badge">{y}</span></th>'
+            f'<td><div class="with-img">{thumb(gifts, mat_img(mat), alt=mat)}<span><strong>{esc(mat)}</strong>{alt_html}</span></div>'
             f'<p class="meaning">{esc(meaning)}{guide_html}</p></td>'
             f'<td data-label="Modern (US)">{esc(MODERN.get(y, "No modern gift"))}</td>'
-            f'<td><ul class="row-gifts">{ideas}</ul></td></tr>'
+            f'<td><ul class="row-gifts">{ideas}</ul>{shop_all(mat)}</td></tr>'
         )
     jump = " ".join(f'<a href="#year-{y}">{y}</a>' for y, *_ in YEARS)
     updated = data_date("tools/anniversaries.py")
@@ -430,20 +522,15 @@ def build_index():
     extra_head = '<script type="application/ld+json">' + json.dumps(ld) + "</script>"
 
     body = f"""
-<section class="hero wrap">
-  <div class="hero-text">
-    <h1>Anniversary gifts by year: which one is it, and what do you give?</h1>
-    <p class="lede">{esc(anniversary_answer())} Pick any year to see what its material stands for and gift ideas that fit it.</p>
-    <a class="button" href="#finder">Find the gift</a>
+<section class="band">
+  <div class="hero wrap">
+    <div class="hero-text">
+      <h1>Anniversary gifts by year: which one is it, and what do you give?</h1>
+      <p class="lede">{esc(anniversary_answer())} Pick any year to see what its material stands for and gift ideas that fit it.</p>
+      <a class="button button-light" href="#finder">Find the gift</a>
+    </div>
+    {hero_mosaic()}
   </div>
-  <ol class="hero-strip" aria-label="Some of the anniversary materials">
-    <li><img src="/img/materials/paper.svg" alt="" width="64" height="64"><span><b>1</b> Paper</span></li>
-    <li><img src="/img/materials/wood.svg" alt="" width="64" height="64"><span><b>5</b> Wood</span></li>
-    <li><img src="/img/materials/tin.svg" alt="" width="64" height="64"><span><b>10</b> Tin</span></li>
-    <li><img src="/img/materials/silver.svg" alt="" width="64" height="64"><span><b>25</b> Silver</span></li>
-    <li><img src="/img/materials/pearl.svg" alt="" width="64" height="64"><span><b>30</b> Pearl</span></li>
-    <li><img src="/img/materials/gold.svg" alt="" width="64" height="64"><span><b>50</b> Gold</span></li>
-  </ol>
 </section>
 
 <section id="finder" class="wrap">
@@ -454,7 +541,7 @@ def build_index():
 {buttons}
     </div>
     <div class="result" aria-live="polite">
-      <div class="material">
+      <div class="material" id="r-panel" {tint(COLOURS[first[1]])}>
         <p class="result-label" id="r-year">Year {first[0]}</p>
         <img class="material-img" id="r-img" src="{mat_img(first[1])}" alt="Illustration of {esc(first[1].lower())}" width="140" height="140">
         <p class="material-name" id="r-material">{esc(first[1])}</p>
@@ -467,6 +554,7 @@ def build_index():
 {gift_cards(first[4])}
         </div>
         {examples_html(examples(first[4]), "r-examples")}
+        <p><a class="button" id="r-all" href="{esc(shop_link("noths", first[1].lower() + " anniversary gifts")[0])}" rel="sponsored nofollow noopener" target="_blank">Shop all {esc(first[1].lower())} gifts</a></p>
         <p class="for-who">Browse {esc(first[1].lower())} anniversary gifts: <span id="r-for">{recipient_html(first[0], first[1])}</span></p>
         {DISCLOSE}
       </div>
@@ -481,6 +569,8 @@ def build_index():
     </form>
   </div>
 </section>
+
+{milestone_rows()}
 
 <section id="list" class="wrap">
   <h2>Wedding anniversary gifts by year: the full UK list</h2>
@@ -530,6 +620,8 @@ function show(year) {{
     return i ? [document.createTextNode(", "), a] : [a];
   }}));
   showExamples($("r-examples"), d.ex);
+  $("r-panel").style.setProperty("--c", d.c);
+  $("r-all").href = d.all; $("r-all").textContent = "Shop all " + d.m.toLowerCase() + " gifts";
   document.querySelector(".for-who").firstChild.textContent = "Browse " + d.m.toLowerCase() + " anniversary gifts: ";
   document.querySelectorAll(".year").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.year) === year)));
 }}
@@ -573,7 +665,7 @@ def build_birthstones():
         for label, shop, term in gifts:
             url, shop_name = shop_link(shop, term)
             g.append({"label": label, "url": url, "shop": shop_name})
-        months_json.append({"month": month, "stone": stone, "alt": alt, "colour": colour, "img": gem_img(stone), "note": note, "gifts": g, "ex": examples(gifts)})
+        months_json.append({"month": month, "stone": stone, "alt": alt, "colour": colour, "img": gem_img(stone), "note": note, "gifts": g, "ex": examples(gifts), "c": hexv})
 
     first = MONTHS[0]
     buttons = "\n".join(
@@ -584,10 +676,10 @@ def build_birthstones():
     for month, stone, alt, colour, hexv, note, gifts in MONTHS:
         url, shop_name = shop_link("noths", stone.lower() + " jewellery")
         rows.append(
-            f'<tr id="{month.lower()}"><th scope="row">{month}</th>'
-            f'<td><div class="with-img"><img src="{gem_img(stone)}" alt="" width="36" height="36" loading="lazy"><strong>{esc(stone)}</strong></div></td>'
+            f'<tr id="{month.lower()}" {tint(hexv)}><th scope="row"><span class="badge badge-wide">{month}</span></th>'
+            f'<td><div class="with-img">{thumb(gifts, gem_img(stone), alt=stone)}<strong>{esc(stone)}</strong></div></td>'
             f'<td>{esc(alt) if alt else "None"}</td><td>{esc(colour)}</td>'
-            f'<td><a href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">Shop {esc(stone.lower())} jewellery</a></td></tr>'
+            f'<td><a class="button button-small" href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">Shop {esc(stone.lower())}</a></td></tr>'
         )
     updated = data_date("tools/birthstones.py")
     faq = [
@@ -606,9 +698,14 @@ def build_birthstones():
     extra_head = '<script type="application/ld+json">' + json.dumps(ld) + "</script>"
 
     body = f"""
-<section class="wrap hero-small">
-  <h1>Birthstones by month: every month's stone, colour and alternatives</h1>
-  <p class="lede">{esc(birthstone_answer())} Several months also have alternative stones. Pick a month to see them, the colour to look for and some gift ideas.</p>
+<section class="band">
+  <div class="wrap hero-small">
+    <div class="hero-text">
+      <h1>Birthstones by month: every month's stone, colour and alternatives</h1>
+      <p class="lede">{esc(birthstone_answer())} Several months also have alternative stones. Pick a month to see them, the colour to look for and some gift ideas.</p>
+    </div>
+    {photo_html("birthstones")}
+  </div>
 </section>
 
 <section id="finder" class="wrap">
@@ -617,7 +714,7 @@ def build_birthstones():
 {buttons}
     </div>
     <div class="result" aria-live="polite">
-      <div class="material">
+      <div class="material" id="b-panel" {tint(first[4])}>
         <p class="result-label" id="b-month">{first[0]}</p>
         <img class="material-img" id="b-img" src="{gem_img(first[1])}" alt="Illustration of a {esc(first[1].lower())}" width="140" height="140">
         <p class="material-name"><span id="b-stone">{esc(first[1])}</span></p>
@@ -679,6 +776,7 @@ function show(i) {{
     a.append(n, s); return a;
   }}));
   showExamples($("b-examples"), d.ex);
+  $("b-panel").style.setProperty("--c", d.c);
   document.querySelectorAll(".month").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.i) === i)));
 }}
 {EXAMPLES_JS}
@@ -713,12 +811,15 @@ def build_about():
   <p>There are no made-up reviews, fake experts or invented testimonials here. The gift ideas are suggestions of the kind of thing that fits each year, linked to searches on the shops so you can compare products and prices yourself.</p>
   <h2 id="gift-ideas">How we choose gift ideas</h2>
   <p>Each gift idea is picked because it fits the anniversary material, birthstone or occasion, not because a shop paid for it. Nobody pays to be listed here. The links open a search on notonthehighstreet or Amazon rather than one product, so you see everything that matches and can compare prices yourself.</p>
+  <h2 id="photos">Photos</h2>
+  <p>Product photos come from notonthehighstreet's own product listings, through its affiliate programme. The other photos are free to use under the Unsplash licence: {PHOTO_CREDITS}. The drawings of gems and anniversary materials are our own.</p>
   <h2>How the site earns money</h2>
   <p>Some links go to Amazon and notonthehighstreet. If you buy something after clicking one, we may earn a small commission. You pay the same price either way. As an Amazon Associate we earn from qualifying purchases.</p>
   <h2>Contact</h2>
   <p>Email <a href="mailto:kagetusk+papertopearl@gmail.com">kagetusk+papertopearl@gmail.com</a>.</p>
 </section>
 """
+    body = body.replace("{PHOTO_CREDITS}", PHOTO_CREDITS)
     return page("About Paper to Pearl", "Who makes Paper to Pearl, how the site is made with AI, and how it earns money.", "/about", body, crumb="About")
 
 
@@ -726,9 +827,9 @@ def build_privacy():
     body = f"""
 <section class="wrap prose">
   <h1>Privacy</h1>
-  <p>Last updated 10 December 2026.</p>
+  <p>Last updated 11 December 2026.</p>
   <p>This site doesn't ask you for any personal information, has no accounts and sets no cookies of its own. The gift finder runs entirely in your browser.</p>
-  <p>The site is hosted on GitHub Pages, which may log technical information such as IP addresses for security. Fonts are served from this site, not from Google. We count page views with GoatCounter, which sets no cookies and doesn't collect personal information. When you click a link to Amazon or notonthehighstreet, those shops (and their affiliate partners) may set their own cookies to track the referral. Their own privacy policies apply once you're on their sites.</p>
+  <p>The site is hosted on GitHub Pages, which may log technical information such as IP addresses for security. Fonts are served from this site, not from Google. Product photos are loaded from Awin's image server (images2.productserve.com), which sees your IP address like any website you visit. We count page views with GoatCounter, which sets no cookies and doesn't collect personal information. When you click a link to Amazon or notonthehighstreet, those shops (and their affiliate partners) may set their own cookies to track the referral. Their own privacy policies apply once you're on their sites.</p>
   <p>Questions: <a href="mailto:kagetusk+papertopearl@gmail.com">kagetusk+papertopearl@gmail.com</a>.</p>
 </section>
 """
@@ -794,14 +895,19 @@ def build_occasion(o):
     card(o["key"], "Free UK date and countdown", o["h1"].format(**fill), cal)
 
     body = f"""
-<section class="wrap hero-small">
-  <h1>{esc(o["h1"].format(**fill))}</h1>
-  <p class="lede">{o["answer"].format(**fill)}</p>
+<section class="band">
+  <div class="wrap hero-small">
+    <div class="hero-text">
+      <h1>{esc(o["h1"].format(**fill))}</h1>
+      <p class="lede">{o["answer"].format(**fill)}</p>
+    </div>
+    {photo_html(o["key"])}
+  </div>
 </section>
 
 <section class="wrap">
   <div class="panel countdown-panel">
-    <div class="material countdown">
+    <div class="material countdown" {tint(o["accent"])}>
       <img class="material-img" src="/img/occasions/{o['key']}.svg" alt="Calendar showing {nxt.day} {nxt.strftime('%B')}" width="140" height="140">
       <p class="material-name" id="c-days">{fmt_short(nxt)}</p>
       <p id="c-label">{esc(fmt_long(nxt))}</p>
@@ -862,8 +968,8 @@ document.getElementById("c-cal").addEventListener("click", () => {{
 def build_printables():
     """Print-ready chart pages. tools/cards.mjs turns them into PDFs in /printables."""
     style = """<style>@font-face{font-family:"Source Serif 4";src:url(FONTS/source-serif-4-latin-600-normal.woff2)}
-@font-face{font-family:Inter;src:url(FONTS/inter-latin-400-normal.woff2)}
-body{font:11pt/1.35 Inter,sans-serif;color:#1F2A44;margin:0}h1{font:600 26pt "Source Serif 4",serif;margin:0 0 4pt}
+@font-face{font-family:"Public Sans";src:url(FONTS/public-sans-latin-400-normal.woff2)}
+body{font:11pt/1.35 "Public Sans",sans-serif;color:#1F2A44;margin:0}h1{font:600 26pt "Source Serif 4",serif;margin:0 0 4pt}
 p{margin:0 0 10pt;color:#4A5468}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:3.5pt 6pt;border-bottom:1px solid #E6E1D8}
 thead th{background:#F3EFE7}.foot{margin-top:10pt;font-size:9pt}</style>"""
     rows = "".join(f"<tr><td>{y}</td><td>{esc(m)}</td><td>{esc(a) if a else ''}</td></tr>" for y, m, a, *_ in YEARS)
