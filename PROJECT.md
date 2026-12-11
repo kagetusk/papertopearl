@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 10 December 2026
+Last updated: 11 December 2026
 
 ## What it is
 
@@ -81,18 +81,39 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 
 ## Content backlog (build in this order)
 
-Reordered 10 December 2026 from the SEO growth list (codes in brackets, full list in the project files at `seo/traffic-growth-ideas.md`). UK monthly searches and keyword difficulty (KD) from Semrush.
+Reordered 11 December 2026 by season, from the traffic plan (`seo/traffic-plan.md` in the project files, codes T1 to T17), approved by Ace. Earlier codes refer to `seo/traffic-growth-ideas.md`. UK monthly searches and keyword difficulty (KD) from Semrush. Items with "due by" must be live by that date; items marked "not before" wait until then.
 
-1. Birth flower finder (`/birth-flowers`): birth flower by month, 590, KD 24. Include sections on flower meanings (1,900, KD 21) and "month flowers" (1,000, KD 13) on the same page, not separate pages (C7).
-2. Birthday profile tool (`/birthday`) (B2): enter a date, get the day of the week born, birthstone, birth flower and star sign, with gifts for each. "what day was i born" 1,000, KD 43. Needs item 1 first.
-3. Milestone birthday gift finder (`/milestone-birthday-gifts`) (B3): ONE tool page, pick an age (18, 21, 30, 40, 50, 60, 70, 80), see ideas and any UK traditions. 60th 14,800, 18th 12,100, 40th, 50th and 70th 8,100 each, KD 16 to 26. Do not make one page per age.
-4. Personalised dog gifts guide (`/personalised-dog-gifts`): 2,400, KD 11. Start of the pets section.
-5. Pet lover gift guides (C6): gifts for cat lovers (1,900, KD 19), gifts for dog lovers (1,900, KD 23), personalised cat gifts (590, KD 8). One a week.
-6. Anniversary year guides, by volume (C1): golden 50th (4,400), ruby 40th (3,600), paper 1st (2,900), silver 25th (2,400), pearl 30th (2,400), tin 10th (1,900), wood 5th (880). All KD 9 to 24. One a week.
-7. Life event gift guides, one a week: christening gifts (12,100, KD 22) (C3), new home gifts (9,900, KD 18) (C2), retirement gifts (8,100, KD 17) (C4), gifts for grandparents (3,600, KD 10) (C5). Each needs real information, such as UK traditions, not just a product list.
-8. Secret Santa picker (`/secret-santa`) plus a Secret Santa ideas section (4,400, KD 14) (C8): live by October 2027.
-9. Cat years and dog years calculators (`/cat-years`, `/dog-years`): 12,100 and 9,900 searches. Confirmed by Rhys on 10 Dec 2026. Build them after the pet gift guides (items 4 and 5) and link each one prominently to those guides. Use "dog age calculator" (2,400) wording on the dog page. No health advice.
-10. Parked: star sign dates (27,100) and Chinese zodiac (22,200), KD 66 to 75. Too hard for now; star sign can be a section of item 2.
+The Tuesday weekly run takes the first undone item here. The Friday run (until 5 March 2027) takes the first undone item in "Seasonal queue" below, then falls back to this list.
+
+1. UK bank holidays (`/bank-holidays`) (T2): "bank holidays 2027" 40,500, KD 13, peaking November to January. Every bank holiday for this year and next for England and Wales, Scotland and Northern Ireland, read from the GOV.UK feed (https://www.gov.uk/bank-holidays.json) at build time and never typed in, a countdown to the next one, "add to calendar", and a short long-weekend and Easter gifts section. Build it in the occasions style.
+2. Birth flower finder (`/birth-flowers`): birth flower by month, 590, KD 24. Include sections on flower meanings (1,900, KD 21) and "month flowers" (1,000, KD 13) on the same page, not separate pages (C7).
+3. Birthday profile tool (`/birthday`) (B2): enter a date, get the day of the week born, birthstone, birth flower and star sign, with gifts for each. "what day was i born" 1,000, KD 43. Needs item 2 first.
+4. Milestone birthday gift finder (`/milestone-birthday-gifts`) (B3): ONE tool page, pick an age (18, 21, 30, 40, 50, 60, 70, 80), see ideas and any UK traditions. 60th 14,800, 18th 12,100, 40th, 50th and 70th 8,100 each, KD 16 to 26. Do not make one page per age.
+5. Baby shower gifts (`/baby-shower-gifts`) (T5): 18,100, KD 21. What a UK baby shower is, what to bring, and gift ideas.
+6. Wedding gifts (`/wedding-gifts`) (T5): 14,800, KD 21. UK wedding gift list etiquette and gift ideas. No made-up spending figures.
+7. Engagement gifts (`/engagement-gifts`) (T5): 12,100, KD 28.
+8. Teacher gifts (`/teacher-gifts`) (T5): 9,900, KD 27, end of term in July. Due by 15 May 2027.
+9. Graduation gifts (`/graduation-gifts`) (T5): 12,100, KD 22, June and July. Due by 15 May 2027.
+10. Personalised dog gifts guide (`/personalised-dog-gifts`): 2,400, KD 11. Start of the pets section.
+11. Pet lover gift guides (C6): gifts for cat lovers (1,900, KD 19), gifts for dog lovers (1,900, KD 23), personalised cat gifts (590, KD 8). One a week.
+12. Cat years and dog years calculators (`/cat-years`, `/dog-years`): 12,100 and 9,900 searches. Confirmed by Rhys on 10 Dec 2026. Build them after the pet gift guides (items 10 and 11) and link each one prominently to those guides. Use "dog age calculator" (2,400) wording on the dog page. No health advice.
+13. Life event gift guides, one a week: christening gifts (12,100, KD 22) (C3), new home gifts (9,900, KD 18) (C2), thank you gifts (8,100, KD 14) (T5), new baby gifts (8,100, KD 28) (T5), retirement gifts (8,100, KD 17) (C4), get well soon gifts (4,400, KD 12) (T5), leaving gifts (3,600, KD 17) (T5), gifts for grandparents (3,600, KD 10) (C5). Each needs real information, such as UK traditions, not just a product list.
+14. Anniversary year guides, by volume (C1): golden 50th (4,400), ruby 40th (3,600), paper 1st (2,900), silver 25th (2,400), pearl 30th (2,400), tin 10th (1,900), wood 5th (880). All KD 9 to 24. One a week.
+15. Diwali and Eid dates with gift sections (`/diwali`, `/eid`) (T6): 18,100 (KD 26) and 90,500 (KD 46). Due by 1 September 2027. Eid dates depend on the moon being sighted: say "expected" and explain why. Check every date against a reliable source when building.
+16. Secret Santa picker (`/secret-santa`) plus a Secret Santa ideas section (4,400, KD 14) (C8): due by 1 October 2027.
+17. Parked: star sign dates (27,100) and Chinese zodiac (22,200), KD 66 to 75. Too hard for now; star sign can be a section of item 3.
+
+### Seasonal queue (Friday run, 18 December 2026 to 5 March 2027)
+
+Upgrades to existing pages and date pages that must beat their search peak. An upgrade changes the existing page and its data file; it does not add a new page or a new TOOLS entry. Keep the page's URL.
+
+1. Valentine's Day upgrade (`/valentines-day`) (T4): gift ideas for him and for her ("valentines gifts for him" 5,400, KD 21), split by budget type (small token, experience, keepsake) without prices. Due by 10 January 2027.
+2. Easter 2027 (`/easter`) (T3): "when is easter 2027" 33,100, KD 49. Easter Sunday date for the next five years and the last two, calculated with the existing `easter()` rule, Good Friday and Easter Monday, a countdown and Easter gifts. Due by 15 January 2027.
+3. Mother's Day upgrade (`/mothers-day`) (T4): "mothers day gifts" 27,100, KD 36; "mothers day 2027" 9,900, KD 25. Gift ideas by who it is from and for (from the children, for a new mum, for a grandmother, for a mum who has everything), a "what to write in a Mother's Day card" section (390, KD 11) with short message ideas, and why the UK date differs from the US one. Due by 15 January 2027.
+4. Pancake Day (`/pancake-day`) (T3): "when is pancake day" 40,500, KD 35. Shrove Tuesday dates (47 days before Easter Sunday) for the next five years and the last two, a countdown, and a small kitchen gifts section. Due by 22 January 2027.
+5. Mother's Day search data page (`/mothers-day-searches`) (T10, J14): "What the UK searches for before Mother's Day", from Semrush UK figures (phrase_these, cheap), with the date the figures were taken, a chart drawn as SVG, the table in HTML and a CSV download. Only figures from Semrush, each labelled as a Semrush estimate. Due by 25 January 2027.
+6. Anniversary card messages (T7): "what to write in an anniversary card" 720, KD 19. A few short message ideas for each milestone year (1st, 5th, 10th, 25th, 40th, 50th, 60th), shown in the anniversary finder result and in the full list. No new page.
+7. Father's Day upgrade (`/fathers-day`) (T4): "fathers day gifts" 22,200, KD 22. Same shape as the Mother's Day upgrade. Not before 1 February 2027 (Father's Day is 20 June 2027).
 
 Done 10 Dec 2026 from the competitor comparison (`seo/competitor-comparison.md` in the project files): F1 to F7, F9, G1 to G5. H1 (product photos from the notonthehighstreet Awin feed) built 11 Dec; live once the NOTHS_FEED_URL secret is added. F8, G6 not doing.
 
@@ -118,6 +139,7 @@ Check search volume in Semrush (UK database, `phrase_these`, cheap) before addin
 ## Automation
 
 - **Weekly content task** (scheduled, runs in the cloud): adds the next backlog item, rebuilds, tests and pushes to `main`, updates this file's tables, then sends Rhys a short summary.
+- **Friday seasonal task** (scheduled, Fridays 18 December 2026 to 5 March 2027, approved by Ace 11 Dec 2026, T17): takes the first undone item in "Seasonal queue", or the main backlog when the queue is empty. Same build, test and push rules as the weekly task. Mark items done in the queue with the date.
 - **Competition finder** (separate strand of the same experiment): runs Mondays and Thursdays.
 
 ## Still to do (Rhys)
