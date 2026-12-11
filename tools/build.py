@@ -871,7 +871,7 @@ def build_about():
   <h2>How the site earns money</h2>
   <p>Some links go to Amazon, notonthehighstreet and Etsy (through Rakuten Advertising). If you buy something after clicking one, we may earn a small commission. You pay the same price either way. As an Amazon Associate we earn from qualifying purchases.</p>
   <h2>Contact</h2>
-  <p>Email <a href="mailto:kagetusk+papertopearl@gmail.com">kagetusk+papertopearl@gmail.com</a>.</p>
+  <p>Email <a href="mailto:hello@papertopearl.co.uk">hello@papertopearl.co.uk</a>.</p>
 </section>
 """
     body = body.replace("{PHOTO_CREDITS}", PHOTO_CREDITS)
@@ -879,7 +879,7 @@ def build_about():
 
 
 def build_privacy():
-    email = "kagetusk+papertopearl@gmail.com"
+    email = "hello@papertopearl.co.uk"
     body = f"""
 <section class="wrap prose">
   <h1>Privacy</h1>
