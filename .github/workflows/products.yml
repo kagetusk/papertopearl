@@ -1,0 +1,36 @@
+# Weekly: downloads the notonthehighstreet product feed from Awin, matches real products to each
+# gift idea (tools/products.py), rebuilds the site and pushes if anything changed.
+# Needs the repository secret NOTHS_FEED_URL (the Create-a-Feed download link from Awin).
+# Without it the job does nothing. Runs Mondays at 05:00 UTC, or by hand from the Actions tab.
+name: Product photos
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Match products from the feed
+        env:
+          NOTHS_FEED_URL: ${{ secrets.NOTHS_FEED_URL }}
+        run: python3 tools/products.py
+      - name: Rebuild pages
+        run: python3 tools/build.py
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f tools/products.json ] && git add tools/products.json
+          git add -A *.html sitemap.xml tools/lastmod.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Refresh product photos from the notonthehighstreet feed"
+          git push

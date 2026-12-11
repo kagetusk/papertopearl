@@ -150,13 +150,21 @@ async function main() {
       const page = await ctx.newPage();
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
-      page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+      // A failed load from another site (product photos, for example) is not our bug, and cloud runs may block those hosts.
+      page.on("console", (m) => {
+        if (m.type() !== "error") return;
+        const from = m.location()?.url || "";
+        if (/^Failed to load resource/.test(m.text()) && from && !from.startsWith(base)) return;
+        errors.push(m.text());
+      });
+      page.on("requestfailed", (r) => { if (r.url().startsWith(base) && !/gc\.zgo|goatcounter/.test(r.url())) errors.push(`failed to load ${r.url()}`); });
+      page.on("response", (r) => { if (r.url().startsWith(base) && r.status() >= 400 && r.url() !== base + p) errors.push(`${r.status()} for ${r.url()}`); });
       // GoatCounter is a third-party script; block it so test runs are not counted as visits.
       await page.route(/gc\.zgo\.at|goatcounter\.com/, (r) => r.abort());
       const resp = await page.goto(base + p, { waitUntil: "load" });
       if (!resp || resp.status() !== 200) fail(p, `returned ${resp?.status()}`);
-      const real = errors.filter((e) => !/gc\.zgo\.at|goatcounter|ERR_FAILED/.test(e));
-      if (real.length) fail(p, `JavaScript errors at ${width}px: ${real.join(" | ")}`);
+      const real = errors.filter((e) => !/gc\.zgo\.at|goatcounter/.test(e));
+      if (real.length) fail(p, `browser errors at ${width}px: ${real.join(" | ")}`);
       if (width === 390) {
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (overflow > 1) fail(p, `scrolls sideways by ${overflow}px on a 390px phone`);
@@ -202,10 +210,12 @@ async function main() {
             continue;
           }
           const u = new URL(h, base + p);
-          const shop = /amazon\.co\.uk|notonthehighstreet\.com/.test(u.hostname);
+          const shop = /amazon\.co\.uk|notonthehighstreet\.com|awin1\.com/.test(u.hostname);
           if (shop) {
             if (/amazon/.test(u.hostname) && !u.search.includes(AMAZON_TAG)) fail(p, `Amazon link without the tag: ${h}`);
             if (/notonthehighstreet/.test(u.hostname) && !u.search.includes(AWIN)) fail(p, `notonthehighstreet link without the Awin tag: ${h}`);
+            if (/awin1/.test(u.hostname) && !(u.searchParams.get("a") === "538429" && u.searchParams.get("m") === "18484"))
+              fail(p, `Awin product link without our publisher and merchant ids: ${h}`);
             for (const word of ["sponsored", "nofollow", "noopener"]) if (!l.rel.includes(word)) fail(p, `shop link missing rel ${word}: ${h}`);
             continue;
           }
