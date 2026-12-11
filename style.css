@@ -101,7 +101,7 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .faq { margin-top: 48px; }
 
 main { padding-bottom: 72px; }
-.wordmark { font-family: var(--serif); font-weight: 600; font-size: 24px; }
+.logo { display: block; height: 64px; width: auto; }
 .material-img { display: block; width: 180px; height: 180px; margin: -8px 0 8px -10px; }
 .with-img { display: flex; align-items: center; gap: 12px; }
 .with-img img { flex: none; }
@@ -137,6 +137,7 @@ h2.h3 { font-family: "Public Sans", system-ui, sans-serif; font-weight: 600; fon
 .remind .button, .countdown .button { border: 0; cursor: pointer; font: 600 16px "Public Sans", system-ui, sans-serif; }
 .countdown .button { margin-top: 8px; }
 @media (max-width: 640px) {
+  .logo { height: 52px; }
   #list table, #list tbody, #list tr, #list th, #list td { display: block; width: auto; }
   #list thead { position: absolute; left: -9999px; }
   #list tr { border-bottom: 1px solid var(--line); padding: 12px 0; }

@@ -352,7 +352,6 @@ HEADER_TMPL = """<header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="/">
       LOGO_MARK
-      <span class="wordmark">Paper to Pearl</span>
     </a>
     <nav aria-label="Main">
       <a href="/#finder">Anniversary gift finder</a>
@@ -364,7 +363,11 @@ HEADER_TMPL = """<header class="site-header">
   </div>
 </header>"""
 
-HEADER = HEADER_TMPL.replace("LOGO_MARK", art.logo_mark(40))
+# The logo is one image (tools/wordmark.py draws img/logo.svg); the browser caches it across pages.
+_vb = re.search(r'viewBox="0 0 (\d+) (\d+)"', open(os.path.join(ROOT, "img", "logo.svg")).read())
+LOGO_H = 64
+LOGO_W = round(LOGO_H * int(_vb.group(1)) / int(_vb.group(2)))
+HEADER = HEADER_TMPL.replace("LOGO_MARK", f'<img class="logo" src="/img/logo.svg" alt="Paper to Pearl" width="{LOGO_W}" height="{LOGO_H}">')
 
 # Offer banner (tools/offers.py fills tools/offer.json daily from the Awin Promotions API).
 # The script hides it after its end date, in case the daily job stops.
