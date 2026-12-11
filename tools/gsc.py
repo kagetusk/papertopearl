@@ -30,11 +30,23 @@ def main():
         scopes=["https://www.googleapis.com/auth/webmasters.readonly"],
     )
     session = AuthorizedSession(creds)
+    # Use the Domain property if the service account can see it, otherwise
+    # any URL-prefix property for the site. Print what it can see either way.
+    r = session.get("https://searchconsole.googleapis.com/webmasters/v3/sites", timeout=60)
+    sites = [s["siteUrl"] for s in r.json().get("siteEntry", [])] if r.status_code == 200 else []
+    print("Properties this key can read:", ", ".join(sites) or "none")
+    prop = PROPERTY
+    if PROPERTY not in sites:
+        others = [s for s in sites if "papertopearl.co.uk" in s]
+        if not others:
+            print("The service account has not been added to the papertopearl Search Console property yet.")
+            sys.exit(1)
+        prop = others[0]
     # Search Console data lags by about two days; use the last 28 full days.
     end = dt.date.today() - dt.timedelta(days=3)
     start = end - dt.timedelta(days=27)
     url = ("https://searchconsole.googleapis.com/webmasters/v3/sites/"
-           + urllib.parse.quote(PROPERTY, safe="") + "/searchAnalytics/query")
+           + urllib.parse.quote(prop, safe="") + "/searchAnalytics/query")
 
     def query(dims, limit=1000):
         body = {"startDate": start.isoformat(), "endDate": end.isoformat(),
@@ -46,7 +58,7 @@ def main():
         return r.json().get("rows", [])
 
     report = {
-        "property": PROPERTY,
+        "property": prop,
         "start": start.isoformat(),
         "end": end.isoformat(),
         "pages": query(["page"]),
