@@ -404,6 +404,10 @@ FOOTER = f"""<footer class="site-footer">
 </footer>"""
 
 
+# Changes whenever the pearl favicon changes, so browsers fetch the new icon instead of a cached one.
+ICON_V = hashlib.sha256(art.favicon().encode()).hexdigest()[:8]
+
+
 def share_image(key):
     """Use the page's own share image if it has been drawn, else the home one."""
     rel = f"/img/share/{key}.png"
@@ -446,7 +450,10 @@ def page(title, description, path, body, extra_head="", crumb=None, img="home"):
 <link rel="preload" href="/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v={ICON_V}" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v={ICON_V}" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png?v={ICON_V}" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v={ICON_V}">
 <link rel="alternate" type="application/rss+xml" title="Paper to Pearl" href="{SITE}/feed.xml">
 {extra_head}
 </head>
