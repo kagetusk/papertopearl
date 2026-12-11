@@ -9,6 +9,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# One pushing job at a time, so two jobs never race each other to main.
+concurrency:
+  group: push-to-main
+  cancel-in-progress: false
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -33,4 +37,9 @@ jobs:
           git add -A *.html sitemap.xml tools/lastmod.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Refresh product photos from the notonthehighstreet feed"
-          git push
+          # If main moved meanwhile, replay on top of it and rebuild so the pages hold both changes.
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && python3 tools/build.py && git add -A *.html sitemap.xml tools/lastmod.json && { git diff --cached --quiet || git commit --amend --no-edit; } && git push && exit 0
+            sleep 15
+          done
+          exit 1
