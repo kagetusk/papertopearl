@@ -78,6 +78,11 @@ def main():
             print("AWIN_API_TOKEN is not set, leaving the offer as it is")
             return
         data = fetch(token)
+    items = data.get("data", data) if isinstance(data, dict) else data
+    print(f"the API returned {len(items or [])} promotion(s)")
+    for p in (items or [])[:10]:
+        print(" -", (p.get("advertiser") or {}).get("id"), (p.get("startDate") or "")[:10], "to",
+              (p.get("endDate") or "")[:10], clean(p.get("title"), 60))
     offer = pick(data, today)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(offer, f, indent=1, ensure_ascii=False)

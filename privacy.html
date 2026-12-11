@@ -39,6 +39,7 @@
       <a href="/#finder">Anniversary gift finder</a>
       <a href="/#list">Full list by year</a>
       <a href="/birthstones">Birthstones</a>
+      <a href="/christmas-countdown">Christmas countdown</a>
       <a href="/#tools">More tools</a>
       <a href="/about">About</a>
     </nav>
@@ -57,7 +58,7 @@
   <h3>Hosting</h3>
   <p>The site is hosted on GitHub Pages. When your browser asks for a page, GitHub receives your IP address and browser details, as any web server does, and may log them to keep the service running and secure. We can't see these logs. Our lawful basis is legitimate interests: the site can't be delivered without them. GitHub decides how long it keeps them; see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</p>
   <h3>Visitor counts</h3>
-  <p>We count visits with GoatCounter, so we know which pages people use. GoatCounter sets no cookies and stores nothing on your device. It works out the page, the referring site, your browser, screen size, language and rough country, then keeps only totals. It doesn't store your IP address or a tracking ID; it uses them for a few hours in memory to avoid counting the same visit twice. GoatCounter's servers are in Finland and Germany. Our lawful basis is legitimate interests: knowing which tools are useful, at no real cost to your privacy. See the <a href="https://www.goatcounter.com/privacy" rel="noopener">GoatCounter privacy policy</a>.</p>
+  <p>We count visits with GoatCounter, so we know which pages people use. GoatCounter sets no cookies and stores nothing on your device. It works out the page, the referring site, your browser, screen size, language and rough country, then keeps only totals. When you click a link to a shop, it also counts which shop and which of our pages the click came from, in the same way, so we can see which gift ideas are useful. It doesn't store your IP address or a tracking ID; it uses them for a few hours in memory to avoid counting the same visit twice. GoatCounter's servers are in Finland and Germany. Our lawful basis is legitimate interests: knowing which tools are useful, at no real cost to your privacy. See the <a href="https://www.goatcounter.com/privacy" rel="noopener">GoatCounter privacy policy</a>.</p>
   <p id="opt-out">You can switch counting off for this browser: <button type="button" class="button button-small" id="gc-toggle">Stop counting my visits</button> <span id="gc-state" class="muted" aria-live="polite"></span></p>
   <h3>Product photos</h3>
   <p>Photos of notonthehighstreet products load from Awin's image server (images2.productserve.com). Awin receives your IP address when your browser fetches an image, in the same way GitHub does. Awin is based in Germany; see the <a href="https://www.awin.com/gb/privacy" rel="noopener">Awin privacy policy</a>.</p>
@@ -105,5 +106,6 @@
   </div>
 </footer>
 <script data-goatcounter="https://papertopearl.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');if(!a||!window.goatcounter||!window.goatcounter.count)return;var h=a.hostname,s=/linksynergy|etsy/.test(h)?"etsy":/amazon/.test(h)?"amazon":/notonthehighstreet|awin/.test(h)?"noths":"other";window.goatcounter.count({path:"shop-"+s+(location.pathname=="/"?"/home":location.pathname),title:(a.innerText||a.textContent||"").replace(/\s+/g," ").trim().slice(0,80),event:true});});</script>
 </body>
 </html>

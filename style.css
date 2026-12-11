@@ -178,7 +178,7 @@ h2.h3 { font-family: "Public Sans", system-ui, sans-serif; font-weight: 600; fon
 /* V3: material and gem colours */
 #r-panel, #b-panel, .countdown { background: color-mix(in srgb, var(--c) 13%, white); transition: background-color .2s; }
 .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 22px;
-  background: color-mix(in srgb, var(--c) 16%, white); color: color-mix(in srgb, var(--c) 55%, black); font-family: var(--serif); font-weight: 600; font-size: 19px; }
+  background: color-mix(in srgb, var(--c) 16%, white); color: color-mix(in srgb, var(--c) 40%, black); font-family: var(--serif); font-weight: 600; font-size: 19px; }
 .badge-wide { font-size: 16px; padding: 0 14px; }
 tbody th { width: auto; }
 
