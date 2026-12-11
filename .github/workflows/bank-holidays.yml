@@ -1,0 +1,33 @@
+# Weekly: saves the GOV.UK bank holidays feed (tools/bank_holidays.py) to tools/bank-holidays.json
+# and pushes it if it changed. The build and Claude's scheduled runs cannot reach gov.uk, so the
+# /bank-holidays page reads this file only. Runs Sundays at 06:10 UTC, or by hand from the Actions tab.
+name: Bank holidays data
+on:
+  schedule:
+    - cron: "10 6 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Save the GOV.UK feed
+        run: python3 tools/bank_holidays.py
+      - name: Rebuild pages
+        run: python3 tools/build.py
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/bank-holidays.json
+          git add -A *.html sitemap.xml tools/lastmod.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update the GOV.UK bank holidays data"
+          git push

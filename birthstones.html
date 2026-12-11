@@ -39,6 +39,7 @@
       <a href="/#finder">Anniversary gift finder</a>
       <a href="/#list">Full list by year</a>
       <a href="/birthstones">Birthstones</a>
+      <a href="/christmas-countdown">Christmas countdown</a>
       <a href="/#tools">More tools</a>
       <a href="/about">About</a>
     </nav>
@@ -59,6 +60,8 @@
 
 <section id="finder" class="wrap">
   <div class="panel">
+    <h2>Birthstone finder</h2>
+    <p class="muted">Choose a birth month.</p>
     <div class="years" role="group" aria-label="Birth month">
 <button type="button" class="year month" data-i="0" aria-pressed="true">Jan</button>
 <button type="button" class="year month" data-i="1" aria-pressed="false">Feb</button>
@@ -199,5 +202,6 @@ if (hi >= 0) show(hi);
   </div>
 </footer>
 <script data-goatcounter="https://papertopearl.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');if(!a||!window.goatcounter||!window.goatcounter.count)return;var h=a.hostname,s=/linksynergy|etsy/.test(h)?"etsy":/amazon/.test(h)?"amazon":/notonthehighstreet|awin/.test(h)?"noths":"other";window.goatcounter.count({path:"shop-"+s+(location.pathname=="/"?"/home":location.pathname),title:(a.innerText||a.textContent||"").replace(/\s+/g," ").trim().slice(0,80),event:true});});</script>
 </body>
 </html>

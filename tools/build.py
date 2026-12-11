@@ -357,6 +357,7 @@ HEADER_TMPL = """<header class="site-header">
       <a href="/#finder">Anniversary gift finder</a>
       <a href="/#list">Full list by year</a>
       <a href="/birthstones">Birthstones</a>
+      NEXT_OCCASION
       <a href="/#tools">More tools</a>
       <a href="/about">About</a>
     </nav>
@@ -367,6 +368,18 @@ HEADER_TMPL = """<header class="site-header">
 _vb = re.search(r'viewBox="0 0 (\d+) (\d+)"', open(os.path.join(ROOT, "img", "logo.svg")).read())
 LOGO_H = 64
 LOGO_W = round(LOGO_H * int(_vb.group(1)) / int(_vb.group(2)))
+
+
+def next_occasion_link():
+    """The nearest occasion from the build day goes in the main nav, so its page gets a link from
+    every page during its peak. The daily offer rebuild moves it on after the day passes."""
+    from occasions import OCCASIONS
+    soonest = min(OCCASIONS, key=lambda o: min(d for d in (o["date"](TODAY.year), o["date"](TODAY.year + 1)) if d >= TODAY))
+    label = soonest.get("nav", soonest["short"])
+    return f'<a href="/{soonest["key"]}">{esc(label)}</a>'
+
+
+HEADER_TMPL = HEADER_TMPL.replace("NEXT_OCCASION", next_occasion_link())
 HEADER = HEADER_TMPL.replace("LOGO_MARK", f'<img class="logo" src="/img/logo.svg" alt="Paper to Pearl" width="{LOGO_W}" height="{LOGO_H}">')
 
 # Offer banner (tools/offers.py fills tools/offer.json daily from the Awin Promotions API).
@@ -466,6 +479,7 @@ def page(title, description, path, body, extra_head="", crumb=None, img="home"):
 </main>
 {FOOTER}
 <script data-goatcounter="https://papertopearl.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>document.addEventListener("click",function(e){{var a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');if(!a||!window.goatcounter||!window.goatcounter.count)return;var h=a.hostname,s=/linksynergy|etsy/.test(h)?"etsy":/amazon/.test(h)?"amazon":/notonthehighstreet|awin/.test(h)?"noths":"other";window.goatcounter.count({{path:"shop-"+s+(location.pathname=="/"?"/home":location.pathname),title:(a.innerText||a.textContent||"").replace(/\\s+/g," ").trim().slice(0,80),event:true}});}});</script>
 </body>
 </html>
 """
@@ -551,7 +565,8 @@ def build_index():
     ld = {
         "@context": "https://schema.org",
         "@graph": [
-            {"@type": "WebSite", "name": "Paper to Pearl", "url": SITE + "/"},
+            {"@type": "WebSite", "name": "Paper to Pearl", "alternateName": "papertopearl.co.uk", "url": SITE + "/"},
+            {"@type": "Organization", "name": "Paper to Pearl", "url": SITE + "/", "logo": SITE + "/apple-touch-icon.png"},
             webpage_ld("Anniversary gifts by year", "/", updated),
             {"@type": "FAQPage", "mainEntity": [
                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq
@@ -749,6 +764,8 @@ def build_birthstones():
 
 <section id="finder" class="wrap">
   <div class="panel">
+    <h2>Birthstone finder</h2>
+    <p class="muted">Choose a birth month.</p>
     <div class="years" role="group" aria-label="Birth month">
 {buttons}
     </div>
@@ -874,7 +891,7 @@ def build_privacy():
   <h3>Hosting</h3>
   <p>The site is hosted on GitHub Pages. When your browser asks for a page, GitHub receives your IP address and browser details, as any web server does, and may log them to keep the service running and secure. We can't see these logs. Our lawful basis is legitimate interests: the site can't be delivered without them. GitHub decides how long it keeps them; see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</p>
   <h3>Visitor counts</h3>
-  <p>We count visits with GoatCounter, so we know which pages people use. GoatCounter sets no cookies and stores nothing on your device. It works out the page, the referring site, your browser, screen size, language and rough country, then keeps only totals. It doesn't store your IP address or a tracking ID; it uses them for a few hours in memory to avoid counting the same visit twice. GoatCounter's servers are in Finland and Germany. Our lawful basis is legitimate interests: knowing which tools are useful, at no real cost to your privacy. See the <a href="https://www.goatcounter.com/privacy" rel="noopener">GoatCounter privacy policy</a>.</p>
+  <p>We count visits with GoatCounter, so we know which pages people use. GoatCounter sets no cookies and stores nothing on your device. It works out the page, the referring site, your browser, screen size, language and rough country, then keeps only totals. When you click a link to a shop, it also counts which shop and which of our pages the click came from, in the same way, so we can see which gift ideas are useful. It doesn't store your IP address or a tracking ID; it uses them for a few hours in memory to avoid counting the same visit twice. GoatCounter's servers are in Finland and Germany. Our lawful basis is legitimate interests: knowing which tools are useful, at no real cost to your privacy. See the <a href="https://www.goatcounter.com/privacy" rel="noopener">GoatCounter privacy policy</a>.</p>
   <p id="opt-out">You can switch counting off for this browser: <button type="button" class="button button-small" id="gc-toggle">Stop counting my visits</button> <span id="gc-state" class="muted" aria-live="polite"></span></p>
   <h3>Product photos</h3>
   <p>Photos of notonthehighstreet products load from Awin's image server (images2.productserve.com). Awin receives your IP address when your browser fetches an image, in the same way GitHub does. Awin is based in Germany; see the <a href="https://www.awin.com/gb/privacy" rel="noopener">Awin privacy policy</a>.</p>

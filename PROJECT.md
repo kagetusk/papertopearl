@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 11 December 2026
+Last updated: 11 December 2026 (audit)
 
 ## What it is
 
@@ -55,7 +55,10 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
   - Fonts (Source Serif 4 and Public Sans) are self-hosted in `/fonts` (OFL licences included). Do not add Google Fonts back.
   - `.github/workflows/indexnow.yml` pings IndexNow (Bing and others) after each push to `main` that changes a page. The key file is the 32 character `.txt` file in the root; do not delete it.
   - Offer banner (approved by Ace 11 Dec 2026): `tools/offers.py`, run daily by `.github/workflows/offers.yml` with the repository secret `AWIN_API_TOKEN`, asks the Awin Promotions API for a live notonthehighstreet offer for the UK and writes `tools/offer.json`. The build shows one dark plum strip above the header only when an offer exists; a small script hides it after its end date. Never write an offer by hand or invent one.
-  - `feed.xml` is an RSS feed of every tool page with its pin image, for Pinterest auto-publishing.
+  - `feed.xml` is an RSS feed of every tool page. Pinterest is permanently off (Ace, 11 Dec 2026): never propose it. The pin images in `img/pins/` are unused leftovers.
+  - Main nav: the build adds a link to the nearest upcoming occasion page (`next_occasion_link()`; an occasion's optional `"nav"` key sets the label). The daily offer rebuild moves it on after each date passes.
+  - Shop click counts: a small script after the GoatCounter tag records each click on a `rel="sponsored"` link as a GoatCounter event named `shop-<amazon|noths|etsy>/<page>`. These events are how we see which pages and ideas earn clicks (success measure 3). Keep it; it sets no cookies and the privacy page describes it.
+  - Network: Claude's scheduled cloud runs cannot reach papertopearl.co.uk, gov.uk or the Awin image host (images2.productserve.com). Do not try to fetch them; GitHub Actions fetch outside data into `tools/` instead. Missing product photos and console errors from that host during `check.mjs` are expected in the cloud.
 
 ## Affiliates
 
@@ -85,7 +88,7 @@ Reordered 11 December 2026 by season, from the traffic plan (`seo/traffic-plan.m
 
 The Tuesday weekly run takes the first undone item here. The Friday run (until 5 March 2027) takes the first undone item in "Seasonal queue" below, then falls back to this list.
 
-1. UK bank holidays (`/bank-holidays`) (T2): "bank holidays 2027" 40,500, KD 13, peaking November to January. Every bank holiday for this year and next for England and Wales, Scotland and Northern Ireland, read from the GOV.UK feed (https://www.gov.uk/bank-holidays.json) at build time and never typed in, a countdown to the next one, "add to calendar", and a short long-weekend and Easter gifts section. Build it in the occasions style.
+1. UK bank holidays (`/bank-holidays`) (T2): "bank holidays 2027" 40,500, KD 13, peaking November to January. Every bank holiday for this year and next for England and Wales, Scotland and Northern Ireland, read from `tools/bank-holidays.json` (the GOV.UK feed, saved weekly by `.github/workflows/bank-holidays.yml`; never typed in, and never fetched from gov.uk during the build, which cannot reach it). If the file is missing, run that workflow by hand first. Include any one-off bank holidays the feed lists, with its notes, a countdown to the next one, "add to calendar", and a short long-weekend and Easter gifts section. Build it in the occasions style.
 2. Birth flower finder (`/birth-flowers`): birth flower by month, 590, KD 24. Include sections on flower meanings (1,900, KD 21) and "month flowers" (1,000, KD 13) on the same page, not separate pages (C7).
 3. Birthday profile tool (`/birthday`) (B2): enter a date, get the day of the week born, birthstone, birth flower and star sign, with gifts for each. "what day was i born" 1,000, KD 43. Needs item 2 first.
 4. Milestone birthday gift finder (`/milestone-birthday-gifts`) (B3): ONE tool page, pick an age (18, 21, 30, 40, 50, 60, 70, 80), see ideas and any UK traditions. 60th 14,800, 18th 12,100, 40th, 50th and 70th 8,100 each, KD 16 to 26. Do not make one page per age.
@@ -143,19 +146,20 @@ Check search volume in Semrush (UK database, `phrase_these`, cheap) before addin
 - **Search Console report** (T8, approved by Ace 11 Dec 2026): `.github/workflows/gsc.yml` runs `tools/gsc.py` on the 1st of each month and keeps the last 28 days of pages and queries as the `gsc-report` workflow artifact (90 days, nothing committed). Needs the repository secret `GSC_SERVICE_ACCOUNT_KEY`. A monthly Claude task reads it and tunes titles and descriptions for pages with impressions but few clicks.
 - **Competition finder** (separate strand of the same experiment): runs Mondays and Thursdays.
 
-## Still to do (Rhys)
+## Still to do (Ace)
 
-- Tick "Enforce HTTPS" in GitHub Pages once the certificate is issued.
-- Add papertopearl.co.uk to the Amazon Associates website list.
-- Verify the site in Google Search Console and submit https://papertopearl.co.uk/sitemap.xml.
-- Pinterest (D1): paused by Rhys on 11 Dec 2026 until the site has photo-style images. The feed and pin images stay in place; when ready, make a business account, claim the site and add https://papertopearl.co.uk/feed.xml under auto-publish.
-- Monthly (E2, about five minutes): paste the Search Console Pages and Queries tables into a Claude chat so titles and descriptions can be tuned.
-- Later, optionally: Google AdSense once the site has traffic (needs Rhys's identity and tax details).
+- Search Console API access for the monthly report (T8): add the service account as a Restricted user (in progress, see the traffic plan).
+- Choose the address outreach emails come from (see the traffic plan, "Ace's list").
+- ICO data protection fee self-assessment.
+- Later, optionally: Google AdSense once the site has traffic (needs the owner's identity and tax details).
 
-## Done by Rhys
+## Done by Ace
 
+- HTTPS enforced, Search Console verified and sitemap submitted (10 Dec 2026).
+- papertopearl.co.uk added to the Amazon Associates website list (10 Dec 2026).
 - Bing Webmaster Tools set up from Search Console (11 Dec 2026).
 - GoatCounter analytics at papertopearl.goatcounter.com (10 Dec 2026), script on every page.
+- Repository secrets AWIN_API_TOKEN and NOTHS_FEED_URL added (11 Dec 2026).
 
 ## Budget
 
