@@ -30,7 +30,7 @@ def main():
     fmt = lambda d: d.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     me = s.get(f"{API}/me", timeout=60)
-    print("GoatCounter /me:", me.status_code, me.text[:200].replace(token, "***"))
+    print("GoatCounter key accepted:", me.status_code == 200)
 
     hits, seen = [], []
     while True:
