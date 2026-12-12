@@ -75,8 +75,10 @@ def upload(sess, path):
 
 
 def status():
-    actor = os.environ.get("BLUESKY_HANDLE", "").strip() or "kagetusk.bsky.social"
-    r = requests.get(f"{PUBLIC}/app.bsky.actor.getProfile", params={"actor": actor}, timeout=60)
+    for actor in dict.fromkeys([DOMAIN, os.environ.get("BLUESKY_HANDLE", "").strip() or DOMAIN]):
+        r = requests.get(f"{PUBLIC}/app.bsky.actor.getProfile", params={"actor": actor}, timeout=60)
+        if r.status_code < 300:
+            break
     ok(r, "Reading the profile")
     p = r.json()
     for k in ("handle", "did", "displayName", "description", "followersCount", "followsCount", "postsCount"):
