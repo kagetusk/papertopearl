@@ -9,11 +9,11 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "status, setup, handle or post"
+        description: "status, setup, handle, wipe or post"
         required: true
         default: status
         type: choice
-        options: [status, setup, handle, post]
+        options: [status, setup, handle, wipe, post]
 permissions:
   contents: write
 concurrency:
