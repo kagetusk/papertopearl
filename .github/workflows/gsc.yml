@@ -1,4 +1,5 @@
-# Monthly: pulls the last 28 days of Search Console data (tools/gsc.py) and keeps
+# Monthly: pulls the last 28 days of Search Console data (tools/gsc.py) and GoatCounter
+# visits and shop clicks (tools/goatcounter.py, secret GOATCOUNTER_TOKEN), and keeps
 # it as a workflow artifact named gsc-report for 90 days. Commits nothing.
 # Needs the repository secret GSC_SERVICE_ACCOUNT_KEY (a Google service account
 # JSON key; the account is a Restricted user on the Search Console property).
@@ -25,8 +26,12 @@ jobs:
         env:
           GSC_SERVICE_ACCOUNT_KEY: ${{ secrets.GSC_SERVICE_ACCOUNT_KEY }}
         run: python3 tools/gsc.py
+      - name: Pull GoatCounter visits and shop clicks
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: python3 tools/goatcounter.py
       - name: Keep the report
-        if: hashFiles('gsc-report/report.json') != ''
+        if: hashFiles('gsc-report/**') != ''
         uses: actions/upload-artifact@v4
         with:
           name: gsc-report
