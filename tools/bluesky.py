@@ -47,8 +47,12 @@ def login():
     if not handle or not password:
         print("BLUESKY_HANDLE or BLUESKY_APP_PASSWORD is not set; nothing to do.")
         sys.exit(0)
-    r = requests.post(f"{PDS}/com.atproto.server.createSession",
-                      json={"identifier": handle, "password": password}, timeout=60)
+    # After the switch to papertopearl.co.uk the old handle stops working, so try both.
+    for ident in dict.fromkeys([handle, DOMAIN]):
+        r = requests.post(f"{PDS}/com.atproto.server.createSession",
+                          json={"identifier": ident, "password": password}, timeout=60)
+        if r.status_code < 300:
+            break
     ok(r, "Logging in")
     s = r.json()
     sess = requests.Session()
