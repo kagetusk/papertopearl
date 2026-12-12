@@ -5,6 +5,8 @@ Run by .github/workflows/bluesky.yml. Steps:
   setup   set the display name, bio, avatar and banner (needs login)
   handle  switch the handle to papertopearl.co.uk; needs the _atproto TXT record
           that the status step prints (needs login)
+  wipe    one-off, approved by Ace 12 Dec 2026: delete every post the account
+          made before the rebrand (the old Kagetusk band posts) (needs login)
   post    daily: post new pages from feed.xml and countdowns to each occasion
           at 4, 2 and 1 weeks and the day before; remembers what it posted in
           tools/bluesky.json (needs login)
@@ -99,6 +101,31 @@ def handle():
     print("Handle is now", DOMAIN)
 
 
+def wipe():
+    sess, did = login()
+    deleted, cursor = 0, None
+    while True:
+        params = {"repo": did, "collection": "app.bsky.feed.post", "limit": 100}
+        if cursor:
+            params["cursor"] = cursor
+        r = sess.get(f"{PDS}/com.atproto.repo.listRecords", params=params, timeout=60)
+        ok(r, "Listing posts")
+        page = r.json()
+        for rec in page.get("records", []):
+            rkey = rec["uri"].rsplit("/", 1)[1]
+            d = sess.post(f"{PDS}/com.atproto.repo.deleteRecord", json={
+                "repo": did, "collection": "app.bsky.feed.post", "rkey": rkey}, timeout=60)
+            ok(d, "Deleting " + rec["uri"])
+            deleted += 1
+        cursor = page.get("cursor")
+        if not cursor or not page.get("records"):
+            break
+    r = sess.get(f"{PDS}/com.atproto.repo.listRecords",
+                 params={"repo": did, "collection": "app.bsky.feed.repost", "limit": 100}, timeout=60)
+    reposts = len(r.json().get("records", [])) if r.status_code == 200 else "unknown"
+    print(f"Deleted {deleted} post(s). Reposts left untouched: {reposts}.")
+
+
 def feed_items():
     with open(os.path.join(ROOT, "feed.xml"), encoding="utf-8") as f:
         xml = f.read()
@@ -175,4 +202,4 @@ def post():
 
 if __name__ == "__main__":
     step = sys.argv[1] if len(sys.argv) > 1 else "status"
-    {"status": status, "setup": setup, "handle": handle, "post": post}[step]()
+    {"status": status, "setup": setup, "handle": handle, "wipe": wipe, "post": post}[step]()
