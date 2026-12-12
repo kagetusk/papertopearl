@@ -29,6 +29,9 @@ def main():
     start = end - dt.timedelta(days=28)
     fmt = lambda d: d.strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    me = s.get(f"{API}/me", timeout=60)
+    print("GoatCounter key accepted:", me.status_code == 200)
+
     hits, seen = [], []
     while True:
         params = {"start": fmt(start), "end": fmt(end), "limit": 100}
@@ -36,8 +39,9 @@ def main():
             params["exclude_paths"] = ",".join(str(i) for i in seen)
         r = s.get(f"{API}/stats/hits", params=params, timeout=60)
         if r.status_code != 200:
-            print(f"GoatCounter error {r.status_code}: {r.text[:300]}")
-            return 1
+            # Warn but do not fail the job: the Search Console part of the report is still useful.
+            print(f"::warning::GoatCounter error {r.status_code}: {r.text[:300]}")
+            return 0
         data = r.json()
         batch = data.get("hits") or []
         hits += batch
