@@ -1,0 +1,45 @@
+# Paper to Pearl on Bluesky (tools/bluesky.py, traffic plan T15).
+# Daily at 08:40 UTC: posts new pages and occasion countdowns, then commits tools/bluesky.json.
+# By hand: step status (shows the account), setup (name, bio, pictures) or handle (papertopearl.co.uk).
+# Needs the repository secrets BLUESKY_HANDLE and BLUESKY_APP_PASSWORD (an app password).
+name: Bluesky
+on:
+  schedule:
+    - cron: "40 8 * * *"
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "status, setup, handle or post"
+        required: true
+        default: status
+        type: choice
+        options: [status, setup, handle, post]
+permissions:
+  contents: write
+concurrency:
+  group: push-to-main
+  cancel-in-progress: false
+jobs:
+  bluesky:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet requests
+      - name: Run step
+        env:
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+        run: python3 tools/bluesky.py "${{ inputs.step || 'post' }}"
+      - name: Commit what was posted
+        if: ${{ (inputs.step || 'post') == 'post' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/bluesky.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Bluesky: record posts"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 15; done
+          exit 1
