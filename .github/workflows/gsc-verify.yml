@@ -1,0 +1,28 @@
+# By hand only: makes the Search Console service account a verified owner of
+# papertopearl.co.uk (tools/gsc_verify.py). Run with step "token", add the TXT
+# record it prints at 123-reg, then run with step "verify".
+name: Search Console verify
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "token or verify"
+        required: true
+        default: token
+        type: choice
+        options: [token, verify]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet google-auth requests
+      - name: Run step
+        env:
+          GSC_SERVICE_ACCOUNT_KEY: ${{ secrets.GSC_SERVICE_ACCOUNT_KEY }}
+        run: python3 tools/gsc_verify.py "${{ inputs.step }}"
