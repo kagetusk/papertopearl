@@ -7,6 +7,15 @@
   <description>Free UK gift tools: anniversary gifts by year, birthstones, occasion dates and more.</description>
   <language>en-gb</language>
   <item>
+    <title>UK bank holidays</title>
+    <link>https://papertopearl.co.uk/bank-holidays</link>
+    <guid isPermaLink="true">https://papertopearl.co.uk/bank-holidays</guid>
+    <description>Every bank holiday this year and next for England and Wales, Scotland and Northern Ireland, with a countdown.</description>
+    <pubDate>Tue, 15 Dec 2026 09:00:00 +0000</pubDate>
+    <enclosure url="https://papertopearl.co.uk/img/pins/bank-holidays.png" type="image/png" length="0"/>
+    <media:content url="https://papertopearl.co.uk/img/pins/bank-holidays.png" medium="image" type="image/png"/>
+  </item>
+  <item>
     <title>Anniversary gift finder</title>
     <link>https://papertopearl.co.uk/</link>
     <guid isPermaLink="true">https://papertopearl.co.uk/</guid>

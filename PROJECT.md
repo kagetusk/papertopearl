@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 11 December 2026 (audit)
+Last updated: 15 December 2026 (weekly run: bank holidays page)
 
 ## What it is
 
@@ -39,7 +39,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 - **HTTPS:** certificate issued by GitHub. Once issued, tick "Enforce HTTPS" in the repository's Settings, Pages.
 - **Accounts:** everything uses kagetusk@gmail.com (plus-addresses are fine). The Claude GitHub App is installed on the repository so Claude can push.
 - **Build:** plain static HTML, CSS and a little JavaScript. No framework, no build server.
-  - Data lives in `tools/anniversaries.py` and `tools/birthstones.py`.
+  - Data lives in `tools/anniversaries.py`, `tools/birthstones.py` and `tools/holidays.py` (bank holidays page copy; dates read from `tools/bank-holidays.json`).
   - `python3 tools/build.py` regenerates every HTML page, `sitemap.xml`, `robots.txt` and `CNAME`. Never hand-edit the generated HTML; change the data or the build script and rebuild.
   - `style.css` is the shared stylesheet.
   - `tools/art.py` draws every image as original SVG: the logo, favicon, gemstones (`img/gems/`), anniversary materials (`img/materials/`) and occasion calendars (`img/occasions/`). The build writes them out.
@@ -79,6 +79,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 | `/fathers-day` UK Father's Day date and countdown | when is fathers day (60,500) | 10 Dec 2026 |
 | `/valentines-day` Valentine's Day day of week and countdown | when is valentines day (22,200) | 10 Dec 2026 |
 | `/christmas-countdown` Christmas countdown | days until christmas (14,800) | 10 Dec 2026 |
+| `/bank-holidays` UK bank holidays this year and next, by nation, with countdown and long weekends | bank holidays 2027 (40,500) | 15 Dec 2026 |
 | `/about`, `/privacy`, `/404.html` | n/a | 10 Dec 2026 |
 | `/printables/*.pdf` Printable anniversary and birthstone charts | n/a | 10 Dec 2026 |
 
@@ -88,7 +89,7 @@ Reordered 11 December 2026 by season, from the traffic plan (`seo/traffic-plan.m
 
 The Tuesday weekly run takes the first undone item here. The Friday run (until 5 March 2027) takes the first undone item in "Seasonal queue" below, then falls back to this list.
 
-1. UK bank holidays (`/bank-holidays`) (T2): "bank holidays 2027" 40,500, KD 13, peaking November to January. Every bank holiday for this year and next for England and Wales, Scotland and Northern Ireland, read from `tools/bank-holidays.json` (the GOV.UK feed, saved weekly by `.github/workflows/bank-holidays.yml`; never typed in, and never fetched from gov.uk during the build, which cannot reach it). If the file is missing, run that workflow by hand first. Include any one-off bank holidays the feed lists, with its notes, a countdown to the next one, "add to calendar", and a short long-weekend and Easter gifts section. Build it in the occasions style.
+1. Done 15 Dec 2026. UK bank holidays (`/bank-holidays`) (T2): "bank holidays 2027" 40,500, KD 13, peaking November to January. Every bank holiday for this year and next for England and Wales, Scotland and Northern Ireland, read from `tools/bank-holidays.json` (the GOV.UK feed, saved weekly by `.github/workflows/bank-holidays.yml`; never typed in, and never fetched from gov.uk during the build, which cannot reach it). If the file is missing, run that workflow by hand first. Include any one-off bank holidays the feed lists, with its notes, a countdown to the next one, "add to calendar", and a short long-weekend and Easter gifts section. Build it in the occasions style.
 2. Birth flower finder (`/birth-flowers`): birth flower by month, 590, KD 24. Include sections on flower meanings (1,900, KD 21) and "month flowers" (1,000, KD 13) on the same page, not separate pages (C7).
 3. Birthday profile tool (`/birthday`) (B2): enter a date, get the day of the week born, birthstone, birth flower and star sign, with gifts for each. "what day was i born" 1,000, KD 43. Needs item 2 first.
 4. Milestone birthday gift finder (`/milestone-birthday-gifts`) (B3): ONE tool page, pick an age (18, 21, 30, 40, 50, 60, 70, 80), see ideas and any UK traditions. 60th 14,800, 18th 12,100, 40th, 50th and 70th 8,100 each, KD 16 to 26. Do not make one page per age.

@@ -2,6 +2,7 @@
 
 Run from the repository root:  python3 tools/build.py
 """
+import collections
 import datetime
 import hashlib
 import html
@@ -17,6 +18,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from anniversaries import YEARS, MODERN, COLOURS, SOURCES as ANN_SOURCES  # noqa: E402
 from birthstones import MONTHS, SOURCES as BS_SOURCES  # noqa: E402
 from occasions import OCCASIONS  # noqa: E402
+import holidays  # noqa: E402
 import art  # noqa: E402
 
 
@@ -49,6 +51,9 @@ TOOLS = [
                "valentines-day": "Which day of the week 14 February falls on, a live countdown and gift ideas."}.get(
                    o["key"], "The UK date for the next five years, a live countdown and gift ideas.")}
     for o in OCCASIONS
+] + [
+    {"path": "/bank-holidays", "file": "bank-holidays.html", "img": "bank-holidays", "added": "2026-12-15",
+     "name": "UK bank holidays", "blurb": "Every bank holiday this year and next for England and Wales, Scotland and Northern Ireland, with a countdown."},
 ]
 OTHER_PAGES = [
     {"path": "/about", "file": "about.html", "img": "home", "added": "2026-12-10"},
@@ -1059,6 +1064,260 @@ document.getElementById("c-cal").addEventListener("click", () => {{
                 crumb=o["name"] if o["key"] != "christmas-countdown" else "Christmas countdown", img=o["key"])
 
 
+def bh_day(d):
+    return f"{d.strftime('%a')} {d.day} {d.strftime('%b')}"
+
+
+def bh_where(where):
+    """Where a date applies, in plain words."""
+    if len(where) == 3:
+        return "everywhere in the UK"
+    if where == ["England and Wales", "Northern Ireland"]:
+        return "England, Wales and Northern Ireland"
+    return join_and(where) if len(where) > 1 else where[0]
+
+
+def bh_name(title, notes, one_off):
+    extra = [n.lower() for n in (notes,) if n] + (["one-off"] if one_off else [])
+    return title + (f" ({', '.join(extra)})" if extra else "")
+
+
+def build_bank_holidays():
+    """UK bank holidays for this year and next, from the saved GOV.UK feed (tools/bank-holidays.json)."""
+    data = holidays.load()
+    regions = holidays.REGIONS
+    names = dict(regions)
+    years = [TODAY.year, TODAY.year + 1]
+    # The year most people are searching for: next year from October, this year before that.
+    ay = TODAY.year + 1 if TODAY.month >= 10 else TODAY.year
+    ew = data["england-and-wales"]
+
+    def in_year(key, y):
+        return [e for e in data[key] if e[0].year == y]
+
+    def upcoming(key):
+        return [e for e in data[key] if e[0] >= TODAY]
+
+    ew_ay = in_year("england-and-wales", ay)
+    answer = (f"The {ay} bank holidays in England and Wales are "
+              + join_and([f"{t}{' (substitute day)' if n else ''} on {fmt_long(d).rsplit(' ', 1)[0]}" for d, t, n, _ in ew_ay]) + ".")
+    nxt = {k: upcoming(k)[0] for k, _ in regions}
+    next_ew = f"{nxt['england-and-wales'][1]} on {fmt_long(nxt['england-and-wales'][0])}"
+
+    # One table per year: a row per holiday name, a column per part of the UK.
+    tables = []
+    for y in years:
+        order, cells = [], {}
+        for key, _ in regions:
+            for d, t, n, one in in_year(key, y):
+                if t not in cells:
+                    order.append((d, t))
+                    cells[t] = {}
+                cells[t][key] = (d, n, one)
+        rows = []
+        for _, t in sorted(order):
+            one = any(v[2] for v in cells[t].values())
+            tds = "".join(
+                f'<td data-label="{n}">{bh_day(cells[t][k][0])}{" (substitute day)" if cells[t][k][1] else ""}</td>' if k in cells[t]
+                else f'<td class="muted" data-label="{n}">Not a bank holiday</td>' for k, n in regions)
+            rows.append(f'<tr><th scope="row" class="bh-name">{esc(bh_name(t, "", one))}</th>{tds}</tr>')
+        counts = ", ".join(f"{names[k]} {len(in_year(k, y))}" for k, _ in regions)
+        tables.append(f"""  <h2 id="bank-holidays-{y}">UK bank holidays {y}</h2>
+  <p class="muted">Number of bank holidays in {y}: {counts}.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Bank holiday</th>{"".join(f'<th scope="col">{n}</th>' for _, n in regions)}</tr></thead>
+      <tbody>
+{chr(10).join(rows)}
+      </tbody>
+    </table>
+  </div>""")
+
+    # Worked example from the data: the Easter weekend in the answer year.
+    gf = next(d for d, t, _, _ in ew_ay if t == "Good Friday")
+    em = next(d for d, t, _, _ in ew_ay if t == "Easter Monday")
+    example = (f"For example, in {ay} Good Friday is on {fmt_long(gf).rsplit(' ', 1)[0]} and Easter Monday on "
+               f"{fmt_long(em).rsplit(' ', 1)[0]}, so England and Wales get a four-day weekend from {gf.day} {gf:%B} to "
+               f"{em.day} {em:%B}. Scotland has Good Friday but not Easter Monday, so it gets three days.")
+
+    subs = [(d, t) for y in years for d, t, n, _ in in_year("england-and-wales", y) if n and d >= TODAY]
+    if subs:
+        d, t = subs[0]
+        orig = {"Christmas Day": (12, 25), "Boxing Day": (12, 26), "New Year's Day": (1, 1)}.get(t)
+        orig = datetime.date(d.year, *orig) if orig else None
+        sub_example = (f"{t} {d.year} falls on a {orig:%A}, so the bank holiday is on {fmt_long(d).rsplit(' ', 1)[0]}."
+                       if orig else f"In {d.year} the {t} bank holiday is a substitute day, on {fmt_long(d).rsplit(' ', 1)[0]}.")
+    else:
+        sub_example = ""
+    how = "\n".join(f"  <p>{esc(p.format(sub_example=sub_example)).strip()}</p>" for p in holidays.HOW)
+
+    # Long weekends in the answer year, merged where the parts of the UK share them.
+    lw = collections.OrderedDict()
+    for key, _ in regions:
+        for a, b, hols in holidays.long_weekends(data[key], ay):
+            lw.setdefault((a, b, tuple(hols)), []).append(names[key])
+    lw_items = []
+    for (a, b, hols), where in sorted(lw.items()):
+        n = (b - a).days + 1
+        where_txt = bh_where(where)
+        lw_items.append(f"<li><strong>{a:%A} {a.day} {a:%B} to {b:%A} {b.day} {b:%B}</strong>: {n} days, "
+                        f"{esc(join_and(list(dict.fromkeys(hols))) if len(set(hols)) > 1 else hols[0])} ({where_txt})</li>")
+
+    one_offs = collections.OrderedDict()
+    for key, _ in regions:
+        for d, t, _, one in data[key]:
+            if one:
+                one_offs.setdefault((d, t), []).append(names[key])
+    oo_items = "\n".join(
+        f"<li>{esc(t)}: {fmt_long(d)} ({bh_where(w)})</li>"
+        for (d, t), w in one_offs.items())
+
+    fill = {"ay": ay, "next_ew": next_ew,
+            "n_ew": len(in_year("england-and-wales", ay)), "n_sc": len(in_year("scotland", ay)),
+            "n_ni": len(in_year("northern-ireland", ay))}
+    faq = [(q.format(**fill), a.format(**fill)) for q, a in holidays.FAQ]
+    faq_html = "\n".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
+    updated = data_date("tools/bank-holidays.json", "tools/holidays.py")
+    ld = {"@context": "https://schema.org", "@graph": [
+        webpage_ld(f"UK bank holidays {years[0]} and {years[1]}", "/bank-holidays", updated),
+        {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]}
+    extra_head = '<script type="application/ld+json">' + json.dumps(ld) + "</script>"
+
+    for key, _ in regions:
+        d = nxt[key][0]
+        write(f"img/occasions/bank-holidays-{key}.svg", art.calendar(d.strftime("%b"), str(d.day), holidays.ACCENT))
+    card("bank-holidays", "Free UK dates", f"UK bank holidays {years[0]} and {years[1]}", art.bunting())
+
+    js_data = {k: [{"d": d.isoformat(), "t": t, "n": n} for d, t, n, _ in upcoming(k)] for k, _ in regions}
+    buttons = "\n".join(
+        f'<button type="button" class="year region" data-r="{k}" aria-pressed="{"true" if i == 0 else "false"}">{n}</button>'
+        for i, (k, n) in enumerate(regions))
+    first = nxt["england-and-wales"]
+    soon = "\n".join(f"<li><strong>{esc(t)}</strong>{' (substitute day)' if n else ''}: {fmt_long(d)}</li>"
+                     for d, t, n, _ in upcoming("england-and-wales")[:6])
+
+    body = f"""
+<section class="band">
+  <div class="wrap hero-small">
+    <div class="hero-text">
+      <h1>UK bank holidays {years[0]} and {years[1]}</h1>
+      <p class="lede">{esc(answer)} Scotland and Northern Ireland have their own lists, shown below. The next bank holiday in England and Wales is {esc(next_ew)}.</p>
+    </div>
+    {photo_html("bank-holidays")}
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="panel">
+    <h2>Countdown to the next bank holiday</h2>
+    <p class="muted">Choose where you are.</p>
+    <div class="years" role="group" aria-label="Part of the UK">
+{buttons}
+    </div>
+    <div class="countdown-panel">
+      <div class="material countdown" {tint(holidays.ACCENT)}>
+        <img class="material-img" id="c-img" src="/img/occasions/bank-holidays-england-and-wales.svg" alt="Calendar showing {first[0].day} {first[0]:%B}" width="140" height="140">
+        <p class="material-name" id="c-days">{bh_day(first[0])}</p>
+        <p id="c-label">{esc(first[1])}, {esc(fmt_long(first[0]))}</p>
+        <button type="button" class="button" id="c-cal">Add it to my calendar</button>
+        <p class="small muted" id="c-msg" role="status"></p>
+      </div>
+      <div class="ideas">
+        <h3 id="c-soon-title">Coming up in England and Wales</h3>
+        <ul class="bh-list" id="c-soon">
+{soon}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="list" class="wrap prose-wide">
+{chr(10).join(tables)}
+  <p>{esc(example)}</p>
+  {byline(updated, holidays.SOURCES)}
+</section>
+
+<section class="wrap prose-wide">
+  <h2>How bank holidays differ across the UK</h2>
+{how}
+  <h2>Long weekends in {ay}</h2>
+  <ul class="bh-list">
+{chr(10).join(lw_items)}
+  </ul>
+  <h2>One-off bank holidays</h2>
+  <p>{esc(holidays.ONE_OFF_INTRO)}</p>
+  <ul class="bh-list">
+{oo_items}
+  </ul>
+</section>
+
+<section class="wrap">
+  <div class="ideas">
+    <h2>Easter and long weekend gift ideas</h2>
+    <p class="muted">{esc(holidays.GIFTS_INTRO)}</p>
+    <div class="gifts">
+{gift_cards(holidays.GIFTS)}
+    </div>
+    {examples_html(examples(holidays.GIFTS), "o-examples")}
+  </div>
+</section>
+
+{related("/bank-holidays")}
+
+<section class="wrap faq">
+  <h2>Common questions</h2>
+{faq_html}
+</section>
+
+<script>
+const BH = {json.dumps(js_data)};
+const NAMES = {json.dumps(names)};
+const $ = (id) => document.getElementById(id);
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const toDate = (s) => {{ const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }};
+const long = (d) => d.toLocaleDateString("en-GB", {{ weekday: "long", day: "numeric", month: "long", year: "numeric" }}).replace(",", "");
+let current = null;
+function show(r) {{
+  const list = (BH[r] || []).map((e) => ({{ ...e, date: toDate(e.d) }})).filter((e) => e.date >= today);
+  if (!list.length) return;
+  current = list[0];
+  const days = Math.round((current.date - today) / 86400000);
+  $("c-days").textContent = days === 0 ? "Today" : days + (days === 1 ? " day" : " days");
+  $("c-label").textContent = (days === 0 ? "It's " + current.t + " today" : "until " + current.t + ", " + long(current.date)) + (current.n ? " (substitute day)" : "") + ".";
+  $("c-img").src = "/img/occasions/bank-holidays-" + r + ".svg";
+  $("c-img").alt = "Calendar showing the next bank holiday";
+  $("c-soon-title").textContent = "Coming up in " + NAMES[r];
+  $("c-soon").replaceChildren(...list.slice(0, 6).map((e) => {{
+    const li = document.createElement("li");
+    const b = document.createElement("strong"); b.textContent = e.t;
+    li.append(b, document.createTextNode((e.n ? " (substitute day)" : "") + ": " + long(e.date)));
+    return li;
+  }}));
+  document.querySelectorAll(".region").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.r === r)));
+  $("c-msg").textContent = "";
+}}
+document.querySelectorAll(".region").forEach((b) => b.addEventListener("click", () => {{
+  show(b.dataset.r);
+  history.replaceState(null, "", "#" + b.dataset.r);
+}}));
+const fromHash = location.hash.slice(1);
+show(BH[fromHash] ? fromHash : "england-and-wales");
+{ICS_JS}
+$("c-cal").addEventListener("click", () => {{
+  if (!current) return;
+  downloadIcs("bank-holiday.ics", current.date, current.t + " (bank holiday)", "UK bank holidays: {SITE}/bank-holidays", false);
+  $("c-msg").textContent = "Calendar file made. Open it to add the day with a reminder a week before.";
+}});
+</script>
+"""
+    return page(f"Bank Holidays {years[0]} and {years[1]} UK: Every Date | Paper to Pearl",
+                f"Every UK bank holiday for {years[0]} and {years[1]} in England and Wales, Scotland and Northern Ireland, "
+                f"from the GOV.UK list, with a countdown to the next one and long weekends.",
+                "/bank-holidays", body, extra_head, crumb="Bank holidays", img="bank-holidays")
+
+
 def build_printables():
     """Print-ready chart pages. tools/cards.mjs turns them into PDFs in /printables."""
     style = """<style>@font-face{font-family:"Source Serif 4";src:url(FONTS/source-serif-4-latin-600-normal.woff2)}
@@ -1174,6 +1433,7 @@ def main():
     write("birthstones.html", build_birthstones())
     for o in OCCASIONS:
         write(o["key"] + ".html", build_occasion(o))
+    write("bank-holidays.html", build_bank_holidays())
     write("about.html", build_about())
     write("privacy.html", build_privacy())
     write("404.html", build_404())
@@ -1183,6 +1443,7 @@ def main():
     write("birthstones.html", build_birthstones())
     for o in OCCASIONS:
         write(o["key"] + ".html", build_occasion(o))
+    write("bank-holidays.html", build_bank_holidays())
     write("about.html", build_about())
     write("privacy.html", build_privacy())
     pages = TOOLS + OTHER_PAGES

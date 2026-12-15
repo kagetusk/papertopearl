@@ -214,3 +214,8 @@ main > section:not(.band) > h2:not(:first-child), .prose h2:not(:first-child) { 
   main > section:not(.band), main > div > section { margin-top: 64px; }
   main > section:not(.band) > h2:not(:first-child), .prose h2:not(:first-child) { margin-top: 44px; }
 }
+
+/* Bank holidays page */
+.bh-list { padding-left: 20px; margin: 0; }
+.bh-list li { margin: 0 0 8px; }
+tbody th.bh-name { font-family: "Public Sans", system-ui, sans-serif; font-size: 15px; width: auto; }

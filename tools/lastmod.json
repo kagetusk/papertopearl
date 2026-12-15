@@ -7,6 +7,10 @@
   "date": "2026-12-11",
   "hash": "62282ea63563ef4487f087b9c9db877bed4c82614a35fe5aa72f75018d68e8f7"
  },
+ "/bank-holidays": {
+  "date": "2026-12-15",
+  "hash": "5465f73b3d8ac1786b2c2880ad46293cc1197df5cdec1362b2492bd44320e248"
+ },
  "/birthstones": {
   "date": "2026-12-14",
   "hash": "5617b86e171e7fb715f25979a370948a9a244f6cd7d68522e584ff98b275c2cb"

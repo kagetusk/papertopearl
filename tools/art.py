@@ -254,3 +254,22 @@ def calendar(month, day, accent="#B94A34"):
             f'<text x="60" y="40" text-anchor="middle" font-family="Public Sans, Arial, sans-serif" font-weight="600" font-size="12" fill="#fff" letter-spacing="1.5">{month.upper()}</text>'
             f'<text x="60" y="84" text-anchor="middle" font-family="Georgia, serif" font-size="38" fill="#1F2A44">{day}</text>'
             '</svg>')
+
+
+def bunting():
+    """A string of flat bunting flags over a small calendar page, for the bank holidays page."""
+    flags = ""
+    colours = ["#5B2D6B", "#2F6F8F", "#C25B78", "#E0A43A", "#2E7D4F"]
+    for i, c in enumerate(colours):
+        x = 14 + i * 19
+        y = 22 + abs(2 - i) * -2 + 4
+        flags += f'<path d="M{x} {y} L{x + 17} {y} L{x + 8.5} {y + 22} Z" fill="{c}" stroke="#1F2A44" stroke-width="1.2" stroke-linejoin="round"/>'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img">'
+            '<ellipse cx="60" cy="106" rx="34" ry="5" fill="#1F2A44" opacity=".08"/>'
+            '<path d="M8 24 Q60 16 112 24" fill="none" stroke="#1F2A44" stroke-width="2"/>' + flags
+            + '<rect x="34" y="56" width="52" height="44" rx="7" fill="#fff" stroke="#1F2A44" stroke-width="2"/>'
+            '<path d="M34 63 Q34 56 41 56 H79 Q86 56 86 63 V68 H34 Z" fill="#2F6F8F" stroke="#1F2A44" stroke-width="2"/>'
+            '<g fill="#C9D9E2"><rect x="42" y="74" width="8" height="7" rx="1.5"/><rect x="56" y="74" width="8" height="7" rx="1.5"/>'
+            '<rect x="70" y="74" width="8" height="7" rx="1.5"/><rect x="42" y="86" width="8" height="7" rx="1.5"/>'
+            '<rect x="56" y="86" width="8" height="7" rx="1.5"/></g>'
+            '<rect x="70" y="86" width="8" height="7" rx="1.5" fill="#C25B78"/></svg>')
