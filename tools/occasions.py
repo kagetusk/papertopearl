@@ -103,8 +103,8 @@ OCCASIONS = [
         "short": "Valentine's Day",
         "date": lambda y: datetime.date(y, 2, 14),
         "accent": "#B0153A",
-        "title": "When Is Valentine's Day {year}? Date and Countdown",
-        "description": "Valentine's Day {year} is on {date_long}. See which day of the week it falls on for the next five years, a live countdown and gift ideas.",
+        "title": "When Is Valentine's Day {year}? Date, Countdown and Gift Ideas",
+        "description": "Valentine's Day {year} is on {date_long}. See the day of the week for the next five years, a countdown, and gift ideas for him and for her.",
         "h1": "When is Valentine's Day {year}?",
         "answer": "Valentine's Day {year} is on <strong>{date_long}</strong>.",
         "rule": "Valentine's Day is always 14 February. The day of the week changes each year, which is worth knowing if you're booking a table or a weekend away.",
@@ -122,6 +122,51 @@ OCCASIONS = [
             ("Gifts for him", "amazon", "valentines gift for him"),
         ],
         "related_note": "If it's also near your wedding anniversary, the anniversary finder gives you a theme.",
+        # Gift guide by who it's for and kind of gift (T4, "valentines gifts for him"). No prices, on purpose:
+        # shop prices change, and the three kinds describe the gift, not a spend.
+        "guide_intro": ("Most Valentine's presents fall into one of three kinds. A small token is something to open on "
+                        "the day, like flowers, chocolates or a card with a little extra. An experience is time spent "
+                        "together, booked or planned at home. A keepsake is something personal that lasts, often "
+                        "engraved or printed with a name, a date or a place. Plenty of these ideas suit anyone; the "
+                        "split below just follows how most people shop."),
+        "guides": [
+            ("him", "Valentine's gifts for him", [
+                ("Small tokens", [
+                    ("Personalised keyrings", "noths", "personalised keyring for him"),
+                    ("Chocolate or sweet gifts", "noths", "chocolate gift for him"),
+                    ("Gin gift sets", "noths", "gin gift set"),
+                    ("Funny Valentine's cards", "amazon", "funny valentines card for him"),
+                ]),
+                ("Experiences", [
+                    ("Experience days for two", "noths", "experience day for two"),
+                    ("Whisky and gin tasting sets", "noths", "whisky tasting set"),
+                    ("Date night boxes", "noths", "date night box"),
+                ]),
+                ("Keepsakes", [
+                    ("Engraved wallets", "noths", "engraved wallet"),
+                    ("Star map prints of a special night", "noths", "star map print"),
+                    ("Engraved watches", "amazon", "engraved watch for men"),
+                ]),
+            ]),
+            ("her", "Valentine's gifts for her", [
+                ("Small tokens", [
+                    ("Red roses delivered", "noths", "red roses delivery"),
+                    ("Luxury chocolates", "noths", "luxury chocolate gift"),
+                    ("Candle gift sets", "noths", "luxury candle gift set"),
+                ]),
+                ("Experiences", [
+                    ("Spa days for two", "noths", "spa day for two"),
+                    ("Afternoon tea for two", "noths", "afternoon tea for two"),
+                    ("Date night boxes", "noths", "date night box"),
+                ]),
+                ("Keepsakes", [
+                    ("Birthstone necklaces", "noths", "birthstone necklace"),
+                    ("Personalised love books", "noths", "personalised love book"),
+                    ("Personalised map prints", "noths", "personalised map print"),
+                    ("Engraved bracelets", "amazon", "engraved bracelet for women"),
+                ]),
+            ]),
+        ],
     },
     {
         "key": "christmas-countdown",

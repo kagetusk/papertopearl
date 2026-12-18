@@ -48,7 +48,7 @@ TOOLS = [
     {"path": "/" + o["key"], "file": o["key"] + ".html", "img": o["key"], "added": "2026-12-10",
      "name": (o["name"] + " countdown") if o["key"] == "christmas-countdown" else ("When is " + o["name"] + "?"),
      "blurb": {"christmas-countdown": "Days until Christmas, and which days Christmas Eve, Christmas Day and Boxing Day fall on.",
-               "valentines-day": "Which day of the week 14 February falls on, a live countdown and gift ideas."}.get(
+               "valentines-day": "Which day of the week 14 February falls on, a live countdown and gift ideas for him and for her."}.get(
                    o["key"], "The UK date for the next five years, a live countdown and gift ideas.")}
     for o in OCCASIONS
 ] + [
@@ -989,6 +989,22 @@ def build_occasion(o):
     if o.get("related_note"):
         target = "/birthstones" if o["key"] == "mothers-day" else "/#finder"
         note = f'<p class="small"><a href="{target}">{esc(o["related_note"])}</a></p>'
+    guides = ""
+    for i, (who, heading, kinds) in enumerate(o.get("guides", [])):
+        parts = "\n".join(f'  <h3>{esc(kind)}</h3>\n  <div class="gifts">\n{gift_cards(ideas)}\n  </div>' for kind, ideas in kinds)
+        intro = f'  <p>{esc(o["guide_intro"])}</p>\n' if i == 0 and o.get("guide_intro") else ""
+        every = [g for _, ideas in kinds for g in ideas]
+        guides += f"""
+<section class="wrap prose-wide guide" id="gifts-for-{who}">
+  <h2>{esc(heading)}</h2>
+{intro}{parts}
+  {examples_html(examples(every), "g-examples-" + who)}
+</section>
+"""
+    if guides:
+        links = " and ".join(f'<a href="#gifts-for-{who}">{"gift ideas for " + who if j == 0 else "for " + who}</a>'
+                             for j, (who, _, _) in enumerate(o["guides"]))
+        note = f'<p class="small">More {links}, by kind of gift.</p>\n      ' + note
     dates_json = json.dumps([d.isoformat() for d in upcoming])
     cal = art.calendar(nxt.strftime("%b"), str(nxt.day), o["accent"])
     write(f"img/occasions/{o['key']}.svg", cal)
@@ -1040,7 +1056,7 @@ def build_occasion(o):
   </div>
   {extra}
 </section>
-
+{guides}
 {related(path)}
 
 <script>

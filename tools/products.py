@@ -50,7 +50,8 @@ def noths_terms():
                 terms.setdefault(t, set()).update({"birthday"})
     for o in OCCASIONS:
         allow = words(o["name"]) | ({"christma", "santa", "elf"} if o["key"] == "christmas-countdown" else set())
-        for _, shop, t in o["gifts"]:
+        guide = [g for _, _, kinds in o.get("guides", []) for _, ideas in kinds for g in ideas]
+        for _, shop, t in o["gifts"] + guide:
             if shop == "noths":
                 terms.setdefault(t, set()).update(allow)
     return terms
