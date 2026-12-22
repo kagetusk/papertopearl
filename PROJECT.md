@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 18 December 2026 (Friday run: Valentine's Day gift guide)
+Last updated: 22 December 2026 (Tuesday run: birth flower finder)
 
 ## What it is
 
@@ -39,10 +39,10 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 - **HTTPS:** certificate issued by GitHub. Once issued, tick "Enforce HTTPS" in the repository's Settings, Pages.
 - **Accounts:** everything uses kagetusk@gmail.com (plus-addresses are fine). The Claude GitHub App is installed on the repository so Claude can push.
 - **Build:** plain static HTML, CSS and a little JavaScript. No framework, no build server.
-  - Data lives in `tools/anniversaries.py`, `tools/birthstones.py` and `tools/holidays.py` (bank holidays page copy; dates read from `tools/bank-holidays.json`).
+  - Data lives in `tools/anniversaries.py`, `tools/birthstones.py`, `tools/birth_flowers.py` and `tools/holidays.py` (bank holidays page copy; dates read from `tools/bank-holidays.json`).
   - `python3 tools/build.py` regenerates every HTML page, `sitemap.xml`, `robots.txt` and `CNAME`. Never hand-edit the generated HTML; change the data or the build script and rebuild.
   - `style.css` is the shared stylesheet.
-  - `tools/art.py` draws every image as original SVG: the logo, favicon, gemstones (`img/gems/`), anniversary materials (`img/materials/`) and occasion calendars (`img/occasions/`). The build writes them out.
+  - `tools/art.py` draws every image as original SVG: the logo, favicon, gemstones (`img/gems/`), birth flowers (`img/flowers/`), anniversary materials (`img/materials/`) and occasion calendars (`img/occasions/`). The build writes them out.
   - `tools/occasions.py` holds the occasion pages. An occasion's optional `"guides"` (and `"guide_intro"`) key adds gift guide sections by recipient and kind of gift; `products.py` matches feed photos for those ideas too. Dates are calculated (Easter rule, nth Sunday), never typed in, and each page shows the next date from the build day, so the weekly rebuild keeps titles and dates current.
   - `tools/cards.mjs` (Node and Playwright, run by the build) draws the share images (`img/share/`, 1200x630), Pinterest pins (`img/pins/`, 1000x1500) and printable PDFs (`printables/`). If Node is missing the build still works and keeps the old images.
   - **Adding a page:** add it to `TOOLS` in `build.py` (path, file, image key, date added, name, blurb). That alone puts it in the sitemap, RSS feed, footer and every "More free gift tools" block. Call `card()` for its share and pin image, and pass `crumb=` and `img=` to `page()`.
@@ -75,6 +75,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 |---|---|---|
 | `/` Anniversary gift finder and full UK list (1st to 70th) | anniversary gifts by year | 10 Dec 2026 |
 | `/birthstones` Birthstone finder and chart | birthstone by month | 10 Dec 2026 |
+| `/birth-flowers` Birth flower finder and chart, with second flowers, meanings A to Z and a "what are month flowers" section | birth flower by month (590), flower meanings (1,900), month flowers (1,000) | 22 Dec 2026 |
 | `/mothers-day` UK Mother's Day date and countdown | when is mothers day (110,000) | 10 Dec 2026 |
 | `/fathers-day` UK Father's Day date and countdown | when is fathers day (60,500) | 10 Dec 2026 |
 | `/valentines-day` Valentine's Day day of week and countdown, plus gifts for him and for her by kind (small token, experience, keepsake; added 18 Dec 2026) | when is valentines day (22,200), valentines gifts for him (5,400) | 10 Dec 2026 |
@@ -90,7 +91,7 @@ Reordered 11 December 2026 by season, from the traffic plan (`seo/traffic-plan.m
 The Tuesday weekly run takes the first undone item here. The Friday run (until 5 March 2027) takes the first undone item in "Seasonal queue" below, then falls back to this list.
 
 1. Done 15 Dec 2026. UK bank holidays (`/bank-holidays`) (T2): "bank holidays 2027" 40,500, KD 13, peaking November to January. Every bank holiday for this year and next for England and Wales, Scotland and Northern Ireland, read from `tools/bank-holidays.json` (the GOV.UK feed, saved weekly by `.github/workflows/bank-holidays.yml`; never typed in, and never fetched from gov.uk during the build, which cannot reach it). If the file is missing, run that workflow by hand first. Include any one-off bank holidays the feed lists, with its notes, a countdown to the next one, "add to calendar", and a short long-weekend and Easter gifts section. Build it in the occasions style.
-2. Birth flower finder (`/birth-flowers`): birth flower by month, 590, KD 24. Include sections on flower meanings (1,900, KD 21) and "month flowers" (1,000, KD 13) on the same page, not separate pages (C7).
+2. Done 22 Dec 2026. Birth flower finder (`/birth-flowers`): birth flower by month, 590, KD 24. Include sections on flower meanings (1,900, KD 21) and "month flowers" (1,000, KD 13) on the same page, not separate pages (C7).
 3. Birthday profile tool (`/birthday`) (B2): enter a date, get the day of the week born, birthstone, birth flower and star sign, with gifts for each. "what day was i born" 1,000, KD 43. Needs item 2 first.
 4. Milestone birthday gift finder (`/milestone-birthday-gifts`) (B3): ONE tool page, pick an age (18, 21, 30, 40, 50, 60, 70, 80), see ideas and any UK traditions. 60th 14,800, 18th 12,100, 40th, 50th and 70th 8,100 each, KD 16 to 26. Do not make one page per age.
 5. Baby shower gifts (`/baby-shower-gifts`) (T5): 18,100, KD 21. What a UK baby shower is, what to bring, and gift ideas.

@@ -273,3 +273,118 @@ def bunting():
             '<rect x="70" y="74" width="8" height="7" rx="1.5"/><rect x="42" y="86" width="8" height="7" rx="1.5"/>'
             '<rect x="56" y="86" width="8" height="7" rx="1.5"/></g>'
             '<rect x="70" y="86" width="8" height="7" rx="1.5" fill="#C25B78"/></svg>')
+
+
+# ---------- birth flowers ----------
+
+def _stem(x=60, top=64, leaf=True):
+    s = f'<path d="M{x} {top} V104" stroke="#4E8B4A" stroke-width="3" stroke-linecap="round"/>'
+    if leaf:
+        s += (f'<path d="M{x} 90 Q{x + 16} 78 {x + 24} 86 Q{x + 12} 98 {x} 90" fill="#6FAE5F"/>'
+              f'<path d="M{x} 82 Q{x - 16} 70 {x - 24} 78 Q{x - 12} 90 {x} 82" fill="#6FAE5F"/>')
+    return s
+
+
+def _ring(cx, cy, n, rx, ry, dist, fill, stroke, offset=0):
+    return "".join(
+        f'<ellipse cx="{cx}" cy="{cy - dist}" rx="{rx}" ry="{ry}" fill="{fill}" stroke="{stroke}" stroke-width="1.2" '
+        f'transform="rotate({offset + i * 360 / n:.1f} {cx} {cy})"/>' for i in range(n))
+
+
+def daisy_head(petal, centre, uid, n=16, rx=4.5, ry=16, layers=1):
+    """Daisy, aster or chrysanthemum: a ring (or rings) of thin petals round a centre."""
+    body = _shadow() + _stem(top=70)
+    for k in range(layers):
+        shade = _shade(petal, -0.12 * k)
+        body += _ring(60, 50, n, rx - k * 0.6, ry - k * 4, ry - 2 - k * 4, shade, _shade(petal, -0.35), offset=k * 360 / n / 2)
+    body += f'<circle cx="60" cy="50" r="{9 if layers == 1 else 6}" fill="{centre}" stroke="{_shade(centre, -0.35)}" stroke-width="1.2"/>'
+    return _svg(body, uid)
+
+
+def ruffle_head(c, uid):
+    """Carnation or marigold: layered frilly rings."""
+    body = _shadow() + _stem(top=72)
+    for r, f in ((30, -0.2), (23, 0), (15, 0.2), (8, 0.35)):
+        pts = []
+        for i in range(36):
+            a = i * math.pi / 18
+            rr = r + (3 if i % 2 else 0)
+            pts.append(f"{60 + rr * math.cos(a):.1f},{50 + rr * math.sin(a):.1f}")
+        body += f'<polygon points="{" ".join(pts)}" fill="{_shade(c, f)}" stroke="{_shade(c, -0.4)}" stroke-width="1"/>'
+    return _svg(body, uid)
+
+
+def violet_head(uid):
+    c = "#6B4FA0"
+    body = _shadow() + _stem(top=72)
+    for a, s in ((-35, 1), (35, 1), (-110, 0.9), (110, 0.9), (180, 1.1)):
+        body += (f'<ellipse cx="60" cy="34" rx="{11 * s:.1f}" ry="{16 * s:.1f}" fill="{_shade(c, 0.1 if abs(a) < 90 else 0.25)}" '
+                 f'stroke="{_shade(c, -0.4)}" stroke-width="1.2" transform="rotate({a} 60 52)"/>')
+    body += '<circle cx="60" cy="52" r="5" fill="#F2C94C" stroke="#C99A1F" stroke-width="1"/>'
+    return _svg(body, uid)
+
+
+def daffodil_head(uid):
+    body = _shadow() + _stem(top=74)
+    body += _ring(60, 50, 6, 10, 18, 18, "#F7DC5C", "#C99A1F")
+    body += ('<path d="M48 50 Q48 38 60 36 Q72 38 72 50 L76 62 Q60 70 44 62 Z" fill="#F2A533" stroke="#B96E12" stroke-width="1.4"/>'
+             '<path d="M44 62 Q60 70 76 62" fill="none" stroke="#B96E12" stroke-width="2"/>')
+    return _svg(body, uid)
+
+
+def bells_head(uid):
+    """Lily of the valley: an arching stem of small white bells."""
+    body = (_shadow() + '<path d="M34 104 Q30 40 86 30" fill="none" stroke="#4E8B4A" stroke-width="3" stroke-linecap="round"/>'
+            '<path d="M40 104 Q70 80 72 52 Q52 70 40 104" fill="#6FAE5F"/>')
+    for x, y in ((44, 52), (56, 40), (70, 34), (82, 33)):
+        body += (f'<path d="M{x} {y} v4" stroke="#4E8B4A" stroke-width="1.5"/>'
+                 f'<path d="M{x - 7} {y + 16} Q{x - 7} {y + 4} {x} {y + 4} Q{x + 7} {y + 4} {x + 7} {y + 16} '
+                 f'Q{x + 3.5} {y + 13} {x} {y + 16} Q{x - 3.5} {y + 13} {x - 7} {y + 16} Z" fill="#fff" stroke="#9AA3B5" stroke-width="1.3"/>')
+    return _svg(body, uid)
+
+
+def rose_head(c, uid):
+    body = _shadow() + _stem(top=74)
+    body += f'<circle cx="60" cy="50" r="28" fill="{_shade(c, -0.1)}" stroke="{_shade(c, -0.45)}" stroke-width="1.6"/>'
+    for r, f in ((22, 0.05), (15, 0.18), (8, 0.3)):
+        body += (f'<path d="M{60 - r} 50 A{r} {r} 0 1 1 {60 + r * 0.7:.1f} {50 + r * 0.7:.1f}" fill="none" '
+                 f'stroke="{_shade(c, -0.45)}" stroke-width="1.6"/>')
+        body += f'<circle cx="60" cy="50" r="{r - 3}" fill="{_shade(c, f)}" opacity=".5"/>'
+    return _svg(body, uid)
+
+
+def spike_head(c, uid):
+    """Larkspur or gladiolus: florets up a tall spike."""
+    body = _shadow() + '<path d="M60 18 V104" stroke="#4E8B4A" stroke-width="3" stroke-linecap="round"/>'
+    body += '<path d="M60 96 Q76 80 80 90 Q70 100 60 96" fill="#6FAE5F"/>'
+    for i, (y, r) in enumerate(((26, 6), (38, 8), (51, 10), (65, 11), (79, 11))):
+        x = 60 + (7 if i % 2 else -7)
+        body += _ring(x, y, 5, r * 0.55, r * 0.8, r * 0.7, _shade(c, 0.2 - i * 0.06), _shade(c, -0.4), offset=i * 20)
+        body += f'<circle cx="{x}" cy="{y}" r="{r * 0.3:.1f}" fill="{_shade(c, 0.6)}"/>'
+    return _svg(body, uid)
+
+
+def holly_head(uid):
+    def leaf(rot):
+        return ('<path d="M60 64 L66 54 L74 54 L76 44 L84 42 L84 32 L92 28 Q78 30 70 40 Q62 52 60 64 Z" '
+                f'fill="#2E7D4F" stroke="#1D5234" stroke-width="1.4" stroke-linejoin="round" transform="rotate({rot} 60 64)"/>')
+    body = _shadow() + leaf(5) + leaf(-95) + leaf(135)
+    for x, y in ((53, 66), (67, 66), (60, 56)):
+        body += f'<circle cx="{x}" cy="{y}" r="7" fill="#C2263A" stroke="#7E1424" stroke-width="1.3"/><circle cx="{x - 2}" cy="{y - 2}" r="1.8" fill="#fff" opacity=".7"/>'
+    return _svg(body, uid)
+
+
+FLOWER_ART = {
+    "Carnation": lambda u: ruffle_head("#E46A92", u),
+    "Violet": violet_head,
+    "Daffodil": daffodil_head,
+    "Daisy": lambda u: daisy_head("#FFFFFF", "#F2C94C", u),
+    "Lily of the valley": bells_head,
+    "Rose": lambda u: rose_head("#C2334D", u),
+    "Larkspur": lambda u: spike_head("#4A68B8", u),
+    "Gladiolus": lambda u: spike_head("#E2603F", u),
+    "Aster": lambda u: daisy_head("#9B74C4", "#F2C94C", u, n=22, rx=3.5),
+    "Marigold": lambda u: ruffle_head("#F08A1C", u),
+    "Chrysanthemum": lambda u: daisy_head("#D9822B", "#B8691F", u, n=20, rx=4, ry=18, layers=3),
+    "Holly": holly_head,
+}

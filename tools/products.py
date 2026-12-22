@@ -21,6 +21,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
 from anniversaries import YEARS  # noqa: E402
 from birthstones import MONTHS  # noqa: E402
+from birth_flowers import MONTHS as FLOWER_MONTHS  # noqa: E402
 from occasions import OCCASIONS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,7 +45,7 @@ def noths_terms():
         for _, shop, t in gifts:
             if shop == "noths":
                 terms.setdefault(t, set())
-    for *_, gifts in MONTHS:
+    for *_, gifts in MONTHS + FLOWER_MONTHS:
         for _, shop, t in gifts:
             if shop == "noths":
                 terms.setdefault(t, set()).update({"birthday"})

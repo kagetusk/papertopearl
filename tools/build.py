@@ -17,6 +17,7 @@ from urllib.parse import quote, quote_plus
 sys.path.insert(0, os.path.dirname(__file__))
 from anniversaries import YEARS, MODERN, COLOURS, SOURCES as ANN_SOURCES  # noqa: E402
 from birthstones import MONTHS, SOURCES as BS_SOURCES  # noqa: E402
+import birth_flowers as bf  # noqa: E402
 from occasions import OCCASIONS  # noqa: E402
 import holidays  # noqa: E402
 import art  # noqa: E402
@@ -33,6 +34,10 @@ def mat_img(mat):
 def gem_img(stone):
     return f"/img/gems/{slug(stone)}.svg"
 
+
+def flower_img(flower):
+    return f"/img/flowers/{slug(flower)}.svg"
+
 SITE = "https://papertopearl.co.uk"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TODAY = datetime.date.today()  # occasion pages pick the next date from the build day
@@ -44,6 +49,8 @@ TOOLS = [
      "name": "Anniversary gift finder", "blurb": "The traditional UK gift for every wedding anniversary, 1st to 70th, with gift ideas."},
     {"path": "/birthstones", "file": "birthstones.html", "img": "birthstones", "added": "2026-12-10",
      "name": "Birthstone finder", "blurb": "Every month's stone, its colour and its alternatives, with gift ideas."},
+    {"path": "/birth-flowers", "file": "birth-flowers.html", "img": "birth-flowers", "added": "2026-12-22",
+     "name": "Birth flower finder", "blurb": "Every month's birth flower, its second flower and what each one means, with gift ideas."},
 ] + [
     {"path": "/" + o["key"], "file": o["key"] + ".html", "img": o["key"], "added": "2026-12-10",
      "name": (o["name"] + " countdown") if o["key"] == "christmas-countdown" else ("When is " + o["name"] + "?"),
@@ -131,6 +138,19 @@ def anniversary_answer():
 def birthstone_answer():
     """First sentence of the birthstones page, built from the data."""
     return "Each month has a main birthstone: " + join_and([f"{m[0]} {m[1].lower()}" for m in MONTHS]) + "."
+
+
+def birth_flower_answer():
+    """First sentence of the birth flowers page, built from the data."""
+    return "Each month has a birth flower: " + join_and([f"{m[0]} {m[1].lower()}" for m in bf.MONTHS]) + "."
+
+
+def birth_flower_example():
+    """One worked example in a sentence, from the data."""
+    m = next(x for x in bf.MONTHS if x[0] == "July")
+    stone = next(x[1] for x in MONTHS if x[0] == m[0])
+    return (f"For example, someone born in {m[0]} has {m[1].lower()} as their birth flower, which stands for {m[5]}, "
+            f"and {m[2].lower()} as their second flower, which stands for {m[6]}. Their birthstone is {stone.lower()}.")
 
 
 def fmt_day(d):
@@ -861,6 +881,157 @@ if (hi >= 0) show(hi);
     )
 
 
+def build_birth_flowers():
+    months_json = []
+    for month, main, second, other, hexv, mean1, mean2, note, gifts in bf.MONTHS:
+        g = []
+        for label, shop, term in gifts:
+            url, shop_name = shop_link(shop, term)
+            g.append({"label": label, "url": url, "shop": shop_name})
+        months_json.append({"month": month, "flower": main, "second": second, "other": other, "m1": mean1, "m2": mean2,
+                            "img": flower_img(main), "note": note, "gifts": g, "ex": examples(gifts), "c": hexv})
+
+    first = bf.MONTHS[0]
+    buttons = "\n".join(
+        f'<button type="button" class="year month" data-i="{i}" aria-pressed="{"true" if i == 0 else "false"}">{m[0][:3]}</button>'
+        for i, m in enumerate(bf.MONTHS))
+    rows = []
+    for month, main, second, other, hexv, mean1, mean2, note, gifts in bf.MONTHS:
+        url, _ = shop_link("noths", f"{month.lower()} birth flower")
+        rows.append(
+            f'<tr id="{month.lower()}" {tint(hexv)}><th scope="row"><span class="badge badge-wide">{month}</span></th>'
+            f'<td><div class="with-img">{thumb(gifts, flower_img(main), alt=main)}<strong>{esc(main)}</strong></div></td>'
+            f'<td>{esc(second) if second else "None"}</td><td>{esc(other) if other else "None"}</td><td>{esc(mean1.capitalize())}</td>'
+            f'<td><a class="button button-small" href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">Shop {esc(month)} gifts</a>'
+            f'{etsy_link(month.lower() + " birth flower", "Browse on Etsy")}</td></tr>')
+    # Flower meanings, A to Z, for the "flower meanings" search.
+    meanings = sorted({(m[1], m[5], m[0]) for m in bf.MONTHS} | {(m[2], m[6], m[0]) for m in bf.MONTHS if m[2] and m[6]})
+    meaning_items = "\n".join(f"<li><strong>{esc(f)}</strong> ({esc(mo)}): {esc(me)}</li>" for f, me, mo in meanings)
+    month_flowers = "\n".join(f"  <p>{esc(p)}</p>" for p in bf.MONTH_FLOWERS)
+
+    updated = data_date("tools/birth_flowers.py")
+    faq = [(q, a.format(answer=birth_flower_answer())) for q, a in bf.FAQ]
+    faq_html = "\n".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
+    ld = {"@context": "https://schema.org", "@graph": [
+        webpage_ld("Birth flowers by month", "/birth-flowers", updated),
+        {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]}
+    extra_head = '<script type="application/ld+json">' + json.dumps(ld) + "</script>"
+    card("birth-flowers", "Free birth flower finder", "Birth flowers by month and what they mean",
+         art.FLOWER_ART["Rose"]("card-flower"))
+
+    body = f"""
+<section class="band">
+  <div class="wrap hero-small">
+    <div class="hero-text">
+      <h1>Birth flowers by month: every month's flower and its meaning</h1>
+      <p class="lede">{esc(birth_flower_answer())} {esc(bf.INTRO)}</p>
+    </div>
+    {photo_html("birth-flowers")}
+  </div>
+</section>
+
+<section id="finder" class="wrap">
+  <div class="panel">
+    <h2>Birth flower finder</h2>
+    <p class="muted">Choose a birth month.</p>
+    <div class="years" role="group" aria-label="Birth month">
+{buttons}
+    </div>
+    <div class="result" aria-live="polite">
+      <div class="material" id="f-panel" {tint(first[4])}>
+        <p class="result-label" id="f-month">{first[0]}</p>
+        <img class="material-img" id="f-img" src="{flower_img(first[1])}" alt="Illustration of a {esc(first[1].lower())}" width="140" height="140">
+        <p class="material-name"><span id="f-flower">{esc(first[1])}</span></p>
+        <p id="f-mean">Meaning: {esc(first[5])}</p>
+        <p class="alt" id="f-second">Second flower: {esc(first[2])}, meaning {esc(first[6])}</p>
+        <p id="f-note">{esc(first[7])}</p>
+      </div>
+      <div class="ideas">
+        <h3 id="f-ideas-title">{esc(first[0])} birth flower gift ideas</h3>
+        <div class="gifts" id="f-gifts">
+{gift_cards(first[8])}
+        </div>
+        {examples_html(examples(first[8]), "f-examples")}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="list" class="wrap">
+  <h2>Birth flower chart by month</h2>
+  <p class="muted">The list most UK florists and gardening sites use, with the second flower and the alternatives some lists give.</p>
+  {byline(updated, bf.SOURCES)}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Month</th><th scope="col">Birth flower</th><th scope="col">Second flower</th><th scope="col">Also on some lists</th><th scope="col">Meaning</th><th scope="col">Shop</th></tr></thead>
+      <tbody>
+{chr(10).join(rows)}
+      </tbody>
+    </table>
+  </div>
+  <p>{esc(birth_flower_example())}</p>
+</section>
+
+<section class="wrap prose-wide">
+  <h2 id="meanings">Birth flower meanings</h2>
+  <p>{esc(bf.MEANINGS_INTRO)}</p>
+  <ul class="bh-list">
+{meaning_items}
+  </ul>
+  <h2 id="month-flowers">What are month flowers?</h2>
+{month_flowers}
+  <p>Looking for a birthstone to go with the flower? The <a href="/birthstones">birthstone finder</a> has every month's stone.</p>
+</section>
+
+{related("/birth-flowers")}
+
+<section class="wrap faq">
+  <h2>Common questions</h2>
+{faq_html}
+</section>
+
+<script>
+const MONTHS = {json.dumps(months_json)};
+const $ = (id) => document.getElementById(id);
+function show(i) {{
+  const d = MONTHS[i];
+  if (!d) return;
+  $("f-month").textContent = d.month;
+  $("f-flower").textContent = d.flower;
+  $("f-img").src = d.img; $("f-img").alt = "Illustration of a " + d.flower.toLowerCase();
+  $("f-mean").textContent = "Meaning: " + d.m1;
+  $("f-second").textContent = d.second ? "Second flower: " + d.second + (d.m2 ? ", meaning " + d.m2 : "") : "No second flower on most lists";
+  $("f-note").textContent = d.note;
+  $("f-ideas-title").textContent = d.month + " birth flower gift ideas";
+  $("f-gifts").replaceChildren(...d.gifts.map((g) => {{
+    const a = document.createElement("a");
+    a.className = "gift"; a.href = g.url; a.rel = "sponsored nofollow noopener"; a.target = "_blank";
+    const n = document.createElement("span"); n.className = "gift-name"; n.textContent = g.label;
+    const s = document.createElement("span"); s.className = "gift-shop"; s.textContent = "Shop at " + g.shop;
+    a.append(n, s); return a;
+  }}));
+  showExamples($("f-examples"), d.ex);
+  $("f-panel").style.setProperty("--c", d.c);
+  document.querySelectorAll(".month").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.i) === i)));
+}}
+{EXAMPLES_JS}
+document.querySelectorAll(".month").forEach((b) => b.addEventListener("click", () => {{
+  const i = Number(b.dataset.i);
+  show(i);
+  history.replaceState(null, "", "#" + MONTHS[i].month.toLowerCase());
+}}));
+const h = location.hash.slice(1).toLowerCase();
+const hi = MONTHS.findIndex((m) => m.month.toLowerCase() === h);
+if (hi >= 0) show(hi);
+</script>
+"""
+    return page(
+        "Birth Flowers by Month: Chart, Meanings and Gift Ideas | Paper to Pearl",
+        "Find the birth flower for every month, from January carnation to December holly, with second flowers, meanings and gift ideas.",
+        "/birth-flowers", body, extra_head, crumb="Birth flowers", img="birth-flowers")
+
+
 def build_about():
     body = """
 <section class="wrap prose">
@@ -1431,6 +1602,9 @@ def write_art():
         write(gem_img(stone).lstrip("/"), fn(slug(stone)))
     for mat, fn in art.MATERIAL_ART.items():
         write(mat_img(mat).lstrip("/"), fn(slug(mat)))
+    os.makedirs(os.path.join(ROOT, "img", "flowers"), exist_ok=True)
+    for flower, fn in art.FLOWER_ART.items():
+        write(flower_img(flower).lstrip("/"), fn(slug(flower)))
     write("favicon.svg", art.favicon())
 
 
@@ -1447,6 +1621,7 @@ def main():
          art.GEM_ART[MONTHS[0][1]]("card-gem"))
     write("index.html", build_index())
     write("birthstones.html", build_birthstones())
+    write("birth-flowers.html", build_birth_flowers())
     for o in OCCASIONS:
         write(o["key"] + ".html", build_occasion(o))
     write("bank-holidays.html", build_bank_holidays())
@@ -1457,6 +1632,7 @@ def main():
     # Second pass so pages pick up share images drawn for the first time in this run.
     write("index.html", build_index())
     write("birthstones.html", build_birthstones())
+    write("birth-flowers.html", build_birth_flowers())
     for o in OCCASIONS:
         write(o["key"] + ".html", build_occasion(o))
     write("bank-holidays.html", build_bank_holidays())
