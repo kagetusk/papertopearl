@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 22 December 2026 (Tuesday run: birth flower finder)
+Last updated: 25 December 2026 (Friday run: Easter page)
 
 ## What it is
 
@@ -39,11 +39,11 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 - **HTTPS:** certificate issued by GitHub. Once issued, tick "Enforce HTTPS" in the repository's Settings, Pages.
 - **Accounts:** everything uses kagetusk@gmail.com (plus-addresses are fine). The Claude GitHub App is installed on the repository so Claude can push.
 - **Build:** plain static HTML, CSS and a little JavaScript. No framework, no build server.
-  - Data lives in `tools/anniversaries.py`, `tools/birthstones.py`, `tools/birth_flowers.py` and `tools/holidays.py` (bank holidays page copy; dates read from `tools/bank-holidays.json`).
+  - Data lives in `tools/anniversaries.py`, `tools/birthstones.py`, `tools/birth_flowers.py`, `tools/easter_page.py` and `tools/holidays.py` (bank holidays page copy; dates read from `tools/bank-holidays.json`).
   - `python3 tools/build.py` regenerates every HTML page, `sitemap.xml`, `robots.txt` and `CNAME`. Never hand-edit the generated HTML; change the data or the build script and rebuild.
   - `style.css` is the shared stylesheet.
   - `tools/art.py` draws every image as original SVG: the logo, favicon, gemstones (`img/gems/`), birth flowers (`img/flowers/`), anniversary materials (`img/materials/`) and occasion calendars (`img/occasions/`). The build writes them out.
-  - `tools/occasions.py` holds the occasion pages. An occasion's optional `"guides"` (and `"guide_intro"`) key adds gift guide sections by recipient and kind of gift; `products.py` matches feed photos for those ideas too. Dates are calculated (Easter rule, nth Sunday), never typed in, and each page shows the next date from the build day, so the weekly rebuild keeps titles and dates current.
+  - `tools/occasions.py` holds the occasion pages. An occasion's optional `"guides"` (and `"guide_intro"`) key adds gift guide sections by recipient and kind of gift; `products.py` matches feed photos for those ideas too. Dates are calculated (Easter rule, nth Sunday), never typed in, and each page shows the next date from the build day, so the weekly rebuild keeps titles and dates current. Optional keys for pages with more dates: `"columns"` (extra table columns), `"dates"` (extra placeholders for the copy), `"sources"` with `"data_file"` (byline), `"added"` and `"blurb"`. The Easter page uses them, with its copy in `tools/easter_page.py`.
   - `tools/cards.mjs` (Node and Playwright, run by the build) draws the share images (`img/share/`, 1200x630), Pinterest pins (`img/pins/`, 1000x1500) and printable PDFs (`printables/`). If Node is missing the build still works and keeps the old images.
   - **Adding a page:** add it to `TOOLS` in `build.py` (path, file, image key, date added, name, blurb). That alone puts it in the sitemap, RSS feed, footer and every "More free gift tools" block. Call `card()` for its share and pin image, and pass `crumb=` and `img=` to `page()`.
   - **Anniversary year guides:** when a year guide is built, add it to `GUIDES` in `build.py` (`{25: ("/silver-anniversary-gifts", "Silver anniversary gift guide")}`) so its row in the full list links to it.
@@ -77,6 +77,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 | `/birthstones` Birthstone finder and chart | birthstone by month | 10 Dec 2026 |
 | `/birth-flowers` Birth flower finder and chart, with second flowers, meanings A to Z and a "what are month flowers" section | birth flower by month (590), flower meanings (1,900), month flowers (1,000) | 22 Dec 2026 |
 | `/mothers-day` UK Mother's Day date and countdown | when is mothers day (110,000) | 10 Dec 2026 |
+| `/easter` Easter Sunday, Good Friday, Easter Monday and Orthodox Easter dates, countdown, and gifts for children and grown-ups | when is easter 2027 (33,100) | 25 Dec 2026 |
 | `/fathers-day` UK Father's Day date and countdown | when is fathers day (60,500) | 10 Dec 2026 |
 | `/valentines-day` Valentine's Day day of week and countdown, plus gifts for him and for her by kind (small token, experience, keepsake; added 18 Dec 2026) | when is valentines day (22,200), valentines gifts for him (5,400) | 10 Dec 2026 |
 | `/christmas-countdown` Christmas countdown | days until christmas (14,800) | 10 Dec 2026 |
@@ -113,7 +114,7 @@ The Tuesday weekly run takes the first undone item here. The Friday run (until 5
 Upgrades to existing pages and date pages that must beat their search peak. An upgrade changes the existing page and its data file; it does not add a new page or a new TOOLS entry. Keep the page's URL.
 
 1. Done 18 Dec 2026. Valentine's Day upgrade (`/valentines-day`) (T4): gift ideas for him and for her ("valentines gifts for him" 5,400, KD 21), split by budget type (small token, experience, keepsake) without prices. Due by 10 January 2027.
-2. Easter 2027 (`/easter`) (T3): "when is easter 2027" 33,100, KD 49. Easter Sunday date for the next five years and the last two, calculated with the existing `easter()` rule, Good Friday and Easter Monday, a countdown and Easter gifts. Due by 15 January 2027.
+2. Done 25 Dec 2026. Easter 2027 (`/easter`) (T3): "when is easter 2027" 33,100, KD 49. Easter Sunday date for the next five years and the last two, calculated with the existing `easter()` rule, Good Friday and Easter Monday, a countdown and Easter gifts. Due by 15 January 2027.
 3. Mother's Day upgrade (`/mothers-day`) (T4): "mothers day gifts" 27,100, KD 36; "mothers day 2027" 9,900, KD 25. Gift ideas by who it is from and for (from the children, for a new mum, for a grandmother, for a mum who has everything), a "what to write in a Mother's Day card" section (390, KD 11) with short message ideas, and why the UK date differs from the US one. Due by 15 January 2027.
 4. Pancake Day (`/pancake-day`) (T3): "when is pancake day" 40,500, KD 35. Shrove Tuesday dates (47 days before Easter Sunday) for the next five years and the last two, a countdown, and a small kitchen gifts section. Due by 22 January 2027.
 5. Mother's Day search data page (`/mothers-day-searches`) (T10, J14): "What the UK searches for before Mother's Day", from Semrush UK figures (phrase_these, cheap), with the date the figures were taken, a chart drawn as SVG, the table in HTML and a CSV download. Only figures from Semrush, each labelled as a Semrush estimate. Due by 25 January 2027.

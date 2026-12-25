@@ -5,6 +5,8 @@ Gift tuples are (label, shop, search term), the same as anniversaries.py.
 """
 import datetime
 
+from easter_page import EASTER
+
 
 def easter(year):
     """Western (Gregorian) Easter Sunday, anonymous Gregorian algorithm."""
@@ -20,6 +22,29 @@ def easter(year):
     month = (h + l - 7 * m + 114) // 31
     day = ((h + l - 7 * m + 114) % 31) + 1
     return datetime.date(year, month, day)
+
+
+def orthodox_easter(year):
+    """Orthodox Easter Sunday: the Julian calendar rule, given as a Gregorian date (right for 1900 to 2099)."""
+    d = (19 * (year % 19) + 15) % 30
+    e = (2 * (year % 4) + 4 * (year % 7) - d + 34) % 7
+    month, day = divmod(d + e + 114, 31)
+    return datetime.date(year, month, day + 1) + datetime.timedelta(days=13)
+
+
+def paschal_moon(year):
+    """The church's calculated full moon that Easter Sunday follows (Gregorian tables)."""
+    a, b = year % 19, year // 100
+    h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
+    if h == 29 or (h == 28 and a > 10):
+        h -= 1
+    return datetime.date(year, 3, 21) + datetime.timedelta(days=h)
+
+
+def last_sunday_in_march(year):
+    """The day British Summer Time starts."""
+    d = datetime.date(year, 3, 31)
+    return d - datetime.timedelta(days=(d.weekday() + 1) % 7)
 
 
 def mothering_sunday(year):
@@ -70,6 +95,25 @@ OCCASIONS = [
             ("Mother's Day cards", "amazon", "mothers day card"),
         ],
         "related_note": "Her birthstone makes an easy personal touch.",
+    },
+    {
+        **EASTER,
+        "date": easter,
+        # Date table columns after the year: (heading, rule).
+        "columns": [
+            ("Good Friday", lambda y: easter(y) - datetime.timedelta(days=2)),
+            ("Easter Sunday", easter),
+            ("Easter Monday", lambda y: easter(y) + datetime.timedelta(days=1)),
+            ("Orthodox Easter", orthodox_easter),
+        ],
+        # Extra dates for the page copy, on top of {year} and {date_long}.
+        "dates": {
+            "good_friday": lambda y: easter(y) - datetime.timedelta(days=2),
+            "easter_sunday": easter,
+            "easter_monday": lambda y: easter(y) + datetime.timedelta(days=1),
+            "full_moon": paschal_moon,
+        },
+        "clocks_change": lambda y: easter(y) == last_sunday_in_march(y),
     },
     {
         "key": "fathers-day",

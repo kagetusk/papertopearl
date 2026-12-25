@@ -52,11 +52,11 @@ TOOLS = [
     {"path": "/birth-flowers", "file": "birth-flowers.html", "img": "birth-flowers", "added": "2026-12-22",
      "name": "Birth flower finder", "blurb": "Every month's birth flower, its second flower and what each one means, with gift ideas."},
 ] + [
-    {"path": "/" + o["key"], "file": o["key"] + ".html", "img": o["key"], "added": "2026-12-10",
+    {"path": "/" + o["key"], "file": o["key"] + ".html", "img": o["key"], "added": o.get("added", "2026-12-10"),
      "name": (o["name"] + " countdown") if o["key"] == "christmas-countdown" else ("When is " + o["name"] + "?"),
      "blurb": {"christmas-countdown": "Days until Christmas, and which days Christmas Eve, Christmas Day and Boxing Day fall on.",
                "valentines-day": "Which day of the week 14 February falls on, a live countdown and gift ideas for him and for her."}.get(
-                   o["key"], "The UK date for the next five years, a live countdown and gift ideas.")}
+                   o["key"], o.get("blurb") or "The UK date for the next five years, a live countdown and gift ideas.")}
     for o in OCCASIONS
 ] + [
     {"path": "/bank-holidays", "file": "bank-holidays.html", "img": "bank-holidays", "added": "2026-12-15",
@@ -1135,6 +1135,7 @@ def build_occasion(o):
     past = [d for d in past if d < TODAY][-2:]
     nxt = upcoming[0]
     fill = {"year": nxt.year, "date_long": fmt_long(nxt)}
+    fill.update({k: fmt_long(rule(nxt.year)).rsplit(" ", 1)[0] for k, rule in o.get("dates", {}).items()})
     path = "/" + o["key"]
 
     if o.get("christmas_table"):
@@ -1145,6 +1146,14 @@ def build_occasion(o):
             rows.append(f'<tr><th scope="row">{d.year}</th><td>{eve.strftime("%A")}</td><td>{d.strftime("%A")}</td><td>{box.strftime("%A")}</td></tr>')
         table_title = "Christmas Eve, Christmas Day and Boxing Day: which day of the week?"
         table_note = "The last two years are included for reference."
+    elif o.get("columns"):
+        head = '<th scope="col">Year</th>' + "".join(f'<th scope="col">{esc(h)}</th>' for h, _ in o["columns"])
+        rows = []
+        for d in past + upcoming[:5]:
+            tds = "".join(f'<td data-label="{esc(h)}">{fmt_short(rule(d.year))}</td>' for h, rule in o["columns"])
+            rows.append(f'<tr><th scope="row">{d.year}</th>{tds}</tr>')
+        table_title = o["table_title"]
+        table_note = "The last two years are at the top for reference."
     else:
         us_head = '<th scope="col">US and most other countries</th>' if o.get("show_us") else ""
         head = f'<th scope="col">Year</th><th scope="col">UK date</th>{us_head}'
@@ -1156,6 +1165,17 @@ def build_occasion(o):
         table_note = "The last two years are at the top for reference."
 
     extra = "\n".join(f"<h2>{esc(h)}</h2>\n<p>{esc(t)}</p>" for h, t in o["extra"])
+    if o.get("links_html"):
+        extra += f'\n<p>{o["links_html"]}</p>'
+    worked = f'\n  <p>{esc(o["worked"].format(**fill))}</p>' if o.get("worked") else ""
+    if o.get("clocks_change") and o["clocks_change"](nxt.year):
+        worked += f'\n  <p>{esc(o["clocks"])}</p>'
+    sources_html = extra_head = ""
+    if o.get("sources"):
+        updated = data_date(o["data_file"])
+        sources_html = "\n  " + byline(updated, o["sources"])
+        extra_head = ('<script type="application/ld+json">' + json.dumps(
+            {"@context": "https://schema.org", **webpage_ld(o["h1"].format(**fill), path, updated)}) + "</script>")
     note = ""
     if o.get("related_note"):
         target = "/birthstones" if o["key"] == "mothers-day" else "/#finder"
@@ -1214,17 +1234,17 @@ def build_occasion(o):
 
 <section class="wrap prose-wide">
   <h2>How the date is worked out</h2>
-  <p>{esc(o["rule"])}</p>
+  <p>{esc(o["rule"])}</p>{worked}
   <h2>{esc(table_title)}</h2>
   <p class="muted">{table_note}</p>
-  <div class="table-wrap">
+  <div class="table-wrap{" dates" if o.get("columns") else ""}">
     <table>
       <thead><tr>{head}</tr></thead>
       <tbody>
 {chr(10).join(rows)}
       </tbody>
     </table>
-  </div>
+  </div>{sources_html}
   {extra}
 </section>
 {guides}
@@ -1247,7 +1267,7 @@ document.getElementById("c-cal").addEventListener("click", () => {{
 }});
 </script>
 """
-    return page(o["title"].format(**fill) + " | Paper to Pearl", o["description"].format(**fill), path, body,
+    return page(o["title"].format(**fill) + " | Paper to Pearl", o["description"].format(**fill), path, body, extra_head,
                 crumb=o["name"] if o["key"] != "christmas-countdown" else "Christmas countdown", img=o["key"])
 
 
