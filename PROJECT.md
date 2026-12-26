@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 25 December 2026 (Friday run: Easter page)
+Last updated: 26 December 2026 (Monday spare allowance run added)
 
 ## What it is
 
@@ -89,7 +89,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 
 Reordered 11 December 2026 by season, from the traffic plan (`seo/traffic-plan.md` in the project files, codes T1 to T17), approved by Ace. Earlier codes refer to `seo/traffic-growth-ideas.md`. UK monthly searches and keyword difficulty (KD) from Semrush. Items with "due by" must be live by that date; items marked "not before" wait until then.
 
-The Tuesday weekly run takes the first undone item here. The Friday run (until 5 March 2027) takes the first undone item in "Seasonal queue" below, then falls back to this list.
+The Tuesday weekly run takes the first undone item here. The Friday run (until 5 March 2027) takes the first undone item in "Seasonal queue" below. When that has nothing ready it may take an undone tool from this list (items 3 and 4), but never a gift guide: guides stay at one a week and belong to Tuesday (Ace, 26 Dec 2026).
 
 1. Done 15 Dec 2026. UK bank holidays (`/bank-holidays`) (T2): "bank holidays 2027" 40,500, KD 13, peaking November to January. Every bank holiday for this year and next for England and Wales, Scotland and Northern Ireland, read from `tools/bank-holidays.json` (the GOV.UK feed, saved weekly by `.github/workflows/bank-holidays.yml`; never typed in, and never fetched from gov.uk during the build, which cannot reach it). If the file is missing, run that workflow by hand first. Include any one-off bank holidays the feed lists, with its notes, a countdown to the next one, "add to calendar", and a short long-weekend and Easter gifts section. Build it in the occasions style.
 2. Done 22 Dec 2026. Birth flower finder (`/birth-flowers`): birth flower by month, 590, KD 24. Include sections on flower meanings (1,900, KD 21) and "month flowers" (1,000, KD 13) on the same page, not separate pages (C7).
@@ -111,6 +111,8 @@ The Tuesday weekly run takes the first undone item here. The Friday run (until 5
 
 ### Seasonal queue (Friday run, 18 December 2026 to 5 March 2027)
 
+The Monday run on 28 December 2026 brings items 3, 5 and 7 forward and builds them back to back (Ace, 26 Dec 2026). The Friday run carries on with whatever is not marked done.
+
 Upgrades to existing pages and date pages that must beat their search peak. An upgrade changes the existing page and its data file; it does not add a new page or a new TOOLS entry. Keep the page's URL.
 
 1. Done 18 Dec 2026. Valentine's Day upgrade (`/valentines-day`) (T4): gift ideas for him and for her ("valentines gifts for him" 5,400, KD 21), split by budget type (small token, experience, keepsake) without prices. Due by 10 January 2027.
@@ -121,6 +123,21 @@ Upgrades to existing pages and date pages that must beat their search peak. An u
 6. Anniversary card messages (T7): "what to write in an anniversary card" 720, KD 19. A few short message ideas for each milestone year (1st, 5th, 10th, 25th, 40th, 50th, 60th), shown in the anniversary finder result and in the full list. No new page.
 7. Countdown widget (`/widget`) (T12, D2): a small embeddable "days until" box for Christmas, Mother's Day and the other occasions in `OCCASIONS`, for schools, nurseries, churches and parent blogs. A page that explains it and gives the copy-and-paste code for each occasion (an iframe to a tiny page under `/embed/`, so no outside script runs on their site), with a plain "Paper to Pearl" credit link that carries rel="nofollow". The embed pages get `noindex`. No tracking beyond GoatCounter's usual count. Due by 31 January 2027, so the T20 outreach emails can offer it before Mother's Day.
 8. Father's Day upgrade (`/fathers-day`) (T4): "fathers day gifts" 22,200, KD 22. Same shape as the Mother's Day upgrade. Not before 1 February 2027 (Father's Day is 20 June 2027).
+
+### Bigger tools and data pages (Monday run, one a month)
+
+Built on the first Monday of each month, first undone item first. These are the pages most likely to earn links, so each needs something other sites can cite or use. They are tools or data pages, never gift guides. When the list is empty, the Monday run picks the next one itself: UK data or a useful tool on gifts and occasions, a source that allows reuse, and a Semrush UK check first. It adds the idea here with its figures before building it.
+
+1. UK year calendar (`/calendar`): "2027 calendar uk" 4,400, KD 17, peaking November to January (Semrush, 26 Dec 2026). This year and next, with bank holidays from `tools/bank-holidays.json` and the occasions from `OCCASIONS`, a printable PDF, and a tool to add your own birthdays and anniversaries and download them all as one .ics file with reminders. Everything typed in stays in the browser. Link to `/bank-holidays` for the detail by nation; do not repeat that page. Due 4 January 2027.
+2. How common is your birthday (`/common-birthdays`): "most common birthday" 2,400, KD 20; "most popular birthday uk" 210, KD 13. Pick a date, see how it ranks out of 366, with a heat map of the year, the full table and a CSV. Data: Office for National Statistics daily births, England and Wales, 1995 to 2016, Open Government Licence v3.0, credited on the page, always described as England and Wales and never as the whole UK. The cloud cannot reach ons.gov.uk, so a one-off GitHub Action saves the file to `tools/`. Due 1 February 2027.
+3. When the UK starts looking for gifts (`/gift-search-calendar`): Semrush UK monthly trend for each main occasion, showing the month searches start to climb and the month they peak, as an SVG chart, table and CSV, all labelled as Semrush estimates with the date taken. Aimed at journalists more than searchers. Different from `/mothers-day-searches`, which covers one occasion in depth. Due 1 March 2027.
+
+### Page review log (Monday run)
+
+One or two live pages a week, longest since last review first. A page added in the last 14 days waits. Record the date and what changed in a few words.
+
+| Page | Last reviewed | What changed |
+|---|---|---|
 
 Done 10 Dec 2026 from the competitor comparison (`seo/competitor-comparison.md` in the project files): F1 to F7, F9, G1 to G5. H1 (product photos from the notonthehighstreet Awin feed) built 11 Dec; live once the NOTHS_FEED_URL secret is added. F8, G6 not doing.
 
@@ -146,7 +163,8 @@ Check search volume in Semrush (UK database, `phrase_these`, cheap) before addin
 ## Automation
 
 - **Weekly content task** (scheduled, runs in the cloud): adds the next backlog item, rebuilds, tests and pushes to `main`, updates this file's tables, then sends Rhys a short summary.
-- **Friday seasonal task** (scheduled, Fridays 18 December 2026 to 5 March 2027, approved by Ace 11 Dec 2026, T17): takes the first undone item in "Seasonal queue", or the main backlog when the queue is empty. Same build, test and push rules as the weekly task. Mark items done in the queue with the date.
+- **Friday seasonal task** (scheduled, Fridays 18 December 2026 to 5 March 2027, approved by Ace 11 Dec 2026, T17): takes the first undone item in "Seasonal queue", or a tool (never a guide) from the main backlog when the queue is empty. Same build, test and push rules as the weekly task. Mark items done in the queue with the date.
+- **Monday spare allowance run** (scheduled, Mondays 18:53 UK, approved by Ace 26 Dec 2026): uses what is left of Ace's weekly Claude allowance before it resets at midnight. Builds the seasonal items brought forward, then on the first Monday of the month one item from "Bigger tools and data pages", then reviews one or two live pages (facts, comparison with what ranks, fixes). Pushes each piece separately and starts nothing new after 22:30. Adds no gift guides.
 - **Search Console report** (T8, approved by Ace 11 Dec 2026): `.github/workflows/gsc.yml` runs `tools/gsc.py` on the 1st of each month and keeps the last 28 days of pages and queries, plus GoatCounter visits and shop click events (`tools/goatcounter.py`, secret `GOATCOUNTER_TOKEN`, T18), as the `gsc-report` workflow artifact (90 days, nothing committed). Needs the repository secret `GSC_SERVICE_ACCOUNT_KEY`. Search Console's Add user refused the new service account (Google bug, Dec 2026), so the account verifies the domain itself with a DNS TXT record through `.github/workflows/gsc-verify.yml` (`tools/gsc_verify.py`, steps token then verify); keep that TXT record at 123-reg. A monthly Claude task reads it and tunes titles and descriptions for pages with impressions but few clicks.
 - **Bluesky** (T15, approved by Ace 11 Dec 2026): `.github/workflows/bluesky.yml` runs `tools/bluesky.py` daily at 08:40 UTC. It posts each new page in `feed.xml` and countdowns to every occasion in `OCCASIONS` (4, 2 and 1 weeks before and the day before), at most two posts a run, with the page's share card. `tools/bluesky.json` records what it posted; do not edit it by hand. Uses Ace's existing account through the secrets `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD` (an app password). By-hand steps: status, setup (name, bio, pictures), handle (switch to papertopearl.co.uk once the `_atproto` TXT record is in place).
 - **Journalist requests** (T11): `.github/workflows/journo.yml` runs `tools/journo.py` every four hours. It searches Bluesky for #journorequest and similar posts about gifts and occasions and opens a GitHub issue labelled `journo-request` for each new one, which emails the owner. Ace answers them himself as "Ace Roberts" from hello@papertopearl.co.uk and closes the issue.
