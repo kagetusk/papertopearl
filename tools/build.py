@@ -450,6 +450,8 @@ FOOTER = f"""<footer class="site-footer">
 
 
 # Changes whenever the pearl favicon changes, so browsers fetch the new icon instead of a cached one.
+# The same for the stylesheet: a design change gets a new address, so nobody sees new pages with the old styles.
+CSS_V = hashlib.sha256(open(os.path.join(ROOT, "style.css"), "rb").read()).hexdigest()[:8]
 ICON_V = hashlib.sha256(art.favicon().encode()).hexdigest()[:8]
 
 
@@ -494,7 +496,7 @@ def page(title, description, path, body, extra_head="", crumb=None, img="home"):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v={CSS_V}">
 <link rel="icon" href="/favicon.ico?v={ICON_V}" sizes="48x48">
 <link rel="icon" href="/favicon.svg?v={ICON_V}" type="image/svg+xml">
 <link rel="icon" href="/img/favicon-32.png?v={ICON_V}" type="image/png" sizes="32x32">
