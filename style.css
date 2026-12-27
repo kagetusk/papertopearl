@@ -228,3 +228,33 @@ tbody th.bh-name { font-family: "Public Sans", system-ui, sans-serif; font-size:
   .dates th, .dates td { padding: 10px 5px; font-size: 14px; }
   .dates tbody th { font-size: 16px; }
 }
+
+/* Party games pages */
+.print-title { display: none; }
+.picker { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; background: #F1E8F4; border-radius: 8px; padding: 12px 16px; margin: 20px 0; }
+.picker p { margin: 0; font-weight: 600; flex: 1 1 180px; }
+.picker .button { border: 0; margin: 0; cursor: pointer; font: 600 15px "Public Sans", system-ui, sans-serif; min-height: 44px; }
+.picker label { font-weight: 600; }
+.picker input, .picker select { font: 16px "Public Sans", system-ui, sans-serif; padding: 9px 10px; min-height: 44px; border: 1px solid #8d8498; border-radius: 6px; background: #fff; color: var(--ink); }
+.picker input { width: 84px; }
+.link-button { background: none; border: 0; padding: 10px 4px; min-height: 44px; font: 600 15px "Public Sans", system-ui, sans-serif; color: var(--brand); text-decoration: underline; cursor: pointer; }
+.qgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px 48px; margin-top: 28px; }
+.qgroup h3 { font-family: var(--serif); font-size: 24px; margin: 0 0 6px; scroll-margin-top: 150px; }
+.qs td, .qs th { padding: 0; } .qs thead th { padding: 6px 0; }
+.qs .tick, .qs th:first-child { width: 44px; }
+.qs input { width: 22px; height: 22px; margin: 11px 0; accent-color: var(--brand); display: block; }
+.qs label { display: block; padding: 11px 0; cursor: pointer; }
+.games tbody th { min-width: 150px; }
+.games td:nth-child(3), .games td:nth-child(4), .games td:nth-child(5) { white-space: nowrap; }
+.games tr[hidden] { display: none !important; }
+.kit { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; background: #F1E8F4; border-radius: 12px; padding: clamp(20px, 4vw, 36px); }
+.kit > * { flex: 1 1 360px; min-width: 0; }
+.kit img { width: 100%; height: auto; border-radius: 8px; display: block; }
+@media (max-width: 640px) { .picker { position: static; } }
+@media print {
+  .site-header, .site-footer, .offer, .crumbs, .band, .picker, .jump, .faq, #tools, #kit, .prose-wide, .byline, .qs thead, .unpicked, #questions > .muted, #questions > h2 { display: none !important; }
+  .print-title { display: block; font: 600 22pt var(--serif); margin: 0; }
+  .qgroups { display: block; } .qs input { display: none; } .qs label { padding: 5pt 0; }
+}
+.field { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 640px) { .field { flex: 1 1 100%; justify-content: space-between; } .field select, .field input { width: 210px; } }

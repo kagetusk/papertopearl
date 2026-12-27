@@ -20,6 +20,7 @@ from birthstones import MONTHS, SOURCES as BS_SOURCES  # noqa: E402
 import birth_flowers as bf  # noqa: E402
 from occasions import OCCASIONS  # noqa: E402
 import holidays  # noqa: E402
+import party_games as pgm  # noqa: E402
 import art  # noqa: E402
 
 
@@ -61,6 +62,10 @@ TOOLS = [
 ] + [
     {"path": "/bank-holidays", "file": "bank-holidays.html", "img": "bank-holidays", "added": "2026-12-15",
      "name": "UK bank holidays", "blurb": "Every bank holiday this year and next for England and Wales, Scotland and Northern Ireland, with a countdown."},
+    {"path": "/mr-and-mrs-questions", "file": "mr-and-mrs-questions.html", "img": "mr-and-mrs-questions", "added": "2026-12-27",
+     "name": "Mr and Mrs questions", "blurb": "72 questions to pick from, with a list you can build and print for the party."},
+    {"path": "/hen-party-games", "file": "hen-party-games.html", "img": "hen-party-games", "added": "2026-12-27",
+     "name": "Hen party games", "blurb": "15 games with rules, filtered by group size, time and where you are."},
 ]
 OTHER_PAGES = [
     {"path": "/about", "file": "about.html", "img": "home", "added": "2026-12-10"},
@@ -1032,6 +1037,230 @@ if (hi >= 0) show(hi);
         "/birth-flowers", body, extra_head, crumb="Birth flowers", img="birth-flowers")
 
 
+# ---------- party games: /mr-and-mrs-questions and /hen-party-games ----------
+
+PARTY_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img">'
+             '<g transform="rotate(-10 45 62)"><rect x="20" y="26" width="48" height="68" rx="5" fill="#fff" stroke="#5B2D6B" stroke-width="2.5"/>'
+             '<path d="M44 74c-14-9-16-16-13-21 3-5 10-4 13 1 3-5 10-6 13-1 3 5 1 12-13 21z" fill="#B94A34"/></g>'
+             '<g transform="rotate(9 78 62)"><rect x="54" y="28" width="48" height="68" rx="5" fill="#5B2D6B"/>'
+             '<text x="78" y="75" text-anchor="middle" font-family="Georgia,serif" font-weight="600" font-size="38" fill="#fff">?</text></g></svg>')
+
+
+def kit_box():
+    """The paid printable kit. Nothing shows until its Payhip link is set in party_games.py."""
+    k = pgm.KIT
+    if not k["url"]:
+        return ""
+    return f"""<section class="wrap" id="kit">
+  <div class="kit">
+    <img src="/img/party-kit.jpg" alt="Four pages from the printable kit: the cover, question cards, a bingo sheet and dare cards" width="1000" height="560" loading="lazy">
+    <div>
+      <h2>Print the whole party for {esc(k["price"])}</h2>
+      <p>The {esc(k["name"])} is a 32-page A4 PDF. It has 50 question cards that aren't on this site, a sheet to send the partner, a scoring sheet for the host, 12 bingo cards, 24 dare cards, a quiz, a two-hour plan and a certificate.</p>
+      <p><a class="button" href="{esc(k["url"])}" rel="noopener">Buy the printable kit</a></p>
+      <p class="small muted">Sold through Payhip as a download. Nothing is posted. Written and designed with AI.</p>
+    </div>
+  </div>
+</section>
+"""
+
+
+def party_faq(faq, name, path, updated):
+    ld = {"@context": "https://schema.org", "@graph": [
+        webpage_ld(name, path, updated),
+        {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]}
+    rows = "\n".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq)
+    return ('<script type="application/ld+json">' + json.dumps(ld) + "</script>",
+            f'<section class="wrap faq">\n  <h2>Common questions</h2>\n{rows}\n</section>')
+
+
+def party_byline(updated):
+    return (f'<p class="byline small muted">Updated <time datetime="{updated.isoformat()}">{fmt_day(updated)}</time>. '
+            'Written with AI. <a href="/about">How we make this site</a>.</p>')
+
+
+def build_mr_and_mrs():
+    path = "/mr-and-mrs-questions"
+    updated = data_date("tools/party_games.py")
+    total = sum(len(qs) for _, qs in pgm.QUESTIONS)
+    extra_head, faq_html = party_faq(pgm.MM_FAQ, "Mr and Mrs questions", path, updated)
+    card("mr-and-mrs-questions", "Free party questions", "Mr and Mrs questions for a hen party", PARTY_SVG)
+    groups, n = [], 0
+    for name, qs in pgm.QUESTIONS:
+        rows = []
+        for q in qs:
+            n += 1
+            rows.append(f'<tr><td class="tick"><input type="checkbox" id="q{n}" class="pick"></td><td><label for="q{n}">{esc(q)}</label></td></tr>')
+        groups.append(f"""<div class="qgroup"><h3 id="{slug(name)}">{esc(name)}</h3>
+<table class="qs"><thead><tr><th scope="col">Pick</th><th scope="col">Question</th></tr></thead><tbody>
+{chr(10).join(rows)}
+</tbody></table></div>""")
+    jump = " ".join(f'<a href="#{slug(name)}">{esc(name)}</a>' for name, _ in pgm.QUESTIONS)
+    body = f"""
+<section class="band">
+  <div class="wrap hero-small">
+    <div class="hero-text">
+      <h1>Mr and Mrs questions: {total} to choose from</h1>
+      <p class="lede">To play Mr and Mrs, ask the partner a set of questions before the party, then see how many of their answers the bride can guess. Twenty questions is plenty. Tick the ones you like and print your list.</p>
+      <a class="button button-light" href="#questions">Pick your questions</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="questions">
+  <h2>Pick your questions</h2>
+  <p class="print-title">Mr and Mrs questions</p>
+  <p class="muted">The wording is for reading to the bride. When you send them to her partner, turn them round, so "What is your partner's favourite film?" becomes "What is your favourite film?"</p>
+  {party_byline(updated)}
+  <div class="picker" id="picker">
+    <p id="count" role="status">No questions picked yet</p>
+    <button type="button" class="button button-small" id="mix">Pick 20 for me</button>
+    <button type="button" class="button button-small" id="print">Print my list</button>
+    <button type="button" class="link-button" id="clear">Clear</button>
+  </div>
+  <p class="jump"><span>Jump to:</span> {jump}</p>
+  <div class="qgroups">
+{chr(10).join(groups)}
+  </div>
+</section>
+
+{kit_box()}
+<section class="wrap prose-wide">
+  <h2>How to play Mr and Mrs</h2>
+  <ol class="bh-list">
+    <li>A week or so before the party, send the partner your questions. Ask for written answers, or a video of them answering.</li>
+    <li>At the party, read each question to the bride. She says what she thinks her partner answered.</li>
+    <li>Read out or play the partner's answer. A match scores a point.</li>
+    <li>For a wrong answer, give her a small forfeit you agreed with her beforehand.</li>
+  </ol>
+  <p>For example, you ask "What is your partner's usual takeaway order?" and the bride says a chicken korma. If her partner wrote korma, she scores. If it says pad thai, she does the forfeit.</p>
+  <p>Planning more than one game? See our <a href="/hen-party-games">15 hen party games</a>.</p>
+</section>
+
+{related(path)}
+
+{faq_html}
+
+<script>
+const picks = [...document.querySelectorAll(".pick")];
+const count = document.getElementById("count");
+function update() {{
+  const n = picks.filter((p) => p.checked).length;
+  count.textContent = n === 0 ? "No questions picked yet" : n + (n === 1 ? " question picked" : " questions picked");
+  document.body.classList.toggle("has-picks", n > 0);
+}}
+picks.forEach((p) => p.addEventListener("change", update));
+document.getElementById("clear").addEventListener("click", () => {{ picks.forEach((p) => {{ p.checked = false; }}); update(); }});
+document.getElementById("mix").addEventListener("click", () => {{
+  const pool = picks.slice();
+  for (let i = pool.length - 1; i > 0; i--) {{ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }}
+  picks.forEach((p) => {{ p.checked = false; }});
+  pool.slice(0, 20).forEach((p) => {{ p.checked = true; }});
+  update();
+}});
+document.getElementById("print").addEventListener("click", () => {{
+  const none = !picks.some((p) => p.checked);
+  document.querySelectorAll(".qs tr, .qgroup").forEach((el) => {{ if (el.closest("tbody") || el.className === "qgroup") el.classList.toggle("unpicked", !none && !el.querySelector(".pick:checked")); }});
+  window.print();
+}});
+update();
+</script>
+"""
+    return page(f"{total} Mr and Mrs Questions for a Hen Party | Paper to Pearl",
+                f"{total} Mr and Mrs questions for a hen party: funny, sweet, cheeky and easy ones. Tick your favourites, print the list and learn how to play.",
+                path, body, extra_head, crumb="Mr and Mrs questions", img="mr-and-mrs-questions")
+
+
+HEN_GIFTS = [("Hen party games to buy", "noths", "hen party games"), ("Hen party decorations", "noths", "hen party decorations"),
+             ("Hen party sashes", "amazon", "hen party sash"), ("A present for the bride", "noths", "bride to be gift")]
+
+
+def build_hen_games():
+    path = "/hen-party-games"
+    updated = data_date("tools/party_games.py")
+    extra_head, faq_html = party_faq(pgm.HEN_FAQ, "Hen party games", path, updated)
+    card("hen-party-games", "Free party games", "15 hen party games and how to play them", PARTY_SVG)
+    where = {("home",): "At home", ("out",): "Out and about", ("home", "out"): "Anywhere"}
+    rows, n = [], len(pgm.GAMES)
+    for name, lo, hi, mins, places, mood, needs, how in pgm.GAMES:
+        link = ' <a href="/mr-and-mrs-questions">Get the questions</a>.' if name == "Mr and Mrs" else (
+            ' <a href="/#list">See the full list</a>.' if name == "The anniversary match" else "")
+        rows.append(f'<tr data-lo="{lo}" data-hi="{hi}" data-mins="{mins}" data-place="{" ".join(places)}"><th scope="row">{esc(name)}</th>'
+                    f'<td>{esc(how)}{link}</td><td data-label="Players">{lo} to {hi}</td><td data-label="Time">{mins} min</td>'
+                    f'<td data-label="Where">{where[places]}</td><td data-label="You need">{esc(needs)}</td></tr>')
+    body = f"""
+<section class="band">
+  <div class="wrap hero-small">
+    <div class="hero-text">
+      <h1>{n} hen party games and how to play them</h1>
+      <p class="lede">Good hen party games include Mr and Mrs, hen party bingo, the toilet roll wedding dress, two truths and a lie, and a photo scavenger hunt. Two or three is enough for most parties.</p>
+      <a class="button button-light" href="#games">Find a game</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="games">
+  <h2>Find a game for your group</h2>
+  {party_byline(updated)}
+  <form class="picker" id="filter">
+    <span class="field"><label for="f-n">Players</label><input type="number" id="f-n" min="3" max="40" inputmode="numeric" placeholder="Any"></span>
+    <span class="field"><label for="f-p">Where</label><select id="f-p"><option value="">Anywhere</option><option value="home">At home</option><option value="out">Out and about</option></select></span>
+    <span class="field"><label for="f-t">Time</label><select id="f-t"><option value="">Any length</option><option value="15">15 minutes or less</option><option value="30">30 minutes or less</option></select></span>
+    <p id="f-count" role="status">{n} games</p>
+  </form>
+  <div class="table-wrap" id="list">
+    <table class="games">
+      <thead><tr><th scope="col">Game</th><th scope="col">How to play</th><th scope="col">Players</th><th scope="col">Time</th><th scope="col">Where</th><th scope="col">You need</th></tr></thead>
+      <tbody>
+{chr(10).join(rows)}
+      </tbody>
+    </table>
+  </div>
+  <p>For example, ten people in a restaurant with half an hour to fill could play Mr and Mrs, or start with Who knows the bride best? and finish with The anniversary match.</p>
+</section>
+
+{kit_box()}
+<section class="wrap prose-wide">
+  <h2>Choosing games people will enjoy</h2>
+  <p>Ask the bride first. Some love being the centre of attention and some would hate it, so find out what she wants to leave out.</p>
+  <p>Let anyone sit out a dare or a drinking game without having to explain. Games go better in teams when guests have come from different parts of the bride's life.</p>
+  <p>Give the first game an early slot, before food and drinks slow everyone down.</p>
+</section>
+
+<section class="wrap">
+  <h2>Bits and pieces for the party</h2>
+  <div class="gifts">
+{gift_cards(HEN_GIFTS)}
+  </div>
+</section>
+
+{related(path)}
+
+{faq_html}
+
+<script>
+const rows = [...document.querySelectorAll(".games tbody tr")];
+const el = (id) => document.getElementById(id);
+function apply() {{
+  const n = Number(el("f-n").value) || 0, p = el("f-p").value, t = Number(el("f-t").value) || 999;
+  let shown = 0;
+  rows.forEach((r) => {{
+    const d = r.dataset;
+    const ok = (!n || (n >= +d.lo && n <= +d.hi)) && (!p || d.place.split(" ").includes(p)) && +d.mins <= t;
+    r.hidden = !ok; if (ok) shown++;
+  }});
+  el("f-count").textContent = shown === 0 ? "No games fit. Try a different size or time." : shown + (shown === 1 ? " game" : " games");
+}}
+el("filter").addEventListener("input", apply);
+el("filter").addEventListener("submit", (e) => e.preventDefault());
+</script>
+"""
+    return page(f"{n} Hen Party Games: Rules, Players and Timings | Paper to Pearl",
+                f"{n} hen party games with simple rules. Filter by group size, time and place, from Mr and Mrs and bingo to a photo scavenger hunt.",
+                path, body, extra_head, crumb="Hen party games", img="hen-party-games")
+
+
 def build_about():
     body = """
 <section class="wrap prose">
@@ -1045,13 +1274,19 @@ def build_about():
   <h2 id="photos">Photos</h2>
   <p>Product photos come from notonthehighstreet's own product listings, through its affiliate programme. The other photos are free to use under the Unsplash licence: {PHOTO_CREDITS}. The drawings of gems and anniversary materials are our own.</p>
   <h2>How the site earns money</h2>
-  <p>Some links go to Amazon, notonthehighstreet and Etsy (through Rakuten Advertising). If you buy something after clicking one, we may earn a small commission. You pay the same price either way. As an Amazon Associate we earn from qualifying purchases.</p>
+  <p>Some links go to Amazon, notonthehighstreet and Etsy (through Rakuten Advertising). If you buy something after clicking one, we may earn a small commission. You pay the same price either way. As an Amazon Associate we earn from qualifying purchases.</p>{KIT_ABOUT}
   <h2>Contact</h2>
   <p>Email <a href="mailto:hello@papertopearl.co.uk">hello@papertopearl.co.uk</a>.</p>
 </section>
 """
     body = body.replace("{PHOTO_CREDITS}", PHOTO_CREDITS)
+    body = body.replace("{KIT_ABOUT}", "\n  <p>We also sell a printable party games kit, which we make ourselves with AI.</p>" if pgm.KIT["url"] else "")
     return page("About Paper to Pearl", "Who makes Paper to Pearl, how the site is made with AI, and how it earns money.", "/about", body, crumb="About")
+
+
+KIT_PRIVACY = """  <h3>Buying the printable kit</h3>
+  <p>The printable party kit is sold through Payhip, which takes the payment and sends the download on its own website. Payhip handles your payment details, and we never see your card number. We can see your email address and what you bought, so we can help if something goes wrong. Our lawful basis is contract. See the <a href="https://payhip.com/privacy" rel="noopener">Payhip privacy policy</a>.</p>
+""" if pgm.KIT["url"] else ""
 
 
 def build_privacy():
@@ -1073,7 +1308,7 @@ def build_privacy():
   <p>Photos of notonthehighstreet products load from Awin's image server (images2.productserve.com). Awin receives your IP address when your browser fetches an image, in the same way GitHub does. Awin is based in Germany; see the <a href="https://www.awin.com/gb/privacy" rel="noopener">Awin privacy policy</a>.</p>
   <h3>Shop links</h3>
   <p>Links to Amazon, notonthehighstreet (through Awin) and Etsy (through Rakuten Advertising) are affiliate links. When you click one, the shop or affiliate network may set cookies on its own website to record that you came from us, so we can earn a commission. That happens on their sites, under their privacy policies and cookie settings, not on ours. We see only totals of clicks and sales, never who you are.</p>
-  <h3>Emails</h3>
+{KIT_PRIVACY}  <h3>Emails</h3>
   <p>If you email us, we use your address and message only to reply. Our lawful basis is legitimate interests. We delete emails within 12 months of the conversation ending.</p>
 
   <h2 id="cookies">Cookies</h2>
@@ -1645,6 +1880,8 @@ def main():
     for o in OCCASIONS:
         write(o["key"] + ".html", build_occasion(o))
     write("bank-holidays.html", build_bank_holidays())
+    write("mr-and-mrs-questions.html", build_mr_and_mrs())
+    write("hen-party-games.html", build_hen_games())
     write("about.html", build_about())
     write("privacy.html", build_privacy())
     write("404.html", build_404())
@@ -1656,6 +1893,8 @@ def main():
     for o in OCCASIONS:
         write(o["key"] + ".html", build_occasion(o))
     write("bank-holidays.html", build_bank_holidays())
+    write("mr-and-mrs-questions.html", build_mr_and_mrs())
+    write("hen-party-games.html", build_hen_games())
     write("about.html", build_about())
     write("privacy.html", build_privacy())
     pages = TOOLS + OTHER_PAGES
