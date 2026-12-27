@@ -1,7 +1,7 @@
 {
  "/": {
   "date": "2026-12-27",
-  "hash": "59e857feb6414d1c159a68d70b55d89ae1ff1852bad95e5cb4d903465d6fd81b"
+  "hash": "e02e96c01307eb95062597c2ea9dc2df23053ffb8f8d45a8eabc3e4970a78fb6"
  },
  "/about": {
   "date": "2026-12-27",
@@ -9,15 +9,15 @@
  },
  "/bank-holidays": {
   "date": "2026-12-27",
-  "hash": "897b2f4ec795bcb7bb39d07b67fad746236285c1b8d38eb7e383ba06cd95137b"
+  "hash": "8a92e3c69edfd7dd3a389f09ed8e539fbd7a8e93a450e6f05a4f3b6916c41ed0"
  },
  "/birth-flowers": {
   "date": "2026-12-27",
-  "hash": "17662666bddff96440f8223bbb159321b56fa6d935a712c4cc7c86f00b5b2e1e"
+  "hash": "3482ec8967254e133c73c62a47b80d79d162711d9c6c5cd4753a992d8bc082e0"
  },
  "/birthstones": {
   "date": "2026-12-27",
-  "hash": "13bc205fe06b47a2190f8744a176680a87b65f0868890df3765ca11370ad931f"
+  "hash": "fc96f164cf18448623c0326e79b2608687a1d76f46c75edf3ac6841f5c53ba53"
  },
  "/christmas-countdown": {
   "date": "2026-12-27",
@@ -25,7 +25,7 @@
  },
  "/easter": {
   "date": "2026-12-27",
-  "hash": "d52fe5e1394bbba70a3fa651f8a919ac00a5629a4c76d8035e10997261bdd5a5"
+  "hash": "48b21edbfed3c87d8f3f931646676c45a6e6ef843718e389e61f2c9a8d9f9be8"
  },
  "/fathers-day": {
   "date": "2026-12-11",
