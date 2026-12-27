@@ -66,6 +66,8 @@ TOOLS = [
      "name": "Mr and Mrs questions", "blurb": "72 questions to pick from, with a list you can build and print for the party."},
     {"path": "/hen-party-games", "file": "hen-party-games.html", "img": "hen-party-games", "added": "2026-12-27",
      "name": "Hen party games", "blurb": "15 games with rules, filtered by group size, time and where you are."},
+    {"path": "/hen-party-bingo", "file": "hen-party-bingo.html", "img": "hen-party-bingo", "added": "2026-12-27",
+     "name": "Hen party bingo card maker", "blurb": "Free shuffled bingo cards to print, with your own ideas in the squares."},
 ]
 OTHER_PAGES = [
     {"path": "/about", "file": "about.html", "img": "home", "added": "2026-12-10"},
@@ -1102,7 +1104,7 @@ def build_mr_and_mrs():
   <div class="wrap hero-small">
     <div class="hero-text">
       <h1>Mr and Mrs questions: {total} to choose from</h1>
-      <p class="lede">To play Mr and Mrs, ask the partner a set of questions before the party, then see how many of their answers the bride can guess. Twenty questions is plenty. Tick the ones you like and print your list.</p>
+      <p class="lede">To play Mr and Mrs, ask the partner a set of questions before the party, then see how many of their answers the bride can guess. It works for a hen do, a stag do or an engagement party. Tick the questions you like and print your list.</p>
       <a class="button button-light" href="#questions">Pick your questions</a>
     </div>
   </div>
@@ -1135,7 +1137,7 @@ def build_mr_and_mrs():
     <li>For a wrong answer, give her a small forfeit you agreed with her beforehand.</li>
   </ol>
   <p>For example, you ask "What is your partner's usual takeaway order?" and the bride says a chicken korma. If her partner wrote korma, she scores. If it says pad thai, she does the forfeit.</p>
-  <p>Planning more than one game? See our <a href="/hen-party-games">15 hen party games</a>.</p>
+  <p>Planning more than one game? See our <a href="/hen-party-games">15 hen party games</a>, or make free <a href="/hen-party-bingo">hen party bingo cards</a>.</p>
 </section>
 
 {related(path)}
@@ -1168,7 +1170,7 @@ update();
 </script>
 """
     return page(f"{total} Mr and Mrs Questions for a Hen Party | Paper to Pearl",
-                f"{total} Mr and Mrs questions for a hen party: funny, sweet, cheeky and easy ones. Tick your favourites, print the list and learn how to play.",
+                f"{total} Mr and Mrs questions for a hen do: funny, sweet, cheeky and easy ones. Tick your favourites, print the list and learn how to play.",
                 path, body, extra_head, crumb="Mr and Mrs questions", img="mr-and-mrs-questions")
 
 
@@ -1183,9 +1185,14 @@ def build_hen_games():
     card("hen-party-games", "Free party games", "15 hen party games and how to play them", PARTY_SVG)
     where = {("home",): "At home", ("out",): "Out and about", ("home", "out"): "Anywhere"}
     rows, n = [], len(pgm.GAMES)
+    quiz = "\n".join(f"    <li>{esc(q)}</li>" for q in pgm.BRIDE_QUIZ)
+    dares = "\n".join(f"    <li>{esc(d)}</li>" for d in pgm.FREE_DARES)
     for name, lo, hi, mins, places, mood, needs, how in pgm.GAMES:
         link = ' <a href="/mr-and-mrs-questions">Get the questions</a>.' if name == "Mr and Mrs" else (
-            ' <a href="/#list">See the full list</a>.' if name == "The anniversary match" else "")
+            ' <a href="/#list">See the full list</a>.' if name == "The anniversary match" else
+            ' <a href="/hen-party-bingo">Make free cards</a>.' if name == "Hen party bingo" else
+            ' <a href="#dares">Get some dares</a>.' if name == "Dare cards" else
+            ' <a href="#bride-quiz">Get the questions</a>.' if name == "Who knows the bride best?" else "")
         rows.append(f'<tr data-lo="{lo}" data-hi="{hi}" data-mins="{mins}" data-place="{" ".join(places)}"><th scope="row">{esc(name)}</th>'
                     f'<td>{esc(how)}{link}</td><td data-label="Players">{lo} to {hi}</td><td data-label="Time">{mins} min</td>'
                     f'<td data-label="Where">{where[places]}</td><td data-label="You need">{esc(needs)}</td></tr>')
@@ -1194,7 +1201,7 @@ def build_hen_games():
   <div class="wrap hero-small">
     <div class="hero-text">
       <h1>{n} hen party games and how to play them</h1>
-      <p class="lede">Good hen party games include Mr and Mrs, hen party bingo, the toilet roll wedding dress, two truths and a lie, and a photo scavenger hunt. Two or three is enough for most parties.</p>
+      <p class="lede">Good hen party games include Mr and Mrs, hen party bingo, the toilet roll wedding dress, two truths and a lie, and a photo scavenger hunt. Two or three is enough for most hen dos.</p>
       <a class="button button-light" href="#games">Find a game</a>
     </div>
   </div>
@@ -1218,6 +1225,19 @@ def build_hen_games():
     </table>
   </div>
   <p>For example, ten people in a restaurant with half an hour to fill could play Mr and Mrs, or start with Who knows the bride best? and finish with The anniversary match.</p>
+</section>
+
+<section class="wrap prose-wide">
+  <h2 id="bride-quiz">How well do you know the bride? 12 questions</h2>
+  <p>The bride writes down her answers in secret. Everyone else guesses, and the most matches wins.</p>
+  <ol class="bh-list">
+{quiz}
+  </ol>
+  <h2 id="dares">12 hen do dares</h2>
+  <p>These are small enough for a restaurant. Let anyone swap one they don't fancy.</p>
+  <ul class="bh-list">
+{dares}
+  </ul>
 </section>
 
 {kit_box()}
@@ -1282,6 +1302,92 @@ def build_about():
     body = body.replace("{PHOTO_CREDITS}", PHOTO_CREDITS)
     body = body.replace("{KIT_ABOUT}", "\n  <p>We also sell a printable party games kit, which we make ourselves with AI.</p>" if pgm.KIT["url"] else "")
     return page("About Paper to Pearl", "Who makes Paper to Pearl, how the site is made with AI, and how it earns money.", "/about", body, crumb="About")
+
+
+def build_hen_bingo():
+    path = "/hen-party-bingo"
+    updated = data_date("tools/party_games.py")
+    extra_head, faq_html = party_faq(pgm.BINGO_FAQ, "Hen party bingo card maker", path, updated)
+    card("hen-party-bingo", "Free bingo cards", "Hen party bingo: free cards to print", PARTY_SVG)
+    w = pgm.BINGO_WORDS
+    sample = "\n".join("<tr>" + "".join(f"<td>{esc(x)}</td>" for x in w[i:i + 4]) + "</tr>" for i in range(0, 16, 4))
+    body = f"""
+<section class="band">
+  <div class="wrap hero-small">
+    <div class="hero-text">
+      <h1>Hen party bingo: free cards to print</h1>
+      <p class="lede">Give each guest a card of things likely to happen at the hen do, then tick them off as they do. Choose how many cards you need, change the squares if you like, and print.</p>
+      <a class="button button-light" href="#maker">Make my cards</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="maker">
+  <h2>Make your bingo cards</h2>
+  {party_byline(updated)}
+  <div class="picker">
+    <span class="field"><label for="b-n">Cards</label><input type="number" id="b-n" min="1" max="40" value="8" inputmode="numeric"></span>
+    <span class="field"><label for="b-t">Title</label><input type="text" id="b-t" value="Hen party bingo" maxlength="40"></span>
+    <button type="button" class="button button-small" id="b-make">Shuffle new cards</button>
+    <button type="button" class="button button-small" id="b-print">Print cards</button>
+    <p id="b-msg" role="status">8 cards ready</p>
+  </div>
+  <details class="edit"><summary>Change what goes in the squares</summary>
+    <label for="b-w">One idea on each line, at least 16</label>
+    <textarea id="b-w" rows="14">{esc(chr(10).join(w))}</textarea>
+  </details>
+  <p class="muted screen-note">Here are your first two cards. All of them print, two to a page.</p>
+  <div id="b-cards" class="b-cards"></div>
+</section>
+
+{kit_box()}
+<section class="wrap prose-wide">
+  <h2>How to play hen party bingo</h2>
+  <ol class="bh-list">
+    <li>Hand out a card and a pen to each guest as they arrive.</li>
+    <li>Tick a square when it happens. Somebody else has to have seen it too.</li>
+    <li>The first line of four across wins a small prize.</li>
+    <li>The first full card wins the main prize. If nobody fills one, the most ticks wins.</li>
+  </ol>
+  <h2>An example card</h2>
+  <div class="table-wrap"><table class="b-sample"><tbody>
+{sample}
+  </tbody></table></div>
+  <p>For example, if the groom is mentioned over lunch, everyone with that square ticks it. Want something to play alongside it? Try our <a href="/mr-and-mrs-questions">Mr and Mrs questions</a> or pick from <a href="/hen-party-games">15 hen party games</a>.</p>
+</section>
+
+{related(path)}
+
+{faq_html}
+
+<script>
+const $ = (id) => document.getElementById(id);
+function shuffle(a) {{ const b = a.slice(); for (let i = b.length - 1; i > 0; i--) {{ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }} return b; }}
+function make() {{
+  const words = [...new Set($("b-w").value.split("\\n").map((s) => s.trim()).filter(Boolean))];
+  if (words.length < 16) {{ $("b-msg").textContent = "Add " + (16 - words.length) + " more to the list"; return false; }}
+  const n = Math.min(40, Math.max(1, Math.round(Number($("b-n").value)) || 1));
+  $("b-n").value = n;
+  $("b-cards").replaceChildren(...Array.from({{ length: n }}, () => {{
+    const c = document.createElement("div"); c.className = "b-card";
+    const h = document.createElement("h3"); h.textContent = $("b-t").value.trim() || "Bingo";
+    const g = document.createElement("div"); g.className = "b-grid";
+    g.append(...shuffle(words).slice(0, 16).map((w) => {{ const d = document.createElement("div"); d.textContent = w; return d; }}));
+    const f = document.createElement("p"); f.textContent = "Tick a square when it happens. Free cards from papertopearl.co.uk";
+    c.append(h, g, f); return c;
+  }}));
+  $("b-msg").textContent = n + (n === 1 ? " card ready" : " cards ready");
+  return true;
+}}
+$("b-make").addEventListener("click", make);
+["b-n", "b-t", "b-w"].forEach((id) => $(id).addEventListener("change", make));
+$("b-print").addEventListener("click", () => {{ if ($("b-cards").children.length) window.print(); }});
+make();
+</script>
+"""
+    return page("Hen Party Bingo: Free Printable Card Maker | Paper to Pearl",
+                "Make free hen party bingo cards to print. Choose how many you need, add your own ideas to the squares and shuffle a different card for each guest.",
+                path, body, extra_head, crumb="Hen party bingo", img="hen-party-bingo")
 
 
 KIT_PRIVACY = """  <h3>Buying the printable kit</h3>
@@ -1882,6 +1988,7 @@ def main():
     write("bank-holidays.html", build_bank_holidays())
     write("mr-and-mrs-questions.html", build_mr_and_mrs())
     write("hen-party-games.html", build_hen_games())
+    write("hen-party-bingo.html", build_hen_bingo())
     write("about.html", build_about())
     write("privacy.html", build_privacy())
     write("404.html", build_404())
@@ -1895,6 +2002,7 @@ def main():
     write("bank-holidays.html", build_bank_holidays())
     write("mr-and-mrs-questions.html", build_mr_and_mrs())
     write("hen-party-games.html", build_hen_games())
+    write("hen-party-bingo.html", build_hen_bingo())
     write("about.html", build_about())
     write("privacy.html", build_privacy())
     pages = TOOLS + OTHER_PAGES

@@ -145,6 +145,37 @@ GAMES = [
      "Mix a few drinks, with or without alcohol, and number the cups. Everyone writes down what they think is in each one. Check for allergies first."),
 ]
 
+# Free dares and bride questions on /hen-party-games. None of these are in the paid kit.
+FREE_DARES = [
+    "Propose to the person opposite you using only what is on the table.",
+    "Do a catwalk with whatever you can find as a train.",
+    "Read out the last message you sent, if you're happy to.",
+    "Make a toast in the style of a football commentator.",
+    "Let someone else style your hair for the next half hour.",
+    "Explain how to boil an egg as if it were a love story.",
+    "Do ten seconds of your best first dance, alone.",
+    "Give everyone in the group a new job at the wedding.",
+    "Say the alphabet backwards, or as far as you can get.",
+    "Swap seats with someone you haven't spoken to yet.",
+    "Act out your worst date without speaking.",
+    "Sell the bride to the group in one sentence, as if she were a house.",
+]
+
+BRIDE_QUIZ = [
+    "What is the bride's middle name?",
+    "Where was she born?",
+    "What was her first job?",
+    "Which subject did she hate at school?",
+    "What was the first concert she went to?",
+    "What does she order at the chip shop?",
+    "What is she most afraid of?",
+    "Which TV character is she most like?",
+    "What is her worst habit?",
+    "Where did she go on her first holiday without her parents?",
+    "What is her party trick?",
+    "How did the couple meet?",
+]
+
 HEN_FAQ = [
     ("How many games should you plan for a hen party?",
      "Two or three is usually enough. Pick one quick game to start while people arrive, one main game such as Mr and Mrs, and keep one spare."),
@@ -156,4 +187,27 @@ HEN_FAQ = [
      "Mr and Mrs, bingo and the bridal quiz need only paper and pens, so they fit around a table. Tell the restaurant when you book and keep the noise in mind."),
     ("Who organises the games at a hen party?",
      "Usually the maid of honour or a bridesmaid, but anyone can. Check with the bride beforehand if there is anything she would rather not do."),
+]
+
+# ---------- /hen-party-bingo ----------
+# Different prompts from the paid kit's cards.
+
+BINGO_WORDS = [
+    "Someone asks what time dinner is", "Two people wearing the same shoes", "A photo gets retaken", "The bride hugs someone", "Someone says \"to the bride!\"",
+    "A lipstick is borrowed", "Someone mentions an ex", "Someone orders chips", "A phone runs out of battery", "The groom is mentioned",
+    "Someone starts a conga", "A story gets exaggerated", "Someone says \"I shouldn't, but...\"", "A song everyone knows comes on", "Somebody gets the giggles",
+    "Someone is wearing a plaster", "A glass is knocked", "The bride checks her phone", "Someone says \"just one more\"", "A bag goes missing for a minute",
+    "Someone talks about their own wedding", "A stranger says congratulations", "Someone practises a speech", "The mother of the bride is mentioned", "A terrible photo gets deleted",
+    "Someone takes a selfie in the loo", "The word \"budget\" is said", "Someone changes their shoes", "Somebody asks for the wifi code", "A pet photo is shown",
+]
+
+BINGO_FAQ = [
+    ("How do you play hen party bingo?",
+     "Give everyone a card and a pen at the start. When something on your card happens, tick it off. The first person to tick a full line across wins the first prize, and the first full card wins the big one."),
+    ("How many bingo cards do you need?",
+     "One for each guest. Every card this page makes is shuffled, so two people are very unlikely to get the same one."),
+    ("Can you change the squares?",
+     "Yes. Edit the list, one idea on each line, then make new cards. Things that are true to your group, such as a friend's catchphrase, get the biggest laughs."),
+    ("Does anything I type get saved?",
+     "No. The cards are made in your browser. Nothing you type is sent to us, and it disappears when you close the page."),
 ]

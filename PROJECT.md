@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 27 December 2026 (gifts by interest guides added to the backlog)
+Last updated: 27 December 2026 (party games pages and paid kit added)
 
 ## What it is
 
@@ -69,6 +69,13 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 - Links point to shop searches, not to individual products, so they don't go stale.
 - Every affiliate link carries `rel="sponsored nofollow noopener"`. Every page has the affiliate disclosure in the footer, and only there.
 
+## Paid product
+
+- **Mr and Mrs and Hen Party Games Kit** (approved by Ace, 27 Dec 2026): 32-page PDF, £7 including VAT, sold through Payhip at https://payhip.com/b/S4YGn. Payhip takes the payment, handles VAT and sends the download.
+- The three party pages show a buy box (`kit_box()` in `build.py`, settings in `KIT` in `tools/party_games.py`). An empty `url` hides it, along with the kit lines on the About and Privacy pages.
+- **Never put the kit's PDF or its own questions, dares or bingo squares in this repository.** It is public. The free pages use different content, so keep them different.
+- Test for the kit: 5 sales by 27 March 2027. No made-up reviews or sales claims on the buy box.
+
 ## Pages so far
 
 | Page | Target search | Added |
@@ -82,6 +89,9 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 | `/valentines-day` Valentine's Day day of week and countdown, plus gifts for him and for her by kind (small token, experience, keepsake; added 18 Dec 2026) | when is valentines day (22,200), valentines gifts for him (5,400) | 10 Dec 2026 |
 | `/christmas-countdown` Christmas countdown | days until christmas (14,800) | 10 Dec 2026 |
 | `/bank-holidays` UK bank holidays this year and next, by nation, with countdown and long weekends | bank holidays 2027 (40,500) | 15 Dec 2026 |
+| `/mr-and-mrs-questions` 72 questions with a picker and printable list | mr and mrs questions (5,400), mr and mrs game (1,300), mr and mrs questions for hen do (1,000) | 27 Dec 2026 |
+| `/hen-party-games` 15 games with a filter, 12 dares and 12 bride questions | hen party games (6,600), hen do games (6,600), hen do dares (320), hen do quiz (260) | 27 Dec 2026 |
+| `/hen-party-bingo` Bingo card maker, printed two to a page | hen party bingo (480), hen do bingo (480) | 27 Dec 2026 |
 | `/about`, `/privacy`, `/404.html` | n/a | 10 Dec 2026 |
 | `/printables/*.pdf` Printable anniversary and birthstone charts | n/a | 10 Dec 2026 |
 
@@ -148,6 +158,12 @@ Done 10 Dec 2026 from the competitor comparison (`seo/competitor-comparison.md` 
 Done 10 Dec 2026: occasion countdowns (B1), share images (A1), self-hosted fonts (A2), breadcrumbs (A3), clean URLs (A4), automatic related links (A5), shareable finder links (A6), IndexNow (A7), RSS feed and pin images (D1), printable charts (D3).
 
 Check search volume in Semrush (UK database, `phrase_these`, cheap) before adding anything not on this list.
+
+### Party pages: getting visitors (27 Dec 2026)
+
+- **Outreach (fortnightly task):** offer the bingo maker and the Mr and Mrs questions to UK wedding and hen party blogs, bridesmaid advice pages, venues and accommodation that take hen groups. Offer the free pages only, never the paid kit.
+- **Next free pages, one at a time, after checking the first three get impressions:** baby shower games (9,900, KD 18; pair it with `/baby-shower-gifts`), stag do games (590, KD 15), engagement party games (210, KD 7; could be a section of `/engagement-gifts`).
+- **Check on 27 January and 27 March 2027:** impressions and clicks for the three pages in the Search Console report. If there are no Google clicks by 27 March, build no more party pages.
 
 ## Rules for content
 

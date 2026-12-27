@@ -31,9 +31,13 @@
   "date": "2026-12-11",
   "hash": "307d08c9695eafc0b3ec32837ab9d38f36a2d4b6f9f67d40262a67d00e392884"
  },
+ "/hen-party-bingo": {
+  "date": "2026-12-27",
+  "hash": "31ec599b8cd7dfd922e8b27b891bd4dd4758b8e27083467d667688e9b1dde18c"
+ },
  "/hen-party-games": {
   "date": "2026-12-27",
-  "hash": "64040841ff981e4145abdcff3ee6469c136998ed9bb773b8af6dcb2489dce913"
+  "hash": "381ce4da4d7791a083fd0c12bd4ea072db96cf64316c9653fe2770a4edbb01a0"
  },
  "/mothers-day": {
   "date": "2026-12-21",
@@ -41,7 +45,7 @@
  },
  "/mr-and-mrs-questions": {
   "date": "2026-12-27",
-  "hash": "33f313c70d6c70c4473f9f9dde219f0b8e78bbe3ec2bb24742e3f883408ff86f"
+  "hash": "357c4cd0cabfdaa48ea1bc2fd7c82fc3baf966c3b5ae7198ed25e1679dccbad3"
  },
  "/privacy": {
   "date": "2026-12-27",
