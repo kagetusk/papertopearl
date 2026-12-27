@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 26 December 2026 (Monday spare allowance run added)
+Last updated: 27 December 2026 (gifts by interest guides added to the backlog)
 
 ## What it is
 
@@ -108,6 +108,10 @@ The Tuesday weekly run takes the first undone item here. The Friday run (until 5
 15. Diwali and Eid dates with gift sections (`/diwali`, `/eid`) (T6): 18,100 (KD 26) and 90,500 (KD 46). Due by 1 September 2027. Eid dates depend on the moon being sighted: say "expected" and explain why. Check every date against a reliable source when building.
 16. Secret Santa picker (`/secret-santa`) plus a Secret Santa ideas section (4,400, KD 14) (C8): due by 1 October 2027.
 17. Parked: star sign dates (27,100) and Chinese zodiac (22,200), KD 66 to 75. Too hard for now; star sign can be a section of item 3.
+18. Gifts by interest guides, one a week (requested by Ace, 27 Dec 2026; Semrush UK, same date): gifts for walkers (1,000, KD 9), gifts for bakers (1,300, KD 12), gifts for new parents (1,900, KD 16), gifts for gardeners (3,600, KD 22).
+    - Gifts for new parents covers presents for the parents themselves. Baby presents belong in the new baby gifts guide (item 13).
+    - A guide can include a comparison table, such as secateurs in the gardeners guide. Take the facts from manufacturers' published specifications, link any published expert test it mentions, and say plainly that we have not tested the products.
+    - Never use Amazon customer reviews or star ratings, copied, summarised or reworded. The Amazon Associates policies forbid it. Show no prices.
 
 ### Seasonal queue (Friday run, 18 December 2026 to 5 March 2027)
 
