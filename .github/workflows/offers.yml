@@ -33,13 +33,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tools/offer.json
-          git add -A *.html sitemap.xml tools/lastmod.json
+          # Stage everything the build wrote (.gitignore covers scratch files). A file left out
+          # here, such as a redrawn picture, makes the git pull below refuse to run.
+          git add -A
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Update the notonthehighstreet offer banner"
           # If main moved meanwhile, replay on top of it and rebuild so the pages hold both changes.
           for i in 1 2 3; do
-            git pull --rebase -X theirs origin main && python3 tools/build.py && git add -A *.html sitemap.xml tools/lastmod.json && { git diff --cached --quiet || git commit --amend --no-edit; } && git push && exit 0
+            git pull --rebase -X theirs origin main && python3 tools/build.py && git add -A && { git diff --cached --quiet || git commit --amend --no-edit; } && git push && exit 0
             sleep 15
           done
           exit 1
