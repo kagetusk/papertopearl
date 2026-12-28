@@ -9,7 +9,7 @@
  },
  "/bank-holidays": {
   "date": "2026-12-28",
-  "hash": "a04393c4be5c4a29f7cf3172ada33e6138417557b50cb9e0b72bd94951ab7d45"
+  "hash": "ceae5cded2a0586047b2127ae957664974ee24285c400ab44683b2b873a14cb8"
  },
  "/birth-flowers": {
   "date": "2026-12-28",
@@ -18,6 +18,10 @@
  "/birthstones": {
   "date": "2026-12-28",
   "hash": "dc6eeadb8cb824fb7c16de4edccd99e9f590107a3927712a9c4f80d2fe95d478"
+ },
+ "/calendar": {
+  "date": "2026-12-28",
+  "hash": "fb8846171fb55a87207e43aa9efc8aeade03ffbd3725acc50e19e1a9cdab1607"
  },
  "/christmas-countdown": {
   "date": "2026-12-28",
@@ -48,8 +52,8 @@
   "hash": "357c4cd0cabfdaa48ea1bc2fd7c82fc3baf966c3b5ae7198ed25e1679dccbad3"
  },
  "/privacy": {
-  "date": "2026-12-27",
-  "hash": "8b0c3295630c3da87da220205efc48552027dbf484fdaf6a515b2c28605f804d"
+  "date": "2026-12-28",
+  "hash": "95986e0dd7f3ae33430aaa2436d04a131d56f0905da213c50b516153cc6c5572"
  },
  "/valentines-day": {
   "date": "2026-12-28",

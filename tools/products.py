@@ -23,6 +23,7 @@ from anniversaries import YEARS  # noqa: E402
 from birthstones import MONTHS  # noqa: E402
 from birth_flowers import MONTHS as FLOWER_MONTHS  # noqa: E402
 from occasions import OCCASIONS  # noqa: E402
+from year_calendar import GIFTS as CALENDAR_GIFTS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tools", "products.json")
@@ -49,6 +50,9 @@ def noths_terms():
         for _, shop, t in gifts:
             if shop == "noths":
                 terms.setdefault(t, set()).update({"birthday"})
+    for _, shop, t in CALENDAR_GIFTS:
+        if shop == "noths":
+            terms.setdefault(t, set())
     for o in OCCASIONS:
         allow = words(o["name"]) | ({"christma", "santa", "elf"} if o["key"] == "christmas-countdown" else set()) | o.get("allow", set())
         guide = [g for _, _, kinds in o.get("guides", []) for _, ideas in kinds for g in ideas]

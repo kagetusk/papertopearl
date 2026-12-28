@@ -2,6 +2,7 @@
 
 Run from the repository root:  python3 tools/build.py
 """
+import calendar
 import collections
 import datetime
 import hashlib
@@ -21,6 +22,7 @@ import birth_flowers as bf  # noqa: E402
 from occasions import OCCASIONS  # noqa: E402
 import holidays  # noqa: E402
 import party_games as pgm  # noqa: E402
+import year_calendar as yc  # noqa: E402
 import art  # noqa: E402
 
 
@@ -62,6 +64,8 @@ TOOLS = [
 ] + [
     {"path": "/bank-holidays", "file": "bank-holidays.html", "img": "bank-holidays", "added": "2026-12-15",
      "name": "UK bank holidays", "blurb": "Every bank holiday this year and next for England and Wales, Scotland and Northern Ireland, with a countdown."},
+    {"path": "/calendar", "file": "calendar.html", "img": "calendar", "added": "2026-12-28",
+     "name": "UK calendar", "blurb": "This year and next with UK bank holidays, free PDFs to print, and room for your own birthdays and anniversaries."},
     {"path": "/mr-and-mrs-questions", "file": "mr-and-mrs-questions.html", "img": "mr-and-mrs-questions", "added": "2026-12-27",
      "name": "Mr and Mrs questions", "blurb": "72 questions to pick from, with a list you can build and print for the party."},
     {"path": "/hen-party-games", "file": "hen-party-games.html", "img": "hen-party-games", "added": "2026-12-27",
@@ -1402,9 +1406,9 @@ def build_privacy():
     body = f"""
 <section class="wrap prose">
   <h1>Privacy</h1>
-  <p>Last updated 11 December 2026.</p>
+  <p>Last updated 28 December 2026.</p>
   <p>Paper to Pearl runs this website and is the data controller for it under UK data protection law (the UK GDPR and the Data Protection Act 2018). You can reach us at <a href="mailto:{email}">{email}</a>.</p>
-  <p>You don't need to give us any personal information to use the site. There are no accounts or forms, and the gift finder, birthstone finder and countdowns all run in your browser.</p>
+  <p>You don't need to give us any personal information to use the site. There are no accounts or forms, and the gift finder, birthstone finder and countdowns all run in your browser. Names and dates you add to the <a href="/calendar">calendar</a> stay in your browser too. They are never sent to us, and they disappear when you close the page.</p>
 
   <h2 id="data">What is collected and why</h2>
   <h3>Hosting</h3>
@@ -1786,6 +1790,7 @@ def build_bank_holidays():
 <section id="list" class="wrap prose-wide">
 {chr(10).join(tables)}
   <p>{esc(example)}</p>
+  <p>To see these dates month by month, or print them, use our <a href="/calendar">UK calendar</a>.</p>
   {byline(updated, holidays.SOURCES)}
 </section>
 
@@ -1868,6 +1873,384 @@ $("c-cal").addEventListener("click", () => {{
                 "/bank-holidays", body, extra_head, crumb="Bank holidays", img="bank-holidays")
 
 
+def calendar_years():
+    """The year most people want first (next year from October, this year before that), then the other one."""
+    this, nxt = TODAY.year, TODAY.year + 1
+    return [nxt, this] if TODAY.month >= 10 else [this, nxt]
+
+
+def calendar_month(year, month, dates):
+    """One month as a small table with its marked days listed underneath."""
+    mine = [x for x in dates if x[0].month == month]
+    kinds = {}
+    for d, kind, _ in mine:
+        kinds.setdefault(d.day, kind)  # dates are sorted with bank holidays first
+    rows = "".join(
+        "<tr>" + "".join("<td></td>" if n == 0 else f'<td class="{kinds[n]}">{n}</td>' if n in kinds else f"<td>{n}</td>" for n in week) + "</tr>"
+        for week in calendar.Calendar().monthdayscalendar(year, month))
+    head = "".join(f'<th scope="col"><abbr title="{w}">{w[0]}</abbr></th>' for w in yc.WEEKDAYS)
+    items = "".join(f'<li data-n="{d.day}"><b>{d:%a} {d.day}</b> {esc(label)}</li>' for d, _, label in mine)
+    return (f'<div class="cal-m"><table class="cal" data-ym="{year}-{month}"><caption>{yc.MONTH_NAMES[month - 1]} {year}</caption>'
+            f'<thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table><ul class="cal-key">{items}</ul></div>')
+
+
+def text_hash(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def pdf_hashes():
+    """What each calendar PDF was last drawn from (tools/calendar-pdfs.json)."""
+    try:
+        with open(os.path.join(ROOT, "tools", "calendar-pdfs.json")) as f:
+            return json.load(f)
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
+def calendar_printables():
+    """Two landscape A4 PDFs a year: the whole year on one page, and a page a month with room to write.
+
+    A third year is drawn ahead, because the daily GitHub job that turns the year over cannot draw PDFs."""
+    fonts = """@font-face{font-family:"Source Serif 4";src:url(FONTS/source-serif-4-latin-600-normal.woff2)}
+@font-face{font-family:"Public Sans";src:url(FONTS/public-sans-latin-400-normal.woff2)}
+@font-face{font-family:"Public Sans";font-weight:600;src:url(FONTS/public-sans-latin-600-normal.woff2)}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact}body{font-family:"Public Sans",sans-serif;color:#1F2A44;margin:0}
+h1{font:600 20pt/1 "Source Serif 4",serif;margin:0}table{width:100%;border-collapse:collapse;table-layout:fixed}abbr{text-decoration:none}
+.foot{font-size:7.5pt;color:#4A5468;margin:0}ul{list-style:none;margin:0;padding:0}"""
+    small = """.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9pt}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11pt 20pt}caption{font:600 12pt "Source Serif 4",serif;text-align:left;padding-bottom:2pt}
+th,td{font-size:8.5pt;text-align:center;padding:2.2pt 0}th{color:#4A5468}.bh{background:#5B2D6B;color:#fff;font-weight:600}
+.part{box-shadow:inset 0 0 0 1.2pt #5B2D6B;font-weight:600}.day{background:#E9DDEE;font-weight:600}.cal-key{margin-top:3pt;font-size:6.8pt;line-height:1.3}"""
+    big = """section{height:188mm;break-after:page;display:flex;flex-direction:column}section:last-child{break-after:auto}h1{font-size:26pt;margin-bottom:8pt}
+table{width:calc(100% - 2pt)}th{font-size:9pt;text-align:left;padding:3pt 5pt;height:18pt}td{border:.75pt solid #8d8498;vertical-align:top;padding:4pt 5pt;font-size:12pt}
+td.off{border-color:#E6E1D8}td span{display:block;font-size:7.5pt;line-height:1.25;margin-top:2pt}.bh{background:#E9DDEE}.part,.day{background:#F6F1F8}.foot{margin-top:5pt}"""
+    out = {}
+    for y in range(TODAY.year, TODAY.year + 3):
+        dates = yc.key_dates(y, bh_where)
+        months = "".join(calendar_month(y, m, dates) for m in range(1, 13))
+        out[f"{y}-calendar-uk"] = (
+            f"<!doctype html><html><head><meta charset=utf-8><title>{y} UK calendar</title><style>{fonts}{small}</style></head><body>"
+            f'<div class="top"><h1>{y} UK calendar</h1><p class="foot">Solid: UK bank holiday. Outlined: bank holiday in part of the UK. Tinted: other dates. papertopearl.co.uk/calendar</p></div>'
+            f'<div class="grid">{months}</div></body></html>')
+        pages = []
+        for m in range(1, 13):
+            by_day = collections.defaultdict(list)
+            for d, kind, label in dates:
+                if d.month == m:
+                    by_day[d.day].append((kind, label))
+            weeks = calendar.Calendar().monthdayscalendar(y, m)
+            rows = "".join(f'<tr style="height:{164 / len(weeks):.1f}mm">' + "".join(
+                '<td class="off"></td>' if n == 0 else
+                f'<td class="{by_day[n][0][0] if n in by_day else ""}">{n}{"".join(f"<span>{esc(t)}</span>" for _, t in by_day.get(n, []))}</td>'
+                for n in week) + "</tr>" for week in weeks)
+            head = "".join(f"<th>{w}</th>" for w in yc.WEEKDAYS)
+            pages.append(f"<section><h1>{yc.MONTH_NAMES[m - 1]} {y}</h1><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>"
+                         f'<p class="foot">papertopearl.co.uk/calendar</p></section>')
+        out[f"{y}-calendar-uk-monthly"] = (
+            f"<!doctype html><html><head><meta charset=utf-8><title>{y} UK calendar, month by month</title><style>{fonts}{big}</style></head>"
+            f'<body>{"".join(pages)}</body></html>')
+    return out
+
+
+def build_calendar():
+    """UK calendar for this year and next, with a tool that adds the visitor's own dates in the browser."""
+    path = "/calendar"
+    years = calendar_years()
+    lead = years[0]
+    dates = {y: yc.key_dates(y, bh_where) for y in years}
+    regions = holidays.REGIONS
+    bh_count = sum(1 for d, *_ in holidays.load()["england-and-wales"] if d.year == lead)
+    occ = {o["key"]: o["date"](lead) for o in OCCASIONS}
+    leap = calendar.isleap(lead)
+    next_leap = next(y for y in range(lead + 1, lead + 9) if calendar.isleap(y))
+
+    def dm(d):
+        return f"{d.day} {d:%B}"
+
+    sections = []
+    for y in years:
+        work = yc.working_days(y)
+        rows = "\n".join(
+            f'<tr><th scope="row" class="bh-name">{yc.MONTH_NAMES[m - 1]}</th><td>{datetime.date(y, m, 1):%a}</td>'
+            + "".join(f"<td>{work[k][m - 1]}</td>" for k, _ in regions) + "</tr>" for m in range(1, 13))
+        rows += ('\n<tr><th scope="row" class="bh-name">Whole year</th><td>' + f"{datetime.date(y, 1, 1):%a}" + "</td>"
+                 + "".join(f"<td><strong>{sum(work[k])}</strong></td>" for k, _ in regions) + "</tr>")
+        pdfs = [(n, t) for n, t in ((f"{y}-calendar-uk", f"{y} on one page (PDF)"), (f"{y}-calendar-uk-monthly", f"{y}, a page a month (PDF)"))
+                if os.path.exists(os.path.join(ROOT, "printables", n + ".pdf"))]
+        pdf_links = " ".join(f'<a href="/printables/{n}.pdf">{t}</a>' for n, t in pdfs)
+        months = "\n".join(calendar_month(y, m, dates[y]) for m in range(1, 13))
+        sections.append(f"""  <div class="cal-year" id="y{y}">
+    <h2>{y} calendar</h2>
+    <p class="cal-pdf">{pdf_links}</p>
+    <div class="cal-grid">
+{months}
+    </div>
+    <div class="cal-work">
+      <h3>Working days in {y}</h3>
+      <p class="muted">Monday to Friday, without bank holidays.</p>
+      <div class="table-wrap dates"><table>
+        <thead><tr><th scope="col">Month</th><th scope="col">Starts on</th>{"".join(f'<th scope="col">{n}</th>' for _, n in regions)}</tr></thead>
+        <tbody>
+{rows}
+        </tbody>
+      </table></div>
+    </div>
+  </div>""")
+    buttons = "\n".join(f'<button type="button" class="year cal-pick" data-y="{y}" aria-pressed="{"true" if y == lead else "false"}">{y}</button>'
+                        for y in sorted(years))
+
+    materials = {y[0]: y[1] for y in YEARS}
+    bday, wed = datetime.date(lead, 3, 14), datetime.date(lead, 6, 12)
+    example = (f"For example, add Sam, born on 14 March {lead - 40}, and the {lead} calendar shows Sam's 40th birthday on {bday:%A} 14 March. "
+               f"Add a couple who married on 12 June {lead - 25} and it shows their 25th anniversary, {materials[25].lower()}, on {wed:%A} 12 June.")
+    fill = {"year": lead, "bst_start": fmt_long(yc.last_sunday_in_march(lead)).rsplit(" ", 1)[0],
+            "bst_end": fmt_long(yc.last_sunday_in_october(lead)).rsplit(" ", 1)[0],
+            "leap": (f"Yes. {lead} has 366 days, and 29 February is a {datetime.date(lead, 2, 29):%A}." if leap else
+                     f"No. {lead} has 365 days, so February has 28. The next leap year is {next_leap}.")}
+    updated = data_date("tools/year_calendar.py", "tools/bank-holidays.json")
+    extra_head, faq_html = party_faq([(q.format(**fill), a.format(**fill)) for q, a in yc.FAQ], f"{lead} UK calendar", path, updated)
+    extra_head += "\n<style>@page { size: A4 landscape; margin: 9mm; }</style>"
+    card("calendar", "Free UK calendar", f"{lead} UK calendar with bank holidays", art.year_planner())
+
+    month_opts = "".join(f'<option value="{i}">{m}</option>' for i, m in enumerate(yc.MONTH_NAMES, 1))
+    day_opts = "".join(f"<option>{i}</option>" for i in range(1, 32))
+    js_uk = [{"d": d.isoformat(), "t": t} for y in sorted(years) for d, _, t in dates[y]]
+    body = f"""
+<section class="band">
+  <div class="wrap hero-small">
+    <div class="hero-text">
+      <h1>{lead} calendar for the UK</h1>
+      <p class="lede">1 January {lead} is a {datetime.date(lead, 1, 1):%A} and the year has {366 if leap else 365} days. Mother's Day is {dm(occ["mothers-day"])}, Easter Sunday is {dm(occ["easter"])} and Christmas Day is a {occ["christmas-countdown"]:%A}. England and Wales have {bh_count} bank holidays.</p>
+      <a class="button button-light" href="#add">Add your own dates</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="calendar">
+  <div class="cal-bar">
+    <div class="years" role="group" aria-label="Year">
+{buttons}
+    </div>
+    <ul class="cal-legend">
+      <li><span class="bh">1</span> UK bank holiday</li>
+      <li><span class="part">1</span> Bank holiday in part of the UK</li>
+      <li><span class="day">1</span> Other UK date</li>
+      <li id="my-legend" hidden><span class="mine">1</span> Your dates</li>
+    </ul>
+  </div>
+{chr(10).join(sections)}
+  {byline(updated, yc.SOURCES)}
+</section>
+
+<section class="wrap" id="add">
+  <div class="panel">
+    <h2>Add your birthdays and anniversaries</h2>
+    <p class="muted">They appear on the calendar above. You can print it, or download one file that puts every date in your phone or computer calendar with a reminder. Nothing you type leaves your browser.</p>
+    <form id="a-form" class="cal-form" autocomplete="off">
+      <span class="cf"><label for="a-kind">Type</label><select id="a-kind"><option value="b">Birthday</option><option value="a">Wedding anniversary</option><option value="o">Something else</option></select></span>
+      <span class="cf cf-wide"><label for="a-name" id="a-name-l">Whose birthday?</label><input type="text" id="a-name" maxlength="60" required></span>
+      <span class="cf cf-half"><label for="a-day">Day</label><select id="a-day">{day_opts}</select></span>
+      <span class="cf cf-half"><label for="a-month">Month</label><select id="a-month">{month_opts}</select></span>
+      <span class="cf"><label for="a-year" id="a-year-l">Year of birth (optional)</label><input type="text" id="a-year" inputmode="numeric" maxlength="4"></span>
+      <button type="submit" class="button">Add date</button>
+    </form>
+    <p id="a-msg" role="status"></p>
+    <div id="mine" hidden>
+      <h3>Your dates</h3>
+      <ul id="a-list" class="cal-mine"></ul>
+      <div class="cal-out">
+        <span class="cf"><label for="a-when">Remind me</label><select id="a-when"><option value="PT9H">On the day</option><option value="-PT15H">The day before</option><option value="-P6DT15H" selected>A week before</option><option value="-P13DT15H">Two weeks before</option></select></span>
+        <label class="cal-check"><input type="checkbox" id="a-uk"> Include bank holidays and other UK dates</label>
+        <button type="button" class="button" id="a-ics">Download calendar file</button>
+        <button type="button" class="button" id="a-print">Print my calendar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap prose-wide">
+  <h2>How to use the calendar file</h2>
+  <p>The file ends in .ics, a format that most calendar apps can read. Apple Calendar and Outlook open it directly. For Google Calendar, use a computer: open Settings, choose Import and export, then pick the file.</p>
+  <p>Once it's in, open one of the dates and check the reminder. Some apps use their own reminder settings for imported dates.</p>
+  <p>{esc(example)} Leave the year out if you don't know it.</p>
+  <p>If you only need the days off, the <a href="/bank-holidays">bank holidays page</a> lists them for each part of the UK, with long weekends. For gifts, see the <a href="/">anniversary gift finder</a>, <a href="/birthstones">birthstones</a> and <a href="/birth-flowers">birth flowers</a>.</p>
+</section>
+
+<section class="wrap">
+  <div class="ideas">
+    <h2>Calendars, planners and cards to buy</h2>
+    <div class="gifts">
+{gift_cards(yc.GIFTS)}
+    </div>
+    {examples_html(examples(yc.GIFTS), "o-examples")}
+  </div>
+</section>
+
+{related(path)}
+
+{faq_html}
+
+<script>
+const UK = {json.dumps(js_uk)};
+const MATERIALS = {json.dumps(materials)};
+{CALENDAR_JS}
+</script>
+"""
+    return page(f"{lead} Calendar UK: Bank Holidays and Free PDF | Paper to Pearl",
+                f"{lead} UK calendar with bank holidays, Easter, Mother's Day and clock changes. Print a free PDF, or add your birthdays and anniversaries with reminders.",
+                path, body, extra_head, crumb="UK calendar", img="calendar")
+
+
+# Everything here runs in the browser. Typed names only ever go into text nodes and the visitor's own file,
+# and never into a shop link, because shop link text is counted by GoatCounter.
+CALENDAR_JS = r"""const $ = (id) => document.getElementById(id);
+const MONTHS = [...$("a-month").options].map((o) => o.text);
+const pad = (n) => String(n).padStart(2, "0");
+const isLeap = (y) => new Date(y, 1, 29).getMonth() === 1;
+const today = new Date(); today.setHours(0, 0, 0, 0);
+let mine = [];
+
+function ordinal(n) {
+  const r = n % 100;
+  return n + (r > 10 && r < 14 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
+}
+// "Sam" and "Sam's birthday" both become "Sam's".
+function owner(name) {
+  const n = name.replace(/\s*(birthday|(wedding )?anniversary)$/i, "").trim() || name;
+  if (/^(my|our)$/i.test(n) || /['\u2019]s?$/.test(n)) return n;
+  return n + "'s";
+}
+// The date in a given year. A 29 February date falls on the 28th when there is no 29th.
+function dateIn(e, y) { return new Date(y, e.m - 1, e.m === 2 && e.d === 29 && !isLeap(y) ? 28 : e.d); }
+function nextDate(e) { const d = dateIn(e, today.getFullYear()); return d >= today ? d : dateIn(e, today.getFullYear() + 1); }
+function plainTitle(e) { return e.k === "o" ? e.name : owner(e.name) + (e.k === "b" ? " birthday" : " anniversary"); }
+function titleIn(e, y) {
+  const n = e.y ? y - e.y : 0;
+  if (e.k === "o" || n < 1) return plainTitle(e);
+  const gift = e.k === "a" && MATERIALS[n] ? " (" + MATERIALS[n].toLowerCase() + ")" : "";
+  return owner(e.name) + " " + ordinal(n) + (e.k === "b" ? " birthday" : " anniversary") + gift;
+}
+const shortDay = (d) => d.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 3) + " " + d.getDate();
+
+function link(href, text) { const a = document.createElement("a"); a.href = href; a.textContent = text; return a; }
+
+function draw() {
+  document.querySelectorAll(".cal-key .mine").forEach((li) => li.remove());
+  document.querySelectorAll(".cal td.mine").forEach((td) => td.classList.remove("mine"));
+  document.querySelectorAll(".cal").forEach((table) => {
+    const [y, m] = table.dataset.ym.split("-").map(Number);
+    const days = [...table.querySelectorAll("td")].filter((td) => td.textContent);
+    const key = table.nextElementSibling;
+    mine.filter((e) => e.m === m && !(e.y && e.y > y)).forEach((e) => {
+      const d = dateIn(e, y);
+      days[d.getDate() - 1].classList.add("mine");
+      const li = document.createElement("li"); li.className = "mine"; li.dataset.n = d.getDate();
+      const b = document.createElement("b"); b.textContent = shortDay(d);
+      li.append(b, " " + titleIn(e, y));
+      key.insertBefore(li, [...key.children].find((x) => Number(x.dataset.n) > d.getDate()) || null);
+    });
+  });
+  $("a-list").replaceChildren(...mine.slice().sort((a, b) => nextDate(a) - nextDate(b)).map((e) => {
+    const li = document.createElement("li"), text = document.createElement("span"), b = document.createElement("strong");
+    const d = nextDate(e), n = e.y ? d.getFullYear() - e.y : 0;
+    b.textContent = titleIn(e, d.getFullYear());
+    text.append(b, ": " + d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(",", "") + ". ");
+    if (e.k === "b") text.append(link("/birthstones#" + MONTHS[e.m - 1].toLowerCase(), MONTHS[e.m - 1] + " birthstone and gifts"));
+    if (e.k === "a") text.append(MATERIALS[n] ? link("/#year-" + n, MATERIALS[n] + " gift ideas") : link("/", "Anniversary gifts by year"));
+    const x = document.createElement("button"); x.type = "button"; x.className = "link-button"; x.textContent = "Remove";
+    x.setAttribute("aria-label", "Remove " + plainTitle(e));
+    x.addEventListener("click", () => {
+      mine = mine.filter((o) => o !== e); draw();
+      $("a-msg").textContent = plainTitle(e) + " removed."; $("a-name").focus();
+    });
+    li.append(text, x); return li;
+  }));
+  $("mine").hidden = $("my-legend").hidden = mine.length === 0;
+}
+
+$("a-kind").addEventListener("change", () => {
+  const k = $("a-kind").value;
+  $("a-name-l").textContent = { b: "Whose birthday?", a: "Whose anniversary?", o: "What is it?" }[k];
+  $("a-year-l").textContent = { b: "Year of birth (optional)", a: "Year married (optional)", o: "Year it began (optional)" }[k];
+});
+
+$("a-form").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const e = { k: $("a-kind").value, name: $("a-name").value.replace(/\s+/g, " ").trim(), d: Number($("a-day").value), m: Number($("a-month").value), y: 0 };
+  const say = (t, id) => { $("a-msg").textContent = t; if (id) $(id).focus(); };
+  if (!e.name) return say("Add a name first.", "a-name");
+  if (e.d > new Date(2024, e.m, 0).getDate()) return say(MONTHS[e.m - 1] + " doesn't have " + e.d + " days.", "a-day");
+  const ys = $("a-year").value.trim();
+  if (ys) {
+    e.y = Number(ys);
+    if (!/^\d{4}$/.test(ys) || e.y < 1850 || new Date(e.y, e.m - 1, e.d) > today) return say("Check the year. It needs four digits, and the date can't be in the future.", "a-year");
+    if (e.m === 2 && e.d === 29 && !isLeap(e.y)) return say(e.y + " wasn't a leap year, so it had no 29 February.", "a-year");
+  }
+  if (mine.some((o) => o.k === e.k && o.d === e.d && o.m === e.m && o.name.toLowerCase() === e.name.toLowerCase())) return say("That date is already on your calendar.", "a-name");
+  mine.push(e); draw();
+  $("a-name").value = ""; $("a-year").value = "";
+  say(plainTitle(e) + " added." + (e.m === 2 && e.d === 29 ? " It shows on 28 February in years without a 29th." : "") + " Add another, or use the buttons below.", "a-name");
+});
+
+function showYear(y) {
+  document.querySelectorAll(".cal-year").forEach((s) => { s.hidden = s.id !== "y" + y; });
+  document.querySelectorAll(".cal-pick").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.y === String(y))));
+}
+document.querySelectorAll(".cal-pick").forEach((b) => b.addEventListener("click", () => {
+  showYear(b.dataset.y); history.replaceState(null, "", "#y" + b.dataset.y);
+}));
+const asked = location.hash.match(/^#y(\d{4})$/);
+showYear(asked && $("y" + asked[1]) ? asked[1] : document.querySelector(".cal-year").id.slice(1));
+
+// Calendar files need commas and similar characters escaped, and lines of 75 bytes or fewer.
+const icsText = (s) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+function fold(line) {
+  const size = (s) => new TextEncoder().encode(s).length;
+  let out = "", cur = "";
+  for (const ch of line) {
+    if (size(cur + ch) > 74) { out += cur + "\r\n "; cur = ""; }
+    cur += ch;
+  }
+  return out + cur;
+}
+// The same date always gets the same id, so importing the file twice shouldn't add it twice.
+function uid(s) { let h = 5381; for (const ch of s) h = (h * 33 ^ ch.codePointAt(0)) >>> 0; return h.toString(36); }
+function makeIcs() {
+  const day = (d) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Paper to Pearl//UK calendar//EN", "CALSCALE:GREGORIAN"];
+  const add = (id, d, title, desc, rule, alarm) => {
+    const end = new Date(d); end.setDate(end.getDate() + 1);
+    lines.push("BEGIN:VEVENT", "UID:" + id + "@papertopearl.co.uk", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + day(d),
+      "DTEND;VALUE=DATE:" + day(end), "SUMMARY:" + icsText(title), "TRANSP:TRANSPARENT");
+    if (desc) lines.push("DESCRIPTION:" + icsText(desc));
+    if (rule) lines.push("RRULE:" + rule);
+    if (alarm) lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsText(title), "TRIGGER:" + alarm, "END:VALARM");
+    lines.push("END:VEVENT");
+  };
+  mine.forEach((e) => {
+    const desc = [e.y ? { b: "Born in ", a: "Married in ", o: "Since " }[e.k] + e.y + "." : "",
+      e.k === "a" ? "Gifts by year: https://papertopearl.co.uk/" : e.k === "b" ? "Birthstone and gifts: https://papertopearl.co.uk/birthstones" : ""].filter(Boolean).join(" ");
+    const rule = e.m === 2 && e.d === 29 ? "FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1" : "FREQ=YEARLY";
+    add("my-" + uid([e.k, e.name.toLowerCase(), e.d, e.m].join("|")), nextDate(e), plainTitle(e), desc, rule, $("a-when").value);
+  });
+  if ($("a-uk").checked) UK.forEach((x) => {
+    const [y, m, d] = x.d.split("-").map(Number), date = new Date(y, m - 1, d);
+    if (date >= today) add("uk-" + uid(x.d + x.t), date, x.t, "", "", "");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.map(fold).join("\r\n") + "\r\n";
+}
+$("a-ics").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([makeIcs()], { type: "text/calendar" })); a.download = "my-dates.ics";
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $("a-msg").textContent = "Calendar file made. Open it, or import it into your calendar app.";
+});
+$("a-print").addEventListener("click", () => window.print());"""
+
+
 def build_printables():
     """Print-ready chart pages. tools/cards.mjs turns them into PDFs in /printables."""
     style = """<style>@font-face{font-family:"Source Serif 4";src:url(FONTS/source-serif-4-latin-600-normal.woff2)}
@@ -1921,6 +2304,8 @@ def build_feed():
 def build_llms_txt():
     """llms.txt (llmstxt.org format): a short plain summary of the site for AI tools. Also written as llm.txt."""
     tools = "\n".join(f"- [{t['name']}]({SITE}{t['path']}): {t['blurb']}" for t in TOOLS)
+    calendars = "\n".join(f"- [{y} UK calendar (PDF)]({SITE}/printables/{y}-calendar-uk.pdf)" for y in (TODAY.year, TODAY.year + 1)
+                          if os.path.exists(os.path.join(ROOT, "printables", f"{y}-calendar-uk.pdf")))
     return f"""# Paper to Pearl
 
 > Free UK gift tools: the traditional wedding anniversary gift for every year, birthstones by month, and UK dates and countdowns for gift-giving occasions. Each tool links to matching gift searches on Amazon UK, notonthehighstreet and Etsy.
@@ -1935,6 +2320,7 @@ The site is written and built with AI from published traditions, such as the UK 
 
 - [Anniversary gifts by year chart (PDF)]({SITE}/printables/anniversary-gifts-by-year.pdf)
 - [Birthstones by month chart (PDF)]({SITE}/printables/birthstones-by-month.pdf)
+{calendars}
 
 ## About
 
@@ -1949,13 +2335,22 @@ def draw_cards(printables):
     os.makedirs(os.path.join(ROOT, "tools", "_out"), exist_ok=True)
     for name, html_doc in printables.items():
         write(f"tools/_out/{name}.html", html_doc.replace("FONTS", "file://" + os.path.join(ROOT, "fonts")))
-    write("tools/_out/cards.json", json.dumps({"cards": CARDS, "printables": list(printables)}, indent=1))
+    # Calendar PDFs only change when their dates do, so they are redrawn only then.
+    calendars = {n: h for n, h in calendar_printables().items()
+                 if pdf_hashes().get(n) != text_hash(h) or not os.path.exists(os.path.join(ROOT, "printables", n + ".pdf"))}
+    for name, html_doc in calendars.items():
+        write(f"tools/_out/{name}.html", html_doc.replace("FONTS", "file://" + os.path.join(ROOT, "fonts")))
+    write("tools/_out/cards.json", json.dumps({"cards": CARDS, "printables": list(printables), "landscape": list(calendars)}, indent=1))
     if not shutil.which("node"):
         print("Node not found: share images, pins and PDFs were not redrawn")
         return
     r = subprocess.run(["node", os.path.join(ROOT, "tools", "cards.mjs")], cwd=ROOT)
     if r.returncode != 0:
         print("cards.mjs failed: share images, pins and PDFs were not redrawn")
+        return
+    if calendars:
+        known = pdf_hashes() | {n: text_hash(h) for n, h in calendars.items()}
+        write("tools/calendar-pdfs.json", json.dumps(known, indent=1, sort_keys=True) + "\n")
 
 
 def write_art():
@@ -1988,6 +2383,7 @@ def main():
     for o in OCCASIONS:
         write(o["key"] + ".html", build_occasion(o))
     write("bank-holidays.html", build_bank_holidays())
+    write("calendar.html", build_calendar())
     write("mr-and-mrs-questions.html", build_mr_and_mrs())
     write("hen-party-games.html", build_hen_games())
     write("hen-party-bingo.html", build_hen_bingo())
@@ -2002,6 +2398,7 @@ def main():
     for o in OCCASIONS:
         write(o["key"] + ".html", build_occasion(o))
     write("bank-holidays.html", build_bank_holidays())
+    write("calendar.html", build_calendar())
     write("mr-and-mrs-questions.html", build_mr_and_mrs())
     write("hen-party-games.html", build_hen_games())
     write("hen-party-bingo.html", build_hen_bingo())

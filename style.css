@@ -279,3 +279,51 @@ tbody th.bh-name { font-family: "Public Sans", system-ui, sans-serif; font-size:
   .b-grid div { min-height: 24mm; font-size: 10.5pt; }
 }
 @media screen and (max-width: 640px) { .b-grid div { font-size: 11.5px; padding: 4px 3px; min-height: 76px; } }
+
+/* UK calendar page */
+.cal-bar { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between; }
+.cal-bar .years { margin: 0; }
+.cal-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
+.cal-legend span { display: inline-block; width: 26px; line-height: 26px; text-align: center; border-radius: 4px; margin-right: 4px; }
+.cal-year > h2 { margin-top: 40px; }
+.cal-pdf { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 24px; }
+.cal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 40px 48px; }
+.cal { table-layout: fixed; }
+.cal caption { font: 600 20px var(--serif); text-align: left; padding-bottom: 6px; }
+.cal th, .cal td { text-align: center; padding: 0; height: 34px; border: 2px solid #fff; border-radius: 6px; font-size: 15px; }
+.cal thead th { height: 26px; font-size: 13px; color: var(--muted); }
+.cal abbr { text-decoration: none; }
+.cal .bh, .cal-legend .bh { background: var(--brand); color: #fff; font-weight: 600; }
+.cal .part, .cal-legend .part { box-shadow: inset 0 0 0 2px var(--brand); font-weight: 600; }
+.cal .day, .cal-legend .day { background: #E9DDEE; font-weight: 600; }
+.cal .mine, .cal-legend .mine { background: #1F6B75; color: #fff; font-weight: 600; box-shadow: none; }
+.cal-key { list-style: none; margin: 8px 0 0; padding: 0; font-size: 14px; line-height: 1.4; }
+.cal-key li { padding: 2px 0; overflow-wrap: anywhere; }
+.cal-key .mine { color: #1F6B75; }
+.cal-work { max-width: 860px; margin-top: 56px; }
+.cal-work h3 { font-family: var(--serif); font-size: 24px; margin: 0; }
+.cal-work p { margin: 4px 0 0; }
+.cal-form, .cal-out { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-top: 20px; }
+.cf { display: flex; flex-direction: column; gap: 6px; }
+.cf-wide { flex: 1 1 220px; }
+.cf label { font-weight: 600; font-size: 15px; }
+.cf input, .cf select { font: 16px "Public Sans", system-ui, sans-serif; padding: 9px 10px; min-height: 48px; border: 1px solid #8d8498; border-radius: 6px; background: #fff; color: var(--ink); width: 100%; }
+.cal-form .button, .cal-out .button { border: 0; cursor: pointer; font: 600 16px "Public Sans", system-ui, sans-serif; min-height: 48px; }
+.cal-check { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+.cal-check input { width: 22px; height: 22px; accent-color: var(--brand); flex: none; }
+#a-msg { margin: 14px 0 0; min-height: 24px; }
+#mine h3 { margin: 20px 0 4px; }
+.cal-mine { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.cal-mine li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; border-bottom: 1px solid var(--line); padding: 6px 0; }
+.cal-mine li span { flex: 1 1 240px; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .cal-work th, .cal-work tbody th { font-size: 14px; } .cf, .cal-form .button, .cal-out .button { flex: 1 1 100%; } .cf-half { flex: 1 1 40%; } }
+@media print {
+  main:has(#calendar) > section:not(#calendar), .cal-bar, .cal-pdf, .cal-work, #calendar .sources { display: none !important; }
+  #calendar { margin: 0 !important; padding: 0; max-width: none; }
+  #calendar h2 { font-size: 18pt; margin: 0 0 6pt; }
+  .cal-grid { grid-template-columns: repeat(4, 1fr); gap: 8pt 18pt; }
+  .cal-m { break-inside: avoid; }
+  .cal caption { font-size: 10.5pt; padding-bottom: 1pt; }
+  .cal th, .cal td, .cal thead th { height: 11.5pt; font-size: 7.5pt; border-width: 1px; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cal-key { font-size: 6.4pt; line-height: 1.25; margin-top: 2pt; } .cal-key li { padding: 0; }
+}

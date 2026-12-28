@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 28 December 2026 (fact-check of live pages)
+Last updated: 28 December 2026 (UK calendar tool, fact-check of live pages)
 
 ## What it is
 
@@ -50,6 +50,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
   - **Updated dates and sources:** tool pages show "Updated" from the last git commit of their data file (`data_date()`), never the build date, plus a sources line (`SOURCES` in each data file). Give every new tool page the same `byline()`.
   - **Shop links:** every gift idea in a list or table is a link (`shop_link()`), and link text starts with the action ("Shop at notonthehighstreet"). The disclosure lives in the footer only (Ace, 11 Dec 2026); no extra line under gift links.
   - **Calendar reminders:** `ICS_JS` makes an .ics file in the browser (anniversary finder and occasion pages). Reuse it rather than adding email sign-ups.
+  - **UK calendar (`/calendar`):** dates, working days and copy in `tools/year_calendar.py`, page and browser script in `build_calendar()` and `CALENDAR_JS`. New entries in `OCCASIONS` appear on it by themselves. From October the page leads with next year. The PDFs (`printables/<year>-calendar-uk.pdf` and `-monthly.pdf`) are drawn for three years, so the files exist before the page needs them, and redrawn only when their dates change (`tools/calendar-pdfs.json` records that; commit it with the PDFs). Names people type must never go into a shop link, because GoatCounter counts shop link text, and nothing typed is stored (the privacy page says so).
   - **URLs are clean:** link to `/birthstones`, not `/birthstones.html`. GitHub Pages serves the `.html` file at the clean path. Canonicals, sitemap and internal links all use the clean form.
   - Logo (Ace, 11 Dec 2026): one image, `img/logo.svg`, "Paper to Pearl" in Great Vibes script with a pearl after it, drawn as outlines by `tools/wordmark.py` (font in `tools/logo-fonts`). The build only reads the SVG. Favicon is a pearl (`art.favicon()`, written to favicon.svg). `favicon.ico`, `img/favicon-32.png` and `apple-touch-icon.png` are rendered once from it (Safari and Google use these); redraw them if the favicon changes. Icon links carry `?v=` from a hash of the SVG to beat browser caches.
   - Fonts (Source Serif 4 and Public Sans) are self-hosted in `/fonts` (OFL licences included). Do not add Google Fonts back.
@@ -89,6 +90,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 | `/valentines-day` Valentine's Day day of week and countdown, plus gifts for him and for her by kind (small token, experience, keepsake; added 18 Dec 2026) | when is valentines day (22,200), valentines gifts for him (5,400) | 10 Dec 2026 |
 | `/christmas-countdown` Christmas countdown | days until christmas (14,800) | 10 Dec 2026 |
 | `/bank-holidays` UK bank holidays this year and next, by nation, with countdown and long weekends | bank holidays 2027 (40,500) | 15 Dec 2026 |
+| `/calendar` UK calendar for this year and next, with bank holidays, occasions, clock changes, working days, printable PDFs, and a tool to add your own birthdays and anniversaries (print or one .ics file) | 2027 calendar uk (4,400) | 28 Dec 2026 |
 | `/mr-and-mrs-questions` 72 questions with a picker and printable list | mr and mrs questions (5,400), mr and mrs game (1,300), mr and mrs questions for hen do (1,000) | 27 Dec 2026 |
 | `/hen-party-games` 15 games with a filter, 12 dares and 12 bride questions | hen party games (6,600), hen do games (6,600), hen do dares (320), hen do quiz (260) | 27 Dec 2026 |
 | `/hen-party-bingo` Bingo card maker, printed two to a page | hen party bingo (480), hen do bingo (480) | 27 Dec 2026 |
@@ -140,9 +142,9 @@ Upgrades to existing pages and date pages that must beat their search peak. An u
 
 ### Bigger tools and data pages (Monday run, one a month)
 
-Built on the first Monday of each month, first undone item first. These are the pages most likely to earn links, so each needs something other sites can cite or use. They are tools or data pages, never gift guides. When the list is empty, the Monday run picks the next one itself: UK data or a useful tool on gifts and occasions, a source that allows reuse, and a Semrush UK check first. It adds the idea here with its figures before building it.
+**January 2027 is already done (item 1), so skip this section on 4 January 2027.** Built on the first Monday of each month, first undone item first. These are the pages most likely to earn links, so each needs something other sites can cite or use. They are tools or data pages, never gift guides. When the list is empty, the Monday run picks the next one itself: UK data or a useful tool on gifts and occasions, a source that allows reuse, and a Semrush UK check first. It adds the idea here with its figures before building it.
 
-1. UK year calendar (`/calendar`): "2027 calendar uk" 4,400, KD 17, peaking November to January (Semrush, 26 Dec 2026). This year and next, with bank holidays from `tools/bank-holidays.json` and the occasions from `OCCASIONS`, a printable PDF, and a tool to add your own birthdays and anniversaries and download them all as one .ics file with reminders. Everything typed in stays in the browser. Link to `/bank-holidays` for the detail by nation; do not repeat that page. Due 4 January 2027.
+1. Done 28 Dec 2026, a week early. **This is January 2027's item: the Monday run on 4 January 2027 builds nothing from this list.** The next item is number 2, on 1 February 2027. UK year calendar (`/calendar`): "2027 calendar uk" 4,400, KD 17, peaking November to January (Semrush, 26 Dec 2026). This year and next, with bank holidays from `tools/bank-holidays.json` and the occasions from `OCCASIONS`, a printable PDF, and a tool to add your own birthdays and anniversaries and download them all as one .ics file with reminders. Everything typed in stays in the browser. Link to `/bank-holidays` for the detail by nation; do not repeat that page. Due 4 January 2027.
 2. How common is your birthday (`/common-birthdays`): "most common birthday" 2,400, KD 20; "most popular birthday uk" 210, KD 13. Pick a date, see how it ranks out of 366, with a heat map of the year, the full table and a CSV. Data: Office for National Statistics daily births, England and Wales, 1995 to 2016, Open Government Licence v3.0, credited on the page, always described as England and Wales and never as the whole UK. The cloud cannot reach ons.gov.uk, so a one-off GitHub Action saves the file to `tools/`. Due 1 February 2027.
 3. When the UK starts looking for gifts (`/gift-search-calendar`): Semrush UK monthly trend for each main occasion, showing the month searches start to climb and the month they peak, as an SVG chart, table and CSV, all labelled as Semrush estimates with the date taken. Aimed at journalists more than searchers. Different from `/mothers-day-searches`, which covers one occasion in depth. Due 1 March 2027.
 

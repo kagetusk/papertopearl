@@ -54,5 +54,11 @@ for (const name of job.printables) {
   await page.evaluate(() => document.fonts.ready);
   await page.pdf({ path: path.join(root, "printables", `${name}.pdf`), format: "A4", margin: { top: "14mm", bottom: "14mm", left: "14mm", right: "14mm" } });
 }
+// Calendars: landscape A4 with narrow margins.
+for (const name of job.landscape || []) {
+  await page.goto("file://" + path.join(out, `${name}.html`));
+  await page.evaluate(() => document.fonts.ready);
+  await page.pdf({ path: path.join(root, "printables", `${name}.pdf`), format: "A4", landscape: true, printBackground: true, margin: { top: "9mm", bottom: "9mm", left: "10mm", right: "10mm" } });
+}
 await browser.close();
-console.log("drew", job.cards.length * 2, "images and", job.printables.length, "PDFs");
+console.log("drew", job.cards.length * 2, "images and", job.printables.length + (job.landscape || []).length, "PDFs");

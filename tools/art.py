@@ -275,6 +275,24 @@ def bunting():
             '<rect x="70" y="86" width="8" height="7" rx="1.5" fill="#C25B78"/></svg>')
 
 
+def year_planner():
+    """A wall planner with twelve small months, a few days picked out, for the calendar page."""
+    marks = {(0, 0): "#5B2D6B", (1, 4): "#C25B78", (2, 5): "#5B2D6B", (4, 2): "#2F6F8F", (5, 3): "#C25B78",
+             (7, 5): "#5B2D6B", (9, 1): "#2F6F8F", (11, 4): "#5B2D6B"}
+    months = ""
+    for i in range(12):
+        x, y = 23 + (i % 4) * 19, 40 + (i // 4) * 20
+        months += f'<path d="M{x} {y} H{x + 14}" stroke="#1F2A44" stroke-width="1.6"/>'
+        for n in range(6):
+            months += (f'<rect x="{x + (n % 3) * 5}" y="{y + 3.5 + (n // 3) * 5}" width="4" height="4" rx=".8" '
+                       f'fill="{marks.get((i, n), "#DCD3E3")}"/>')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img">'
+            '<ellipse cx="60" cy="110" rx="40" ry="4" fill="#1F2A44" opacity=".08"/>'
+            '<rect x="14" y="16" width="92" height="88" rx="7" fill="#fff" stroke="#1F2A44" stroke-width="2"/>'
+            '<path d="M14 23 Q14 16 21 16 H99 Q106 16 106 23 V32 H14 Z" fill="#5B2D6B" stroke="#1F2A44" stroke-width="2"/>'
+            '<path d="M40 11 V21 M80 11 V21" stroke="#1F2A44" stroke-width="3" stroke-linecap="round"/>' + months + "</svg>")
+
+
 # ---------- birth flowers ----------
 
 def _stem(x=60, top=64, leaf=True):
