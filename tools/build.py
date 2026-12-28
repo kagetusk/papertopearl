@@ -16,7 +16,7 @@ import sys
 from urllib.parse import quote, quote_plus
 
 sys.path.insert(0, os.path.dirname(__file__))
-from anniversaries import YEARS, MODERN, COLOURS, SOURCES as ANN_SOURCES  # noqa: E402
+from anniversaries import YEARS, MODERN, BETWEEN, COLOURS, SOURCES as ANN_SOURCES  # noqa: E402
 from birthstones import MONTHS, SOURCES as BS_SOURCES  # noqa: E402
 import birth_flowers as bf  # noqa: E402
 from occasions import OCCASIONS  # noqa: E402
@@ -596,7 +596,9 @@ def build_index():
 
     faq = [
         ("What is the traditional gift for each wedding anniversary?",
-         "The UK list starts with paper for the first year, cotton for the second and leather for the third, then runs year by year to 15 (crystal). After that it moves in fives: china for 20, silver for 25, pearl for 30, ruby for 40, gold for 50 and diamond for 60. The UK list has no material for the years in between, such as the 16th. The full table on this page goes up to the 70th."),
+         "The UK list starts with paper for the first year, cotton for the second and leather for the third, then runs year by year to 15 (crystal). After that it moves in fives: china for 20, silver for 25, pearl for 30, ruby for 40, gold for 50 and diamond for 60. The UK list has no material for the years in between, such as the 16th, but the American list does, and we show those in a second table. The full table on this page goes up to the 70th."),
+        ("Where does the anniversary gift list come from?",
+         "Silver for 25 years and gold for 50 are the oldest parts. In Germany a wife was given a silver wreath after 25 years and a gold one after 50, a custom that is well recorded by the 1700s. By 1859 an American almanac listed paper, wood and tin as well. In the 1930s an American jewellers' trade association put together a longer list, and most modern lists are based on it."),
         ("Are the UK and US anniversary lists the same?",
          "Mostly. The clearest difference is the 6th, which is sugar in the UK and iron in the US. Some UK lists also have cotton for the 1st and paper for the 2nd, salt for the 8th and copper for the 9th. We follow the UK list Debrett's publishes, add blue sapphire for the 65th from other UK lists, and show the alternatives."),
         ("Do I have to stick to the traditional material?",
@@ -605,6 +607,10 @@ def build_index():
     faq_html = "\n".join(
         f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq
     )
+    between = "\n".join(
+        f'<tr id="year-{y}"><th scope="row">{y}</th><td><strong>{esc(gift)}</strong>{f"<br><span class=muted>{esc(why)}</span>" if why else ""}</td>'
+        f'<td><a href="{esc(shop_link(g[1], g[2])[0])}" rel="sponsored nofollow noopener" target="_blank">{esc(g[0])}</a></td></tr>'
+        for y, gift, why, g in BETWEEN)
     ld = {
         "@context": "https://schema.org",
         "@graph": [
@@ -637,6 +643,7 @@ def build_index():
     <div class="years" role="group" aria-label="Years married">
 {buttons}
     </div>
+    <p class="muted small between-link">Celebrating the 16th to 19th, or the 21st to 29th? See <a href="#between">gifts for the years in between</a>.</p>
     <div class="result" aria-live="polite">
       <div class="material" id="r-panel" {tint(COLOURS[first[1]])}>
         <p class="result-label" id="r-year">Year {first[0]}</p>
@@ -662,6 +669,7 @@ def build_index():
       <input type="date" id="wed-date" required>
       <button type="submit" class="button">Add to my calendar</button>
       <p class="small muted" id="remind-msg" role="status"></p>
+      <p class="small">You can also put it on a <a href="/calendar">free printable UK calendar</a> with the family's birthdays.</p>
     </form>
   </div>
 </section>
@@ -681,6 +689,22 @@ def build_index():
       </tbody>
     </table>
   </div>
+</section>
+
+<section id="between" class="wrap prose-wide">
+  <h2>Gifts for the years in between</h2>
+  <p>The traditional UK list names every year up to the 15th, then moves in fives. These come from American lists, for anyone who wants a theme for their 17th or 26th.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Year</th><th scope="col">Gift</th><th scope="col">Idea</th></tr></thead>
+      <tbody>
+{between}
+      </tbody>
+    </table>
+  </div>
+  <h2 id="king">A message from the King for a 60th, 65th or 70th</h2>
+  <p>In the UK you can ask for a card from the King for a couple's diamond (60th), 65th or platinum (70th) anniversary, and for every year after the 70th. It's free for British nationals, but it isn't sent automatically, so someone has to apply.</p>
+  <p>Apply online no more than five weeks before the day, or by post no more than three weeks before. You'll need a copy of the marriage certificate. The details are on <a href="https://www.gov.uk/get-birthday-anniversary-message-from-king" rel="noopener">GOV.UK</a>.</p>
 </section>
 
 {related("/")}

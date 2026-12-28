@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 28 December 2026 (UK calendar tool, fact-check of live pages, Mother's Day upgrade, search data page, countdown widget)
+Last updated: 28 December 2026 (UK calendar tool, fact-check of live pages, Mother's Day upgrade, search data page, countdown widget, home page review)
 
 ## What it is
 
@@ -83,7 +83,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 
 | Page | Target search | Added |
 |---|---|---|
-| `/` Anniversary gift finder and full UK list (1st to 70th) | anniversary gifts by year | 10 Dec 2026 |
+| `/` Anniversary gift finder and full UK list (1st to 70th), with American gifts for the years in between | anniversary gifts by year | 10 Dec 2026 |
 | `/birthstones` Birthstone finder and chart | birthstone by month | 10 Dec 2026 |
 | `/birth-flowers` Birth flower finder and chart, with second flowers, meanings A to Z and a "what are month flowers" section | birth flower by month (590), flower meanings (1,900), month flowers (1,000) | 22 Dec 2026 |
 | `/mothers-day` UK Mother's Day date and countdown, gifts by who they are from and for, card messages and posting days (upgraded 28 Dec 2026) | when is mothers day (110,000), mothers day gifts (27,100), mothers day 2027 (9,900), what to write in a mothers day card (390) | 10 Dec 2026 |
@@ -160,7 +160,7 @@ One or two live pages a week, longest since last review first. A page added in t
 
 | Page | Last reviewed | What changed |
 |---|---|---|
-| `/` | 28 Dec 2026 (fact-check only) | Corrected the 4th (linen is not a US-only difference), the 10th (tin is soft) and the 14th (ivory sales have exemptions). Added UK alternatives for the 1st, 2nd, 8th and 9th |
+| `/` | 28 Dec 2026 (full review) | Added what ranking pages had and ours lacked: gifts for the 16th to 19th and 21st to 29th (American lists, `BETWEEN` in `anniversaries.py`), where the lists come from, and how to ask for a message from the King (GOV.UK). Linked `/calendar`. Earlier the same day: corrected the 4th (linen is not a US-only difference), the 10th (tin is soft) and the 14th (ivory sales have exemptions), and added UK alternatives for the 1st, 2nd, 8th and 9th |
 | `/birthstones` | 28 Dec 2026 (fact-check only) | Corrected which months have three stones; added when tanzanite, citrine and spinel joined the list |
 | `/birth-flowers` | 28 Dec 2026 (fact-check only) | White rose and honeysuckle meanings corrected; daffodil is a national emblem of Wales |
 | `/easter` | 28 Dec 2026 (fact-check only) | "Most" Orthodox churches; dates and shop rules confirmed |

@@ -348,3 +348,6 @@ figcaption { margin-top: 10px; }
 .widget-view iframe { border: 0; max-width: 100%; display: block; }
 .codes code { font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 .codes tbody th, .codes td:nth-child(2) { white-space: nowrap; }
+
+/* Home page: link under the year buttons */
+.between-link { margin: -12px 0 28px; }

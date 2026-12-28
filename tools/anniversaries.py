@@ -83,7 +83,7 @@ YEARS = [
      [("Ruby pendant", "noths", "ruby necklace"),
       ("Ruby anniversary frame", "noths", "ruby anniversary gift"),
       ("Ruby red wine gift", "amazon", "red wine gift set")]),
-    (45, "Sapphire", "", "Sapphire is one of the hardest gemstones, a good fit for forty five steady years.",
+    (45, "Sapphire", "", "Sapphire is one of the hardest gemstones, a good fit for forty-five steady years.",
      [("Sapphire earrings", "noths", "sapphire earrings"),
       ("Sapphire blue glassware", "amazon", "blue glass vase"),
       ("Sapphire anniversary keepsake", "noths", "sapphire anniversary gift")]),
@@ -99,7 +99,7 @@ YEARS = [
      [("Diamond pendant", "noths", "diamond pendant"),
       ("Diamond anniversary frame", "noths", "diamond anniversary gift"),
       ("Sparkling wine gift", "amazon", "champagne gift set")]),
-    (65, "Blue sapphire", "", "Blue sapphire marks sixty five years, a milestone few couples reach.",
+    (65, "Blue sapphire", "", "Blue sapphire marks sixty-five years, a milestone few couples reach.",
      [("Blue sapphire jewellery", "noths", "blue sapphire jewellery"),
       ("Blue sapphire keepsake", "noths", "sapphire anniversary gift"),
       ("Blue glass decanter", "amazon", "blue glass decanter")]),
@@ -119,11 +119,32 @@ MODERN = {
     45: "Sapphire", 50: "Gold", 55: "Emerald", 60: "Diamond",
 }
 
+# Years the UK list leaves out. These come from the modern American list; checked 28 Dec 2026 against
+# The Knot (16 to 19, 27 to 29), Bridebook UK (16 to 24), Hallmark (26) and Historic Newspapers (all).
+# (year, gift, note, (label, shop, search term))
+BETWEEN = [
+    (16, "Wax or silver tableware", "Wax is the older choice, so candles fit.", ("Candle gift sets", "noths", "luxury candle gift set")),
+    (17, "Furniture", "It can be small, like a side table or a stool.", ("Personalised stools and small furniture", "noths", "personalised stool")),
+    (18, "Porcelain", "Close to china, which is the 20th.", ("Porcelain vases", "amazon", "porcelain vase")),
+    (19, "Bronze", "Also the UK gift for the 8th.", ("Bronze sculptures", "noths", "bronze sculpture")),
+    (21, "Brass or nickel", "", ("Brass gifts for the home", "noths", "brass gift")),
+    (22, "Copper", "", ("Copper mugs", "amazon", "copper mugs set")),
+    (23, "Silver plate", "", ("Silver-plated photo frames", "amazon", "silver plated photo frame")),
+    (24, "Musical instruments", "Some lists say opal.", ("Song lyric prints", "noths", "song lyrics print")),
+    (26, "Pictures or other art", "", ("Personalised map prints", "noths", "personalised map print")),
+    (27, "Sculpture", "", ("Sculptures for the home", "amazon", "couple sculpture")),
+    (28, "Orchids", "", ("Orchid plants", "amazon", "orchid plant gift")),
+    (29, "Furniture", "The same as the 17th.", ("Garden benches", "amazon", "garden bench")),
+]
+
 # Where the lists come from. Shown on the page as sources.
 SOURCES = [
     ("Debrett's: marital milestones (UK list)", "https://debretts.com/marital-milestones-how-to-celebrate-a-wedding-anniversary/"),
     ("Wikipedia: wedding anniversary (UK and US lists)", "https://en.wikipedia.org/wiki/Wedding_anniversary"),
     ("The Knot: traditional and modern anniversary gifts (US modern list)", "https://www.theknot.com/content/milestone-anniversary-gift-ideas"),
+    ("Bridebook UK: anniversary gifts by year", "https://bridebook.com/uk/article/ultimate-wedding-anniversary-gift-guide"),
+    ("TIME: the history of anniversary gifts", "https://time.com/4771179/history-anniversary-gifts-paper-silver-gold"),
+    ("GOV.UK: messages from the King", "https://www.gov.uk/get-birthday-anniversary-message-from-king"),
 ]
 
 # A colour for each material (V3): tints the finder panel, the year badge and the milestone rows.
