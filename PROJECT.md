@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 27 December 2026 (party games pages and paid kit added)
+Last updated: 28 December 2026 (fact-check of live pages)
 
 ## What it is
 
@@ -150,8 +150,21 @@ Built on the first Monday of each month, first undone item first. These are the 
 
 One or two live pages a week, longest since last review first. A page added in the last 14 days waits. Record the date and what changed in a few words.
 
+"Fact-check only" rows are from a one-off pass on 28 December 2026 that did not compare the page with what ranks on Google. Those pages still count as never reviewed for the weekly run, which does the full comparison.
+
 | Page | Last reviewed | What changed |
 |---|---|---|
+| `/` | 28 Dec 2026 (fact-check only) | Corrected the 4th (linen is not a US-only difference), the 10th (tin is soft) and the 14th (ivory sales have exemptions). Added UK alternatives for the 1st, 2nd, 8th and 9th |
+| `/birthstones` | 28 Dec 2026 (fact-check only) | Corrected which months have three stones; added when tanzanite, citrine and spinel joined the list |
+| `/birth-flowers` | 28 Dec 2026 (fact-check only) | White rose and honeysuckle meanings corrected; daffodil is a national emblem of Wales |
+| `/easter` | 28 Dec 2026 (fact-check only) | "Most" Orthodox churches; dates and shop rules confirmed |
+| `/valentines-day` | 28 Dec 2026 (fact-check only) | Removed unsupported claims about how people shop |
+| `/christmas-countdown` | 28 Dec 2026 (fact-check only) | Corrected the weekend bank holiday rule |
+| `/fathers-day` | 28 Dec 2026 (fact-check only) | Nothing needed fixing |
+| `/bank-holidays` | 28 Dec 2026 (fact-check only) | Nothing needed fixing; 2027 Scottish dates match mygov.scot |
+| `/mr-and-mrs-questions` | 28 Dec 2026 (fact-check only) | Nothing needed fixing |
+| `/hen-party-games` | 28 Dec 2026 (fact-check only) | Nothing needed fixing |
+| `/hen-party-bingo` | 28 Dec 2026 (fact-check only) | Nothing needed fixing |
 
 Done 10 Dec 2026 from the competitor comparison (`seo/competitor-comparison.md` in the project files): F1 to F7, F9, G1 to G5. H1 (product photos from the notonthehighstreet Awin feed) built 11 Dec; live once the NOTHS_FEED_URL secret is added. F8, G6 not doing.
 

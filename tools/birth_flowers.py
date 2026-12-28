@@ -14,13 +14,13 @@ MONTHS = [
       ("Snowdrop bulbs to plant", "amazon", "snowdrop bulbs")]),
     ("February", "Violet", "Iris", "Primrose", "#6B4FA0",
      "faithfulness and modesty", "faith, wisdom and hope",
-     "Violets are small scented flowers, usually purple. Most florists pair them with iris, and some older lists give primrose instead.",
+     "Violets are small scented flowers, usually purple. Most florists pair them with iris, and some lists give primrose instead.",
      [("February birth flower necklace", "noths", "february birth flower necklace"),
       ("Violet birth flower print", "noths", "february birth flower print"),
       ("Iris bulbs to plant", "amazon", "iris bulbs")]),
     ("March", "Daffodil", "Jonquil", "", "#D9A514",
      "new beginnings", "",
-     "Daffodils are the national flower of Wales and one of the first signs of spring in the UK. Jonquil, a smaller scented kind of narcissus, is the second flower on some lists.",
+     "Daffodils are a national emblem of Wales and one of the first signs of spring in the UK. Jonquil, a smaller scented kind of narcissus, is the second flower on some lists.",
      [("March birth flower necklace", "noths", "march birth flower necklace"),
       ("Daffodil birth flower print", "noths", "march birth flower print"),
       ("Daffodil bulbs to plant", "amazon", "daffodil bulbs")]),
@@ -37,8 +37,8 @@ MONTHS = [
       ("Lily of the valley birth flower print", "noths", "may birth flower print"),
       ("Lily of the valley plants", "amazon", "lily of the valley plants")]),
     ("June", "Rose", "Honeysuckle", "", "#C2334D",
-     "love, though each colour has its own meaning", "lasting love",
-     "Rose is June's flower, and its colour changes the message: red for love, yellow for friendship, white for loyalty. Honeysuckle is the second flower.",
+     "love, though each colour has its own meaning", "devotion and happiness",
+     "Rose is June's flower, and its colour changes the message: red for love, yellow for friendship, white for innocence. Honeysuckle is the second flower.",
      [("June birth flower necklace", "noths", "june birth flower necklace"),
       ("Rose birth flower print", "noths", "june birth flower print"),
       ("Rose bush to plant", "amazon", "rose bush plant")]),
@@ -90,7 +90,7 @@ MONTH_FLOWERS = [
     "Many of the flowers are in season around their month in the UK, such as snowdrops in January, daffodils in March, "
     "roses in June and chrysanthemums in November. Others, like the January carnation, are florists' flowers you can buy all year.",
     "There is no single official list. Florists and gardening sites mostly agree on the main flower for each month, "
-    "but they differ on the second one. February is violet with iris on most UK lists and violet with primrose on some older ones, "
+    "but they differ on the second one. February is violet with iris on most UK lists and violet with primrose on some others, "
     "July is sometimes delphinium instead of larkspur, and March sometimes adds jonquil. The table shows these alternatives.",
 ]
 

@@ -587,9 +587,9 @@ def build_index():
 
     faq = [
         ("What is the traditional gift for each wedding anniversary?",
-         "The UK list starts with paper for the first year, cotton for the second and leather for the third, then runs year by year to 15 (crystal). After that it moves in fives: china for 20, silver for 25, pearl for 30, ruby for 40, gold for 50 and diamond for 60. The full table on this page lists every year."),
+         "The UK list starts with paper for the first year, cotton for the second and leather for the third, then runs year by year to 15 (crystal). After that it moves in fives: china for 20, silver for 25, pearl for 30, ruby for 40, gold for 50 and diamond for 60. The UK list has no material for the years in between, such as the 16th. The full table on this page goes up to the 70th."),
         ("Are the UK and US anniversary lists the same?",
-         "Mostly. They differ on a few years, such as the 4th (fruit and flowers in the UK, linen in the US) and the 6th (sugar in the UK, iron in the US). We follow the UK list and show the alternatives."),
+         "Mostly. The clearest difference is the 6th, which is sugar in the UK and iron in the US. Some UK lists also have cotton for the 1st and paper for the 2nd, salt for the 8th and copper for the 9th. We follow the UK list Debrett's publishes, add blue sapphire for the 65th from other UK lists, and show the alternatives."),
         ("Do I have to stick to the traditional material?",
          "No. The material is a starting point. Plenty of people pick something with the colour or feel of the material, like a silver-toned frame for a 25th, rather than the material itself."),
     ]
@@ -774,7 +774,7 @@ def build_birthstones():
         ("What are the birthstones for each month?",
          "January garnet, February amethyst, March aquamarine, April diamond, May emerald, June pearl, July ruby, August peridot, September sapphire, October opal, November topaz and December tanzanite. Most months also have an alternative stone, listed in the table on this page."),
         ("Why do some months have more than one birthstone?",
-         "Jewellers' trade bodies have added stones over the years, often to give a cheaper or more available option. June, August, October, November and December are the months most likely to have two or three."),
+         "Jewellers' trade bodies have added stones over the years. Citrine joined November in 1952, tanzanite joined December in 2002 and spinel joined August in 2016. June, August and December have the most, with three each."),
         ("Is a birthstone a good gift?",
          "It's an easy way to make jewellery personal without engraving, and it works for birthdays, christenings and new-baby gifts. If the main stone is expensive, as with diamond or emerald, the alternative stone or a coloured crystal gives the same idea for less."),
     ]
@@ -790,7 +790,7 @@ def build_birthstones():
   <div class="wrap hero-small">
     <div class="hero-text">
       <h1>Birthstones by month: every month's stone, colour and alternatives</h1>
-      <p class="lede">{esc(birthstone_answer())} Several months also have alternative stones. Pick a month to see them, the colour to look for and some gift ideas.</p>
+      <p class="lede">{esc(birthstone_answer())} Most months also have alternative stones. Pick a month to see them, the colour to look for and some gift ideas.</p>
     </div>
     {photo_html("birthstones")}
   </div>
