@@ -1511,7 +1511,7 @@ def build_occasion(o):
         table_title = f"{o['name']} dates for the next five years"
         table_note = "The last two years are at the top for reference."
 
-    extra = "\n".join(f"<h2>{esc(h)}</h2>\n<p>{esc(t)}</p>" for h, t in o["extra"])
+    extra = "\n".join(f"<h2>{esc(h)}</h2>\n<p>{esc(t.format(**fill))}</p>" for h, t in o["extra"])
     if o.get("links_html"):
         extra += f'\n<p>{o["links_html"]}</p>'
     worked = f'\n  <p>{esc(o["worked"].format(**fill))}</p>' if o.get("worked") else ""
@@ -1531,6 +1531,8 @@ def build_occasion(o):
     for i, (who, heading, kinds) in enumerate(o.get("guides", [])):
         parts = "\n".join(f'  <h3>{esc(kind)}</h3>\n  <div class="gifts">\n{gift_cards(ideas)}\n  </div>' for kind, ideas in kinds)
         intro = f'  <p>{esc(o["guide_intro"])}</p>\n' if i == 0 and o.get("guide_intro") else ""
+        if o.get("guide_notes"):
+            intro += f'  <p>{esc(o["guide_notes"][who])}</p>\n'
         every = [g for _, ideas in kinds for g in ideas]
         guides += f"""
 <section class="wrap prose-wide guide" id="gifts-for-{who}">
@@ -1542,7 +1544,21 @@ def build_occasion(o):
     if guides:
         links = " and ".join(f'<a href="#gifts-for-{who}">{"gift ideas for " + who if j == 0 else "for " + who}</a>'
                              for j, (who, _, _) in enumerate(o["guides"]))
-        note = f'<p class="small">More {links}, by kind of gift.</p>\n      ' + note
+        more = (f'<a href="#gifts-for-{o["guides"][0][0]}">More {esc(o["guide_link"])}</a>.' if o.get("guide_link")
+                else f"More {links}, by kind of gift.")
+        note = f'<p class="small">{more}</p>\n      ' + note
+    messages = ""
+    if o.get("messages"):
+        groups = "\n".join(f"  <h3>{esc(h)}</h3>\n  <ul class=\"bh-list\">\n" + "\n".join(f"    <li>{esc(m)}</li>" for m in lines) + "\n  </ul>"
+                           for h, lines in o["messages"])
+        messages = f"""
+<section class="wrap prose-wide guide" id="card-messages">
+  <h2>{esc(o["messages_title"])}</h2>
+  <p>{esc(o["messages_intro"])}</p>
+{groups}
+</section>
+"""
+        note = f'<p class="small"><a href="#card-messages">{esc(o["messages_title"])}</a></p>\n      ' + note
     dates_json = json.dumps([d.isoformat() for d in upcoming])
     cal = art.calendar(nxt.strftime("%b"), str(nxt.day), o["accent"])
     write(f"img/occasions/{o['key']}.svg", cal)
@@ -1594,7 +1610,7 @@ def build_occasion(o):
   </div>{sources_html}
   {extra}
 </section>
-{guides}
+{guides}{messages}
 {related(path)}
 
 <script>

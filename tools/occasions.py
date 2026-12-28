@@ -6,6 +6,7 @@ Gift tuples are (label, shop, search term), the same as anniversaries.py.
 import datetime
 
 from easter_page import EASTER
+from mothers_day import MOTHERS_DAY
 
 
 def easter(year):
@@ -69,32 +70,14 @@ def us_mothers_day(year):
 
 OCCASIONS = [
     {
-        "key": "mothers-day",
-        "name": "Mother's Day",
-        "short": "Mother's Day",
+        **MOTHERS_DAY,
         "date": mothering_sunday,
-        "accent": "#C25B78",
-        "title": "When Is Mother's Day {year} in the UK? Date and Countdown",
-        "description": "Mother's Day in the UK is on {date_long}. See the UK date for the next five years, a live countdown and gift ideas for mum.",
-        "h1": "When is Mother's Day {year} in the UK?",
-        "answer": "Mother's Day (Mothering Sunday) in the UK is on <strong>{date_long}</strong>.",
-        "rule": "In the UK, Mother's Day is Mothering Sunday: the fourth Sunday of Lent, which is always exactly three weeks before Easter Sunday. Easter moves every year, so Mother's Day moves with it and can fall anywhere from early March to early April.",
-        "extra": [
-            ("Why the UK date is different from the US",
-             "The US, Canada, Australia and many other countries celebrate Mother's Day on the second Sunday in May. If your mum lives abroad, check which date she goes by. The UK and Ireland both use Mothering Sunday."),
-            ("Where Mothering Sunday comes from",
-             "It grew out of an older church custom of returning to your home or \"mother\" church in the middle of Lent. Over time it became a day for visiting and thanking mothers, and later took on the Mother's Day name."),
-        ],
-        "show_us": True,
-        "gifts": [
-            ("Flowers delivered", "noths", "mothers day flowers"),
-            ("Personalised gifts for mum", "noths", "personalised mum gift"),
-            ("Afternoon tea gifts", "noths", "afternoon tea gift"),
-            ("Birthstone jewellery", "noths", "birthstone necklace"),
-            ("Pamper gift sets", "amazon", "pamper gift set for women"),
-            ("Mother's Day cards", "amazon", "mothers day card"),
-        ],
-        "related_note": "Her birthstone makes an easy personal touch.",
+        "dates": {
+            "easter_sunday": easter,
+            "uk_day": mothering_sunday,
+            "us_day": us_mothers_day,
+            "saturday_before": lambda y: mothering_sunday(y) - datetime.timedelta(days=1),
+        },
     },
     {
         **EASTER,
