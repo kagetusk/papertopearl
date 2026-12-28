@@ -69,6 +69,8 @@ TOOLS = [
      "name": "UK calendar", "blurb": "This year and next with UK bank holidays, free PDFs to print, and room for your own birthdays and anniversaries."},
     {"path": "/mothers-day-searches", "file": "mothers-day-searches.html", "img": "mothers-day-searches", "added": "2026-12-28",
      "name": "Mother's Day search data", "blurb": "What people in the UK search for before Mother's Day, and when they start, with charts and a CSV."},
+    {"path": "/widget", "file": "widget.html", "img": "widget", "added": "2026-12-28",
+     "name": "Countdown widget", "blurb": "A free days until box for your own website, for Christmas, Mother's Day, Easter and more."},
     {"path": "/mr-and-mrs-questions", "file": "mr-and-mrs-questions.html", "img": "mr-and-mrs-questions", "added": "2026-12-27",
      "name": "Mr and Mrs questions", "blurb": "72 questions to pick from, with a list you can build and print for the party."},
     {"path": "/hen-party-games", "file": "hen-party-games.html", "img": "hen-party-games", "added": "2026-12-27",
@@ -1594,6 +1596,7 @@ def build_occasion(o):
       </div>
       {examples_html(examples(o["gifts"]), "o-examples")}
       {note}
+      <p class="small"><a href="/widget">Put this countdown on your own website</a></p>
     </div>
   </div>
 </section>
@@ -2393,6 +2396,169 @@ def build_mothers_day_searches():
                 path, body, extra_head, crumb="Mother's Day search data", img="mothers-day-searches")
 
 
+EMBED_W, EMBED_H = 300, 190
+
+
+def embed_code(o):
+    """The iframe code people paste into their own site."""
+    return (f'<iframe src="{SITE}/embed/{o["key"]}" title="Days until {esc(o["name"]).replace("&#x27;", "'")}" width="{EMBED_W}" height="{EMBED_H}" '
+            f'style="border:0;max-width:100%" loading="lazy"></iframe>')
+
+
+def next_date(o):
+    return next(d for d in (o["date"](TODAY.year), o["date"](TODAY.year + 1)) if d >= TODAY)
+
+
+def build_embed(o):
+    """One countdown box, shown inside an iframe on other people's sites (/embed/<key>).
+
+    No outside scripts, no visitor counting and no shop links, so schools can use it. Not indexed."""
+    dates = [d for d in (o["date"](y) for y in range(TODAY.year, TODAY.year + 12)) if d >= TODAY]
+    return f"""<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Days until {esc(o["name"])}</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face {{ font-family: "Source Serif 4"; font-weight: 600; font-display: swap; src: url(/fonts/source-serif-4-latin-600-normal.woff2) format("woff2"); }}
+@font-face {{ font-family: "Public Sans"; font-weight: 400; font-display: swap; src: url(/fonts/public-sans-latin-400-normal.woff2) format("woff2"); }}
+* {{ box-sizing: border-box; }}
+body {{ margin: 0; font: 15px/1.35 "Public Sans", system-ui, sans-serif; color: #1F2A44; }}
+main {{ height: {EMBED_H}px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; text-align: center; border-radius: 10px; border: 1px solid {o["accent"]}; background: #fff; background: color-mix(in srgb, {o["accent"]} 13%, white); }}
+p {{ margin: 0; }}
+#n {{ font: 600 46px/1.15 "Source Serif 4", Georgia, serif; }}
+.by {{ margin-top: 12px; font-size: 13px; }}
+a {{ color: #1F2A44; }}
+</style>
+</head>
+<body>
+<main>
+<p id="n">{esc(o["name"])}</p>
+<p id="t">{fmt_long(dates[0])}</p>
+<p class="by"><a href="{SITE}/{o["key"]}?ref=widget" target="_blank" rel="nofollow noopener">Paper to Pearl</a></p>
+</main>
+<script>
+const NAME = {json.dumps(o["name"])}, DATES = {json.dumps([d.isoformat() for d in dates])};
+function show() {{
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const next = DATES.map((s) => {{ const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }}).find((d) => d >= today);
+  if (!next) return;
+  const days = Math.round((next - today) / 86400000);
+  document.getElementById("n").textContent = days === 0 ? "Today" : days + (days === 1 ? " day" : " days");
+  document.getElementById("t").textContent = days === 0 ? "It's " + NAME : "until " + NAME + " on " + next.toLocaleDateString("en-GB", {{ weekday: "long", day: "numeric", month: "long", year: "numeric" }}).replace(",", "");
+}}
+show();
+setInterval(show, 600000); // keeps a page left open on a display screen right after midnight
+</script>
+</body>
+</html>
+"""
+
+
+def build_widget():
+    path = "/widget"
+    updated = data_date("tools/occasions.py")
+    order = sorted(OCCASIONS, key=next_date)
+    first = order[0]
+    names = join_and([o["name"] for o in order])
+    card("widget", "Free for your website", "A free countdown box for your website", art.widget_window())
+    os.makedirs(os.path.join(ROOT, "embed"), exist_ok=True)
+    for o in OCCASIONS:
+        write(f"embed/{o['key']}.html", build_embed(o))
+    options = "".join(f'<option value="{o["key"]}">{esc(o["name"])}</option>' for o in order)
+    codes = {o["key"]: embed_code(o) for o in order}
+    trs = "\n".join(f'<tr><th scope="row" class="bh-name">{esc(o["name"])}</th><td>{fmt_long(next_date(o))}</td><td><code>{esc(codes[o["key"]])}</code></td></tr>' for o in order)
+    extra_head = '<script type="application/ld+json">' + json.dumps(
+        {"@context": "https://schema.org", **webpage_ld("Free countdown widget for your website", path, updated)}) + "</script>"
+    body = f"""
+<section class="band">
+  <div class="wrap hero-small">
+    <div class="hero-text">
+      <h1>A free countdown box for your website</h1>
+      <p class="lede">Show how many days are left until {esc(names)}. Copy one line of code into your site and the box keeps itself up to date every year, using UK dates.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Get your code</h2>
+  <div class="panel widget">
+    <div class="widget-form">
+      <label for="w-o">Occasion</label>
+      <select id="w-o">{options}</select>
+      <label for="w-c">Code to copy</label>
+      <textarea id="w-c" rows="6" readonly>{esc(codes[first["key"]])}</textarea>
+      <button type="button" class="button" id="w-b">Copy the code</button>
+      <p class="small muted" id="w-m" role="status"></p>
+    </div>
+    <div class="widget-view">
+      <p class="result-label">How it will look</p>
+      <iframe id="w-f" src="/embed/{first["key"]}" title="Days until {esc(first["name"])}" width="{EMBED_W}" height="{EMBED_H}"></iframe>
+    </div>
+  </div>
+</section>
+
+<section class="wrap prose-wide">
+  <h2>How to add it</h2>
+  <ol class="bh-list">
+    <li>Choose an occasion above and copy the code.</li>
+    <li>In your website editor, add a block for HTML or embed code. In WordPress it's called Custom HTML.</li>
+    <li>Paste the code in, then save and check the page.</li>
+  </ol>
+  <p>If your editor removes the code when you save, it probably blocks iframes. You could link to one of our countdown pages instead.</p>
+  <p>For example, a primary school could put the Mother's Day box on its news page in February. The day after Mother's Day, the box starts counting down to the next one by itself.</p>
+  <h2>What the box does and doesn't do</h2>
+  <ul class="bh-list">
+    <li>It's free for any website, including schools, nurseries, churches and blogs. You don't need to ask or sign up.</li>
+    <li>It has no adverts, shop links or cookies, and it doesn't count your visitors.</li>
+    <li>It loads from our web host, GitHub Pages, which receives each visitor's IP address, as any embedded content would.</li>
+    <li>The small "Paper to Pearl" link opens our page for that occasion, which has dates and gift ideas. Some links on that page earn us commission.</li>
+    <li>The code runs in its own frame, so it can't read or change anything else on your page.</li>
+  </ul>
+  <p>If something looks wrong on your site, email <a href="mailto:hello@papertopearl.co.uk">hello@papertopearl.co.uk</a>.</p>
+</section>
+
+<section class="wrap">
+  <h2>Every date and code</h2>
+  <p class="muted">Each box counts down to the UK date, soonest first.</p>
+  <div class="table-wrap" id="list">
+    <table class="codes">
+      <thead><tr><th scope="col">Occasion</th><th scope="col">Next date</th><th scope="col">Code</th></tr></thead>
+      <tbody>
+{trs}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{related(path)}
+
+<script>
+const CODES = {json.dumps(codes).replace("</", "<\\/")};
+const $ = (id) => document.getElementById(id);
+function pick() {{
+  const k = $("w-o").value;
+  $("w-c").value = CODES[k];
+  $("w-f").title = "Days until " + $("w-o").selectedOptions[0].text;
+  if (!$("w-f").src.endsWith("/embed/" + k)) $("w-f").src = "/embed/" + k;
+  $("w-m").textContent = "";
+}}
+$("w-o").addEventListener("change", pick);
+pick();
+$("w-b").addEventListener("click", async () => {{
+  let ok = false;
+  try {{ await navigator.clipboard.writeText($("w-c").value); ok = true; }} catch (e) {{ $("w-c").focus(); $("w-c").select(); }}
+  $("w-m").textContent = ok ? "Copied. Paste it into your site." : "The code is selected. Copy it with your keyboard or the copy option on your phone.";
+}});
+</script>
+"""
+    return page("Free Countdown Widget for Your Website: UK Dates | Paper to Pearl",
+                f"Free days until countdown boxes for school, church and blog websites: {names}. Copy one line of code. No adverts, cookies or sign-up.",
+                path, body, extra_head, crumb="Countdown widget", img="widget")
+
+
 def build_printables():
     """Print-ready chart pages. tools/cards.mjs turns them into PDFs in /printables."""
     style = """<style>@font-face{font-family:"Source Serif 4";src:url(FONTS/source-serif-4-latin-600-normal.woff2)}
@@ -2527,6 +2693,7 @@ def main():
     write("bank-holidays.html", build_bank_holidays())
     write("calendar.html", build_calendar())
     write("mothers-day-searches.html", build_mothers_day_searches())
+    write("widget.html", build_widget())
     write("mr-and-mrs-questions.html", build_mr_and_mrs())
     write("hen-party-games.html", build_hen_games())
     write("hen-party-bingo.html", build_hen_bingo())
@@ -2543,6 +2710,7 @@ def main():
     write("bank-holidays.html", build_bank_holidays())
     write("calendar.html", build_calendar())
     write("mothers-day-searches.html", build_mothers_day_searches())
+    write("widget.html", build_widget())
     write("mr-and-mrs-questions.html", build_mr_and_mrs())
     write("hen-party-games.html", build_hen_games())
     write("hen-party-bingo.html", build_hen_bingo())

@@ -419,3 +419,16 @@ def search_bars():
             + '<path d="M14 95 H108" stroke="#1F2A44" stroke-width="2" stroke-linecap="round"/>'
             '<path d="M88 66 L104 84" stroke="#1F2A44" stroke-width="7" stroke-linecap="round"/>'
             '<circle cx="74" cy="48" r="23" fill="#fff" fill-opacity=".35" stroke="#1F2A44" stroke-width="4"/></svg>')
+
+
+def widget_window():
+    """A web page with a small countdown box set into it, for the widget page."""
+    lines = "".join(f'<rect x="22" y="{y}" width="{w}" height="4" rx="2" fill="#DCD3E3"/>' for y, w in ((44, 30), (52, 26), (60, 30), (68, 22), (82, 76), (90, 60)))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img">'
+            '<ellipse cx="60" cy="108" rx="42" ry="4" fill="#1F2A44" opacity=".08"/>'
+            '<rect x="12" y="18" width="96" height="84" rx="7" fill="#fff" stroke="#1F2A44" stroke-width="2"/>'
+            '<path d="M12 25 Q12 18 19 18 H101 Q108 18 108 25 V34 H12 Z" fill="#5B2D6B" stroke="#1F2A44" stroke-width="2"/>'
+            '<g fill="#fff"><circle cx="21" cy="26" r="2.2"/><circle cx="29" cy="26" r="2.2"/><circle cx="37" cy="26" r="2.2"/></g>' + lines
+            + '<rect x="60" y="42" width="40" height="34" rx="5" fill="#F6E6EB" stroke="#C25B78" stroke-width="2"/>'
+            '<text x="80" y="62" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#1F2A44">14</text>'
+            '<text x="80" y="71" text-anchor="middle" font-family="Public Sans, Arial, sans-serif" font-size="7" fill="#1F2A44">days</text></svg>')

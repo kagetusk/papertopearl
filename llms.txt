@@ -17,6 +17,7 @@ The site is written and built with AI from published traditions, such as the UK 
 - [UK bank holidays](https://papertopearl.co.uk/bank-holidays): Every bank holiday this year and next for England and Wales, Scotland and Northern Ireland, with a countdown.
 - [UK calendar](https://papertopearl.co.uk/calendar): This year and next with UK bank holidays, free PDFs to print, and room for your own birthdays and anniversaries.
 - [Mother's Day search data](https://papertopearl.co.uk/mothers-day-searches): What people in the UK search for before Mother's Day, and when they start, with charts and a CSV.
+- [Countdown widget](https://papertopearl.co.uk/widget): A free days until box for your own website, for Christmas, Mother's Day, Easter and more.
 - [Mr and Mrs questions](https://papertopearl.co.uk/mr-and-mrs-questions): 72 questions to pick from, with a list you can build and print for the party.
 - [Hen party games](https://papertopearl.co.uk/hen-party-games): 15 games with rules, filtered by group size, time and where you are.
 - [Hen party bingo card maker](https://papertopearl.co.uk/hen-party-bingo): Free shuffled bingo cards to print, with your own ideas in the squares.

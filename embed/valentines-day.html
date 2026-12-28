@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Days until Valentine&#x27;s Day</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face { font-family: "Source Serif 4"; font-weight: 600; font-display: swap; src: url(/fonts/source-serif-4-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Public Sans"; font-weight: 400; font-display: swap; src: url(/fonts/public-sans-latin-400-normal.woff2) format("woff2"); }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.35 "Public Sans", system-ui, sans-serif; color: #1F2A44; }
+main { height: 190px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; text-align: center; border-radius: 10px; border: 1px solid #B0153A; background: #fff; background: color-mix(in srgb, #B0153A 13%, white); }
+p { margin: 0; }
+#n { font: 600 46px/1.15 "Source Serif 4", Georgia, serif; }
+.by { margin-top: 12px; font-size: 13px; }
+a { color: #1F2A44; }
+</style>
+</head>
+<body>
+<main>
+<p id="n">Valentine&#x27;s Day</p>
+<p id="t">Sunday 14 February 2027</p>
+<p class="by"><a href="https://papertopearl.co.uk/valentines-day?ref=widget" target="_blank" rel="nofollow noopener">Paper to Pearl</a></p>
+</main>
+<script>
+const NAME = "Valentine's Day", DATES = ["2027-02-14", "2028-02-14", "2029-02-14", "2030-02-14", "2031-02-14", "2032-02-14", "2033-02-14", "2034-02-14", "2035-02-14", "2036-02-14", "2037-02-14"];
+function show() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const next = DATES.map((s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }).find((d) => d >= today);
+  if (!next) return;
+  const days = Math.round((next - today) / 86400000);
+  document.getElementById("n").textContent = days === 0 ? "Today" : days + (days === 1 ? " day" : " days");
+  document.getElementById("t").textContent = days === 0 ? "It's " + NAME : "until " + NAME + " on " + next.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(",", "");
+}
+show();
+setInterval(show, 600000); // keeps a page left open on a display screen right after midnight
+</script>
+</body>
+</html>

@@ -241,6 +241,28 @@ async function main() {
     }
     console.log(`  checked ${p}`);
   }
+  // Countdown boxes for other sites (/embed/*): not in the sitemap, so they are checked here.
+  const embedDir = path.join(ROOT, "embed");
+  for (const f of fs.existsSync(embedDir) ? fs.readdirSync(embedDir).filter((n) => n.endsWith(".html")) : []) {
+    const p = "/embed/" + f.replace(/\.html$/, "");
+    const raw = fs.readFileSync(path.join(embedDir, f), "utf8");
+    if (/[–—]/.test(raw)) fail(p, "contains an em or en dash");
+    if (!/<meta name="robots" content="noindex">/.test(raw)) fail(p, "embed page is not noindex");
+    if (/<script[^>]+src=/.test(raw)) fail(p, "embed page loads a script file");
+    const page = await browser.newPage({ viewport: { width: 300, height: 190 } });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("response", (r) => { if (r.status() >= 400 && !r.url().endsWith("/favicon.ico")) errors.push(`${r.status()} for ${r.url()}`); });
+    await page.goto(base + p, { waitUntil: "load" });
+    const r = await page.evaluate(() => ({ n: document.getElementById("n").textContent, rel: document.querySelector("a").rel,
+      tall: document.documentElement.scrollHeight, wide: document.documentElement.scrollWidth }));
+    if (!/^(Today|\d+ days?)$/.test(r.n)) fail(p, `countdown shows "${r.n}"`);
+    if (!r.rel.includes("nofollow")) fail(p, "credit link is not nofollow");
+    if (r.tall > 190 || r.wide > 300) fail(p, `does not fit its 300 by 190 box (${r.wide} by ${r.tall})`);
+    if (errors.length) fail(p, `browser errors: ${errors.join(" | ")}`);
+    await page.close();
+    console.log(`  checked ${p}: ${r.n}`);
+  }
   await browser.close();
 
   checkOutbound([...outbound]);

@@ -335,3 +335,16 @@ figcaption { margin-top: 10px; }
 .bars .v { font-weight: 600; }
 .data-table td, .data-table thead th:not(:first-child) { font-variant-numeric: tabular-nums; text-align: right; }
 @media (max-width: 640px) { .data-table th, .data-table td, .data-table tbody th.bh-name { padding: 9px 4px; font-size: 13px; } }
+
+/* Countdown widget page */
+.widget { display: flex; flex-wrap: wrap; gap: 32px; }
+.widget-form { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.widget-form label { font-weight: 600; }
+.widget-form select, .widget-form textarea { width: 100%; font: 16px/1.4 "Public Sans", system-ui, sans-serif; padding: 10px 12px; min-height: 48px; border: 1px solid #8d8498; border-radius: 6px; background: #fff; color: var(--ink); margin-bottom: 8px; }
+.widget-form textarea { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.widget-form .button { border: 0; cursor: pointer; font: 600 16px "Public Sans", system-ui, sans-serif; }
+.widget-form p { margin: 0; min-height: 20px; }
+.widget-view { flex: 0 1 300px; min-width: 0; }
+.widget-view iframe { border: 0; max-width: 100%; display: block; }
+.codes code { font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.codes tbody th, .codes td:nth-child(2) { white-space: nowrap; }
