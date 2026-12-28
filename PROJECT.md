@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 28 December 2026 (UK calendar tool, fact-check of live pages, Mother's Day upgrade, search data page, countdown widget, home page review)
+Last updated: 28 December 2026 (UK calendar tool, fact-check of live pages, Mother's Day upgrade, search data page, countdown widget, home and birthstones reviews)
 
 ## What it is
 
@@ -161,7 +161,7 @@ One or two live pages a week, longest since last review first. A page added in t
 | Page | Last reviewed | What changed |
 |---|---|---|
 | `/` | 28 Dec 2026 (full review) | Added what ranking pages had and ours lacked: gifts for the 16th to 19th and 21st to 29th (American lists, `BETWEEN` in `anniversaries.py`), where the lists come from, and how to ask for a message from the King (GOV.UK). Linked `/calendar`. Earlier the same day: corrected the 4th (linen is not a US-only difference), the 10th (tin is soft) and the 14th (ivory sales have exemptions), and added UK alternatives for the 1st, 2nd, 8th and 9th |
-| `/birthstones` | 28 Dec 2026 (fact-check only) | Corrected which months have three stones; added when tanzanite, citrine and spinel joined the list |
+| `/birthstones` | 28 Dec 2026 (full review) | Added meanings, hardness and whether each stone suits an everyday ring (`WEAR` in `birthstones.py`), and how UK and US lists differ. Linked `/birth-flowers`. Earlier the same day: corrected which months have three stones; added when tanzanite, citrine and spinel joined the list |
 | `/birth-flowers` | 28 Dec 2026 (fact-check only) | White rose and honeysuckle meanings corrected; daffodil is a national emblem of Wales |
 | `/easter` | 28 Dec 2026 (fact-check only) | "Most" Orthodox churches; dates and shop rules confirmed |
 | `/valentines-day` | 28 Dec 2026 (fact-check only) | Removed unsupported claims about how people shop |

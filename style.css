@@ -351,3 +351,13 @@ figcaption { margin-top: 10px; }
 
 /* Home page: link under the year buttons */
 .between-link { margin: -12px 0 28px; }
+
+/* Birthstone meanings table: rows stack on a phone */
+.intro { max-width: 760px; }
+@media (max-width: 640px) {
+  .stack, .stack tbody, .stack tr, .stack th, .stack td { display: block; }
+  .stack thead { position: absolute; left: -9999px; }
+  .stack tr { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .stack th, .stack td { border: 0; padding: 2px 0; }
+  .stack td::before { content: attr(data-label) ": "; font-weight: 600; }
+}

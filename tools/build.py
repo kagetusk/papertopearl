@@ -17,7 +17,7 @@ from urllib.parse import quote, quote_plus
 
 sys.path.insert(0, os.path.dirname(__file__))
 from anniversaries import YEARS, MODERN, BETWEEN, COLOURS, SOURCES as ANN_SOURCES  # noqa: E402
-from birthstones import MONTHS, SOURCES as BS_SOURCES  # noqa: E402
+from birthstones import MONTHS, WEAR, SOURCES as BS_SOURCES  # noqa: E402
 import birth_flowers as bf  # noqa: E402
 from occasions import OCCASIONS  # noqa: E402
 import holidays  # noqa: E402
@@ -802,12 +802,17 @@ def build_birthstones():
             f'<td>{esc(alt) if alt else "None"}</td><td>{esc(colour)}</td>'
             f'<td><a class="button button-small" href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">Shop {esc(stone.lower())}</a>{etsy_link(stone.lower() + " jewellery", "Browse on Etsy")}</td></tr>'
         )
+    wear = "\n".join(
+        f'<tr><th scope="row" class="bh-name">{m[0]}: {esc(m[1].lower())}</th><td data-label="Meaning">{esc(WEAR[m[1]][0])}</td>'
+        f'<td data-label="Hardness">{WEAR[m[1]][1]}</td><td data-label="Everyday ring">{esc(WEAR[m[1]][2])}</td></tr>' for m in MONTHS)
     updated = data_date("tools/birthstones.py")
     faq = [
         ("What are the birthstones for each month?",
          "January garnet, February amethyst, March aquamarine, April diamond, May emerald, June pearl, July ruby, August peridot, September sapphire, October opal, November topaz and December tanzanite. Most months also have an alternative stone, listed in the table on this page."),
         ("Why do some months have more than one birthstone?",
          "Jewellers' trade bodies have added stones over the years. Citrine joined November in 1952, tanzanite joined December in 2002 and spinel joined August in 2016. June, August and December have the most, with three each."),
+        ("Are UK and US birthstones the same?",
+         "The main stone is the same for nearly every month, and the differences are in the alternatives. UK lists add rock crystal for April, chrysoprase for May, carnelian for July and lapis lazuli for September. US lists add alexandrite for June, spinel for August, tourmaline for October and zircon for December."),
         ("Is a birthstone a good gift?",
          "It's an easy way to make jewellery personal without engraving, and it works for birthdays, christenings and new-baby gifts. If the main stone is expensive, as with diamond or emerald, the alternative stone or a coloured crystal gives the same idea for less."),
     ]
@@ -868,6 +873,21 @@ def build_birthstones():
       </tbody>
     </table>
   </div>
+</section>
+
+<section id="meanings" class="wrap">
+  <h2>Birthstone meanings, and which stones suit a ring</h2>
+  <p class="intro">Hardness is on the Mohs scale, where 10 is the hardest. A ring gets knocked more than a necklace, so a soft stone can scratch or chip with daily wear. Meanings differ from list to list, and these are ones that several share.</p>
+  <div class="table-wrap">
+    <table class="stack">
+      <thead><tr><th scope="col">Month and stone</th><th scope="col">Said to stand for</th><th scope="col">Hardness</th><th scope="col">Good for an everyday ring?</th></tr></thead>
+      <tbody>
+{wear}
+      </tbody>
+    </table>
+  </div>
+  <p class="intro">For example, a September sapphire will stand up to a ring that's never taken off, but an October opal is safer as earrings or a necklace. If you want a ring for someone born in June or August, two of the alternative stones are much harder: alexandrite (8.5) and spinel (8).</p>
+  <p class="intro">Perfume and make-up can damage pearls, so put them on last. Want something that isn't jewellery? Every month has a <a href="/birth-flowers">birth flower</a> too.</p>
 </section>
 
 {related("/birthstones")}

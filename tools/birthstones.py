@@ -66,7 +66,28 @@ MONTHS = [
       ("Blue zircon ring", "amazon", "blue zircon ring")]),
 ]
 
+# What each main stone is said to stand for, its Mohs hardness and whether it suits a ring worn every day.
+# Checked 28 Dec 2026: meanings and hardness against Whiteflash, Brilliant Earth and Jewelers Mutual, wear advice against
+# GIA and The Jewellery Editor. Where hardness figures differ, the range covers them.
+WEAR = {
+    "Garnet": ("Protection and friendship", "6.5 to 7.5", "Better for occasional wear"),
+    "Amethyst": ("Calm and clarity", "7", "Better for occasional wear"),
+    "Aquamarine": ("Calm, and safe travel by sea", "7.5 to 8", "Yes"),
+    "Diamond": ("Lasting love", "10", "Yes"),
+    "Emerald": ("Rebirth and growth", "7.5 to 8", "Not ideal, because tiny flaws make it brittle"),
+    "Pearl": ("Purity and wisdom", "2.5 to 4.5", "No, choose earrings or a necklace"),
+    "Ruby": ("Passion and courage", "9", "Yes"),
+    "Peridot": ("Strength and good fortune", "6.5 to 7", "No, choose earrings or a necklace"),
+    "Sapphire": ("Wisdom and loyalty", "9", "Yes"),
+    "Opal": ("Hope and creativity", "5 to 6.5", "No, choose earrings or a necklace"),
+    "Topaz": ("Strength and warmth", "8", "Yes, though a hard knock can chip it"),
+    "Tanzanite": ("Calm and success", "6 to 7", "No, choose earrings or a necklace"),
+}
+
 SOURCES = [
     ("GIA: birthstones by month", "https://www.gia.edu/birthstones"),
     ("International Gem Society: birthstone chart", "https://www.gemsociety.org/article/birthstone-chart/"),
+    ("Wikipedia: birthstones (UK and US lists)", "https://en.wikipedia.org/wiki/Birthstone"),
+    ("GIA: how gems stand up to wear", "https://4cs.gia.edu/en-us/blog/more-than-mohs-scale-gem-durabil"),
+    ("Whiteflash: birthstone meanings and hardness", "https://www.whiteflash.com/gems-and-gemology/birthstones-by-month/"),
 ]
