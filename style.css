@@ -327,3 +327,11 @@ tbody th.bh-name { font-family: "Public Sans", system-ui, sans-serif; font-size:
   .cal th, .cal td, .cal thead th { height: 11.5pt; font-size: 7.5pt; border-width: 1px; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .cal-key { font-size: 6.4pt; line-height: 1.25; margin-top: 2pt; } .cal-key li { padding: 0; }
 }
+
+/* Search data page */
+figure { margin: 20px 0 24px; }
+figcaption { margin-top: 10px; }
+.bars { display: block; width: 100%; max-width: 560px; height: auto; font: 13px "Public Sans", system-ui, sans-serif; fill: var(--ink); }
+.bars .v { font-weight: 600; }
+.data-table td, .data-table thead th:not(:first-child) { font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 640px) { .data-table th, .data-table td, .data-table tbody th.bh-name { padding: 9px 4px; font-size: 13px; } }

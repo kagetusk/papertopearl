@@ -406,3 +406,16 @@ FLOWER_ART = {
     "Chrysanthemum": lambda u: daisy_head("#D9822B", "#B8691F", u, n=20, rx=4, ry=18, layers=3),
     "Holly": holly_head,
 }
+
+
+# ---------- data and widget pages ----------
+
+def search_bars():
+    """A magnifying glass over a small bar chart, for the search data page."""
+    bars = "".join(f'<rect x="{22 + i * 16}" y="{94 - h}" width="11" height="{h}" rx="2" fill="{c}"/>'
+                   for i, (h, c) in enumerate([(12, "#DCD3E3"), (20, "#DCD3E3"), (38, "#C25B78"), (62, "#5B2D6B"), (16, "#DCD3E3")]))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img">'
+            '<ellipse cx="60" cy="107" rx="42" ry="4" fill="#1F2A44" opacity=".08"/>' + bars
+            + '<path d="M14 95 H108" stroke="#1F2A44" stroke-width="2" stroke-linecap="round"/>'
+            '<path d="M88 66 L104 84" stroke="#1F2A44" stroke-width="7" stroke-linecap="round"/>'
+            '<circle cx="74" cy="48" r="23" fill="#fff" fill-opacity=".35" stroke="#1F2A44" stroke-width="4"/></svg>')

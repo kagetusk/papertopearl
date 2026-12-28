@@ -45,7 +45,11 @@
  },
  "/mothers-day": {
   "date": "2026-12-28",
-  "hash": "ad5706e5a8f39c7e633923ee46a0acdf3da92855e870206cae6c96fab617644b"
+  "hash": "9a13e69b810af7f10fe392e75f544d1fe5aaa485f99300b7682d46a42e282e08"
+ },
+ "/mothers-day-searches": {
+  "date": "2026-12-28",
+  "hash": "5926ed769adbc728eaf9efa0231d41f5ce26e64f398e09c8356f756c2c8e9292"
  },
  "/mr-and-mrs-questions": {
   "date": "2026-12-27",

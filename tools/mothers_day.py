@@ -37,7 +37,8 @@ MOTHERS_DAY = {
     ],
     # Links to other pages here, written as HTML.
     "links_html": 'See <a href="/easter">when Easter is</a> for the dates that set this one, or put it on a free '
-                  '<a href="/calendar">UK calendar</a> with your family\'s birthdays.',
+                  '<a href="/calendar">UK calendar</a> with your family\'s birthdays. '
+                  'We also looked at <a href="/mothers-day-searches">what the UK searches for before Mother\'s Day</a>.',
     "show_us": True,
     "gifts": [
         ("Flowers delivered", "noths", "mothers day flowers"),

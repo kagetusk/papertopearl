@@ -23,6 +23,7 @@ from occasions import OCCASIONS  # noqa: E402
 import holidays  # noqa: E402
 import party_games as pgm  # noqa: E402
 import year_calendar as yc  # noqa: E402
+import mothers_day_searches as mds  # noqa: E402
 import art  # noqa: E402
 
 
@@ -66,6 +67,8 @@ TOOLS = [
      "name": "UK bank holidays", "blurb": "Every bank holiday this year and next for England and Wales, Scotland and Northern Ireland, with a countdown."},
     {"path": "/calendar", "file": "calendar.html", "img": "calendar", "added": "2026-12-28",
      "name": "UK calendar", "blurb": "This year and next with UK bank holidays, free PDFs to print, and room for your own birthdays and anniversaries."},
+    {"path": "/mothers-day-searches", "file": "mothers-day-searches.html", "img": "mothers-day-searches", "added": "2026-12-28",
+     "name": "Mother's Day search data", "blurb": "What people in the UK search for before Mother's Day, and when they start, with charts and a CSV."},
     {"path": "/mr-and-mrs-questions", "file": "mr-and-mrs-questions.html", "img": "mr-and-mrs-questions", "added": "2026-12-27",
      "name": "Mr and Mrs questions", "blurb": "72 questions to pick from, with a list you can build and print for the party."},
     {"path": "/hen-party-games", "file": "hen-party-games.html", "img": "hen-party-games", "added": "2026-12-27",
@@ -2267,6 +2270,129 @@ $("a-ics").addEventListener("click", () => {
 $("a-print").addEventListener("click", () => window.print());"""
 
 
+def bar_chart(rows, unit, label, top=None):
+    """Horizontal bars as an SVG narrow enough to stay readable on a phone. rows: [(name, value, tooltip)]."""
+    top = top or max(v for _, v, _ in rows)
+    step, w = 38, 350
+    h = step * len(rows)
+    bars = []
+    for i, (name, v, tip) in enumerate(rows):
+        y, length = i * step, round((w - 2) * v / top, 1)
+        bar = f'<path d="M0 {y + 21} h{length - 4:.1f} q4 0 4 4 v2 q0 4 -4 4 h-{length - 4:.1f} z" fill="#5B2D6B"/>' if length > 4 else ""
+        bars.append(f'<g><title>{esc(tip)}</title><rect x="0" y="{y}" width="{w}" height="{step}" fill="transparent"/>'
+                    f'<text x="0" y="{y + 15}">{esc(name)}</text><text class="v" x="{w}" y="{y + 15}" text-anchor="end">{v:,}{unit}</text>'
+                    f'<rect x="0" y="{y + 21}" width="{w}" height="10" rx="4" fill="#EFEAF2"/>{bar}</g>')
+    return (f'<svg class="bars" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">'
+            + "".join(bars) + "</svg>")
+
+
+def build_mothers_day_searches():
+    """Semrush estimates of UK Mother's Day searches, from tools/mothers_day_searches.csv."""
+    path = "/mothers-day-searches"
+    rows = mds.load()
+    by = {r["term"]: r for r in rows}
+    updated = data_date("tools/mothers_day_searches.py", "tools/mothers_day_searches.csv")
+    taken = fmt_day(mds.TAKEN)
+    mday = next(o for o in OCCASIONS if o["key"] == "mothers-day")["date"]
+    then, following = mday(mds.YEAR), mday(mds.YEAR + 1)
+    vol = lambda t: f'{by[t]["volume"]:,}'
+    card("mothers-day-searches", "UK search data", "What the UK searches for before Mother's Day", art.search_bars())
+
+    kinds = sorted(((n, by[t]["volume"]) for t, n in mds.KINDS.items()), key=lambda x: (-x[1], x[0]))
+    early = sorted(((n, by[t]["before"]) for t, n in mds.EARLY.items()), key=lambda x: (-x[1], x[0]))
+    chart1 = bar_chart([(n, v, f"{n}: {v:,} searches in an average month") for n, v in kinds], "",
+                       "Average monthly UK searches by kind of present: " + ", ".join(f"{n} {v:,}" for n, v in kinds))
+    chart2 = bar_chart([(n, v, f"{n}: {v}% of the year's searches came before March") for n, v in early], "%",
+                       "Share of the year's searches made before March: " + ", ".join(f"{n} {v}%" for n, v in early), top=100)
+    trs = "\n".join(f'<tr><th scope="row" class="bh-name">{esc(r["term"])}</th><td>{r["volume"]:,}</td><td>{r["before"]}%</td>'
+                    f'<td>{r["march"]}%</td><td>{r["after"]}%</td></tr>' for r in rows)
+
+    csv_rows = ["search,average_monthly_searches_uk," + ",".join("interest_" + m.lower().replace(" ", "_") for m in mds.MONTHS)
+                + ",share_nov_to_feb_percent,share_march_percent,share_apr_to_oct_percent"]
+    csv_rows += [",".join([r["term"], str(r["volume"]), *(f"{m:.2f}" for m in r["months"]), str(r["before"]), str(r["march"]), str(r["after"])])
+                 for r in rows]
+    os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
+    write("data/mothers-day-searches.csv", "\n".join(csv_rows) + "\n")
+
+    ld = {"@context": "https://schema.org", "@graph": [
+        webpage_ld("What the UK searches for before Mother's Day", path, updated),
+        {"@type": "Dataset", "name": f"UK Mother's Day searches, {mds.MONTHS[0]} to {mds.MONTHS[-1]}",
+         "description": f"Semrush estimates of average monthly UK Google searches for {len(rows)} Mother's Day terms, with the share made before, during and after March {mds.YEAR}.",
+         "url": SITE + path, "creator": {"@type": "Organization", "name": "Paper to Pearl", "url": SITE + "/"},
+         "isBasedOn": "https://www.semrush.com/", "spatialCoverage": "United Kingdom",
+         "temporalCoverage": "2025-11/2026-10", "dateModified": mds.TAKEN.isoformat(),
+         "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": SITE + "/data/mothers-day-searches.csv"}]}]}
+    extra_head = '<script type="application/ld+json">' + json.dumps(ld) + "</script>"
+
+    tea, first, flowers, msgs = (by[t] for t in ("mothers day afternoon tea", "first mothers day gifts", "mothers day flowers", "mothers day messages"))
+    body = f"""
+<section class="band">
+  <div class="wrap hero-small">
+    <div class="hero-text">
+      <h1>What the UK searches for before Mother's Day</h1>
+      <p class="lede">People look up the date far more than the presents. "When is Mother's Day" gets about {vol("when is mothers day")} UK searches in an average month, and "Mother's Day gifts" gets {vol("mothers day gifts")}. Among presents, flowers lead with {vol("mothers day flowers")}.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap prose-wide">
+  <p>These figures are Semrush estimates for Google searches in the UK, taken on {taken}. They cover {mds.MONTHS[0].replace("Nov", "November")} to {mds.MONTHS[-1].replace("Oct", "October")}, so they include Mother's Day on {fmt_day(then)}.</p>
+  <p><a class="button button-small" href="/data/mothers-day-searches.csv" download>Download the figures (CSV)</a></p>
+  <h2>Flowers, cards and afternoon tea lead the presents</h2>
+  <p>Average UK searches a month for each kind of present or treat with "Mother's Day" in the search.</p>
+  <figure>
+    {chart1}
+    <figcaption class="small muted">Semrush estimates, UK, taken {taken}.</figcaption>
+  </figure>
+  <p>Simnel cake gets {vol("simnel cake")} searches a month, but it isn't in the chart because people look for it at Easter too: {by["simnel cake"]["after"]}% of its searches came after March.</p>
+  <h2>Who starts early, and who leaves it late</h2>
+  <p>Share of the year's searches that had already happened when March began, two weeks before Mother's Day {mds.YEAR}.</p>
+  <figure>
+    {chart2}
+    <figcaption class="small muted">Our calculation from Semrush monthly trend estimates, UK, taken {taken}.</figcaption>
+  </figure>
+  <p>Presents for a mum's first Mother's Day are looked up earliest, with {first["before"]}% of searches before March. Afternoon tea is next at {tea["before"]}%, and its February searches matched its March ones. Flowers are left later ({flowers["march"]}% in March), and Mother's Day messages later still ({msgs["march"]}%).</p>
+  <p>For example, about half of all searches for first Mother's Day gifts were in February, against about an eighth of searches for flowers.</p>
+  <h2>What may change in {following.year}</h2>
+  <p>Mother's Day {following.year} is on {fmt_day(following)}, {(datetime.date(following.year, then.month, then.day) - following).days} days earlier in the month than in {mds.YEAR}. More of the searching is likely to fall in February as a result. Our <a href="/mothers-day">Mother's Day page</a> has the date for the next five years, gift ideas and card messages.</p>
+  <h2>A second, smaller peak in May</h2>
+  <p>A quarter of UK searches for "when is Mother's Day" were in May, two months after the British one. The American Mother's Day is on the second Sunday in May.</p>
+</section>
+
+<section class="wrap">
+  <h2>All {len(rows)} searches</h2>
+  <p class="muted">Terms are shown the way people type them, which is mostly without the apostrophe.</p>
+  <div class="table-wrap data-table">
+    <table>
+      <thead><tr><th scope="col">Search</th><th scope="col">Average a month</th><th scope="col">Nov to Feb</th><th scope="col">March</th><th scope="col">Apr to Oct</th></tr></thead>
+      <tbody>
+{trs}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="wrap prose-wide">
+  <h2>How to read these figures</h2>
+  <ul class="bh-list">
+    <li>"Average a month" is a year of searches divided by 12. Most Mother's Day searches happen in a few weeks, so the number in March is much higher than the average.</li>
+    <li>The percentages are worked out from Semrush's monthly trend figures, which are rounded to two decimal places. Treat them as approximate, especially for terms with fewer than 1,000 searches a month.</li>
+    <li>Don't add the rows together, because one person may search for several of them.</li>
+    <li>We picked the {len(rows)} terms ourselves. They aren't a complete list of what people search for.</li>
+  </ul>
+  <h2>Using the figures</h2>
+  <p>You're welcome to quote the figures or share the charts in an article. Please describe them as Semrush estimates and link to this page. For questions, email <a href="mailto:hello@papertopearl.co.uk">hello@papertopearl.co.uk</a>.</p>
+  <p class="byline small muted">Updated <time datetime="{updated.isoformat()}">{fmt_day(updated)}</time>. Written with AI from the Semrush figures. <a href="/about">How we make this site</a>.</p>
+  <p class="sources small muted">Source: <a href="{mds.SOURCES[0][1]}" rel="noopener">{esc(mds.SOURCES[0][0])}</a>.</p>
+</section>
+
+{related(path)}
+"""
+    return page("What the UK Searches for Before Mother's Day: Data | Paper to Pearl",
+                f"UK Mother's Day search figures for {len(rows)} terms: flowers, cards, afternoon tea and more, with when people start looking. Charts, table and CSV.",
+                path, body, extra_head, crumb="Mother's Day search data", img="mothers-day-searches")
+
+
 def build_printables():
     """Print-ready chart pages. tools/cards.mjs turns them into PDFs in /printables."""
     style = """<style>@font-face{font-family:"Source Serif 4";src:url(FONTS/source-serif-4-latin-600-normal.woff2)}
@@ -2400,6 +2526,7 @@ def main():
         write(o["key"] + ".html", build_occasion(o))
     write("bank-holidays.html", build_bank_holidays())
     write("calendar.html", build_calendar())
+    write("mothers-day-searches.html", build_mothers_day_searches())
     write("mr-and-mrs-questions.html", build_mr_and_mrs())
     write("hen-party-games.html", build_hen_games())
     write("hen-party-bingo.html", build_hen_bingo())
@@ -2415,6 +2542,7 @@ def main():
         write(o["key"] + ".html", build_occasion(o))
     write("bank-holidays.html", build_bank_holidays())
     write("calendar.html", build_calendar())
+    write("mothers-day-searches.html", build_mothers_day_searches())
     write("mr-and-mrs-questions.html", build_mr_and_mrs())
     write("hen-party-games.html", build_hen_games())
     write("hen-party-bingo.html", build_hen_bingo())
