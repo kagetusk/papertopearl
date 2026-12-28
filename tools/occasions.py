@@ -154,7 +154,7 @@ OCCASIONS = [
         "rule": "Valentine's Day is always 14 February. The day of the week changes each year, which is worth knowing if you're booking a table or a weekend away.",
         "extra": [
             ("Is Valentine's Day only for couples?",
-             "No. Plenty of people send cards to friends, or \"Galentine's\" gifts, and children often swap cards at school."),
+             "No. Some people send cards to friends, or celebrate \"Galentine's Day\" with female friends on 13 February, and some children swap cards at school."),
         ],
         "show_us": False,
         "gifts": [
@@ -168,11 +168,11 @@ OCCASIONS = [
         "related_note": "If it's also near your wedding anniversary, the anniversary finder gives you a theme.",
         # Gift guide by who it's for and kind of gift (T4, "valentines gifts for him"). No prices, on purpose:
         # shop prices change, and the three kinds describe the gift, not a spend.
-        "guide_intro": ("Most Valentine's presents fall into one of three kinds. A small token is something to open on "
+        "guide_intro": ("These ideas are sorted into three kinds. A small token is something to open on "
                         "the day, like flowers, chocolates or a card with a little extra. An experience is time spent "
                         "together, booked or planned at home. A keepsake is something personal that lasts, often "
-                        "engraved or printed with a name, a date or a place. Plenty of these ideas suit anyone; the "
-                        "split below just follows how most people shop."),
+                        "engraved or printed with a name, a date or a place. Many of these ideas suit "
+                        "anyone, so it's worth looking at both lists."),
         "guides": [
             ("him", "Valentine's gifts for him", [
                 ("Small tokens", [
@@ -223,7 +223,7 @@ OCCASIONS = [
         "description": "A live countdown to Christmas Day, {date_long}, with the days of the week for Christmas Eve, Christmas Day and Boxing Day for the next five years.",
         "h1": "How many days until Christmas?",
         "answer": "Christmas Day is on <strong>{date_long}</strong>.",
-        "rule": "Christmas Day is always 25 December, with Christmas Eve on the 24th and Boxing Day on the 26th. When Christmas Day or Boxing Day falls on a weekend, the UK bank holiday moves to the next weekday.",
+        "rule": "Christmas Day is always 25 December, with Christmas Eve on the 24th and Boxing Day on the 26th. When Christmas Day or Boxing Day falls on a weekend, its bank holiday moves to the Monday or Tuesday after.",
         "extra": [
             ("When should I post Christmas cards and presents?",
              "Royal Mail publishes its last recommended posting dates each autumn, and they change every year. Check its website before you send anything, especially to addresses abroad."),

@@ -32,7 +32,7 @@ EASTER = {
          "Northern Ireland, with a few exceptions such as shops at airports and railway stations. Smaller shops can open. "
          "Scotland has no such rule. If you still need a present, buy it by the Saturday."),
         ("Why is Orthodox Easter on a different date?",
-         "Orthodox churches work out Easter from the older Julian calendar. Their date is often later and sometimes the "
+         "Most Orthodox churches work out Easter from the older Julian calendar. Their date is often later and sometimes the "
          "same, as the table shows. If you're buying for a Greek or another Orthodox family, check which date they keep."),
         ("Why do people give eggs at Easter?",
          "Eggs were one of the foods people weren't allowed during Lent, so eating one on Easter Sunday was a treat. "
