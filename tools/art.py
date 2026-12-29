@@ -432,3 +432,19 @@ def widget_window():
             + '<rect x="60" y="42" width="40" height="34" rx="5" fill="#F6E6EB" stroke="#C25B78" stroke-width="2"/>'
             '<text x="80" y="62" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#1F2A44">14</text>'
             '<text x="80" y="71" text-anchor="middle" font-family="Public Sans, Arial, sans-serif" font-size="7" fill="#1F2A44">days</text></svg>')
+
+
+def birthday_cake():
+    """A two-tier birthday cake with three candles and a small gem on the top tier, for the birthday page."""
+    candles = "".join(
+        f'<rect x="{x - 2.5}" y="26" width="5" height="16" rx="1.5" fill="{c}" stroke="#1F2A44" stroke-width="1.2"/>'
+        f'<path d="M{x} 16 C{x + 4} 21 {x + 3} 25 {x} 25 C{x - 3} 25 {x - 4} 21 {x} 16 Z" fill="#E0A43A"/>'
+        for x, c in ((46, "#C25B78"), (60, "#2F6F8F"), (74, "#C25B78")))
+    dots = "".join(f'<circle cx="{x}" cy="84" r="2.4" fill="#fff"/>' for x in range(30, 92, 12))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img">'
+            '<ellipse cx="60" cy="108" rx="44" ry="4" fill="#1F2A44" opacity=".08"/>'
+            '<rect x="16" y="98" width="88" height="6" rx="3" fill="#DCD3E3" stroke="#1F2A44" stroke-width="1.6"/>'
+            '<rect x="22" y="68" width="76" height="31" rx="5" fill="#5B2D6B" stroke="#1F2A44" stroke-width="2"/>' + dots
+            + '<rect x="34" y="42" width="52" height="27" rx="5" fill="#F6E6EB" stroke="#1F2A44" stroke-width="2"/>'
+            '<path d="M34 50 Q40 56 46 50 Q53 56 60 50 Q67 56 74 50 Q80 56 86 50" fill="none" stroke="#C25B78" stroke-width="2.5" stroke-linecap="round"/>'
+            '<path d="M60 56 L65 61 L60 66 L55 61 Z" fill="#7A4FA3" stroke="#1F2A44" stroke-width="1.2"/>' + candles + "</svg>")

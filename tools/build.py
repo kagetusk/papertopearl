@@ -24,6 +24,7 @@ import holidays  # noqa: E402
 import party_games as pgm  # noqa: E402
 import year_calendar as yc  # noqa: E402
 import mothers_day_searches as mds  # noqa: E402
+import birthday as bd  # noqa: E402
 import art  # noqa: E402
 
 
@@ -71,6 +72,8 @@ TOOLS = [
      "name": "Mother's Day search data", "blurb": "What people in the UK search for before Mother's Day, and when they start, with charts and a CSV."},
     {"path": "/widget", "file": "widget.html", "img": "widget", "added": "2026-12-28",
      "name": "Countdown widget", "blurb": "A free days until box for your own website, for Christmas, Mother's Day, Easter and more."},
+    {"path": "/birthday", "file": "birthday.html", "img": "birthday", "added": "2026-12-29",
+     "name": "What day was I born?", "blurb": "Enter a date of birth to see the day of the week, birthstone, birth flower and star sign, with gift ideas."},
     {"path": "/mr-and-mrs-questions", "file": "mr-and-mrs-questions.html", "img": "mr-and-mrs-questions", "added": "2026-12-27",
      "name": "Mr and Mrs questions", "blurb": "72 questions to pick from, with a list you can build and print for the party."},
     {"path": "/hen-party-games", "file": "hen-party-games.html", "img": "hen-party-games", "added": "2026-12-27",
@@ -1092,6 +1095,280 @@ if (hi >= 0) show(hi);
         "Birth Flowers by Month: Chart, Meanings and Gift Ideas | Paper to Pearl",
         "Find the birth flower for every month, from January carnation to December holly, with second flowers, meanings and gift ideas.",
         "/birth-flowers", body, extra_head, crumb="Birth flowers", img="birth-flowers")
+
+
+# ---------- birthday profile: /birthday ----------
+
+def md_text(md):
+    return f"{md[1]} {calendar.month_name[md[0]]}"
+
+
+def star_sign(month, day):
+    for name, start, end, *_ in bd.SIGNS:
+        if start <= end:
+            if start <= (month, day) <= end:
+                return name
+        elif (month, day) >= start or (month, day) <= end:
+            return name
+
+
+def sign_gifts(sign):
+    return [(label.format(sign=sign), shop, term.format(sign=sign.lower())) for label, shop, term in bd.SIGN_GIFTS]
+
+
+def birthday_profile(y, m, d):
+    """Weekday, rhyme line, birthstone, birth flower and star sign for one date, from the data files."""
+    day = datetime.date(y, m, d)
+    weekday = day.strftime("%A")
+    return {"date": fmt_day(day), "weekday": weekday, "rhyme": dict(bd.RHYME)[weekday],
+            "stone": MONTHS[m - 1][1], "flower": bf.MONTHS[m - 1][1], "sign": star_sign(m, d)}
+
+
+def birthday_answer():
+    """First sentence of the birthday page, built from the data and the example date."""
+    p = birthday_profile(*bd.EXAMPLE)
+    month = calendar.month_name[bd.EXAMPLE[1]]
+    return (f"Every date of birth falls on a day of the week and has its own birthstone, birth flower and star sign. "
+            f"{p['date']}, for example, was a {p['weekday']}: the stone for {month} is {p['stone'].lower()} and the flower "
+            f"is {p['flower'].lower()}, and that date sits in {p['sign']}.")
+
+
+def birthday_example():
+    p = birthday_profile(*bd.WORKED)
+    return (f"Someone born on {p['date']} was born on a {p['weekday']} (\"{p['rhyme'][0].upper() + p['rhyme'][1:]}\"), "
+            f"their birthstone is {p['stone'].lower()}, their birth flower is {p['flower'].lower()} and their star sign is {p['sign']}.")
+
+
+def build_birthday():
+    path = "/birthday"
+    months_json = []
+    for i in range(12):
+        st, fl = MONTHS[i], bf.MONTHS[i]
+        g = lambda gifts: [dict(zip(("label", "url", "shop"), (lab, *shop_link(sh, t)))) for lab, sh, t in gifts]
+        months_json.append({"month": st[0], "stone": st[1], "sc": st[4], "simg": gem_img(st[1]), "sg": g(st[6]),
+                            "flower": fl[1], "fmean": fl[5], "fimg": flower_img(fl[1]), "fg": g(fl[8])})
+    signs_json = [{"name": n, "s": list(a), "e": list(b), "el": el, "sym": sym,
+                   "dates": f"{md_text(a)} to {md_text(b)}",
+                   "g": [dict(zip(("label", "url", "shop"), (lab, *shop_link(sh, t)))) for lab, sh, t in sign_gifts(n)]}
+                  for n, a, b, el, sym in bd.SIGNS]
+
+    ex = bd.EXAMPLE
+    p = birthday_profile(*ex)
+    m0, f0 = MONTHS[ex[1] - 1], bf.MONTHS[ex[1] - 1]
+    sign0 = next(s for s in bd.SIGNS if s[0] == p["sign"])
+    day_opts = "".join(f'<option value="{d}"{" selected" if d == ex[2] else ""}>{d}</option>' for d in range(1, 32))
+    month_opts = "".join(f'<option value="{i}"{" selected" if i == ex[1] else ""}>{calendar.month_name[i]}</option>' for i in range(1, 13))
+
+    # Answers in the HTML: by month, by star sign and by day of the week.
+    month_rows = []
+    for i in range(12):
+        mn = i + 1
+        ending = next(s for s in bd.SIGNS if s[2][0] == mn)
+        starting = next(s for s in bd.SIGNS if s[1][0] == mn)
+        month_rows.append(
+            f'<tr {tint(MONTHS[i][4])}><th scope="row"><span class="badge badge-wide">{MONTHS[i][0]}</span></th>'
+            f'<td data-label="Birthstone"><a href="/birthstones#{MONTHS[i][0].lower()}">{esc(MONTHS[i][1])}</a></td>'
+            f'<td data-label="Birth flower"><a href="/birth-flowers#{MONTHS[i][0].lower()}">{esc(bf.MONTHS[i][1])}</a></td>'
+            f'<td data-label="Star signs">{ending[0]} to {md_text(ending[2])}, {starting[0]} from {md_text(starting[1])}</td></tr>')
+    sign_rows = []
+    for n, a, b, el, sym in bd.SIGNS:
+        url, _ = shop_link("noths", f"{n.lower()} gifts")
+        sign_rows.append(
+            f'<tr id="sign-{n.lower()}"><th scope="row" class="bh-name">{n}</th><td data-label="Dates">{md_text(a)} to {md_text(b)}</td>'
+            f'<td data-label="Element">{el}</td><td data-label="Symbol">{sym.capitalize()}</td>'
+            f'<td><a class="button button-small" href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank">Shop {n} gifts</a>'
+            f'{etsy_link(n.lower() + " zodiac gift", "Browse on Etsy")}</td></tr>')
+    rhyme_rows = "\n".join(f'<tr><th scope="row" class="bh-name">{d}</th><td>{esc(line[0].upper() + line[1:])}</td></tr>' for d, line in bd.RHYME)
+    feb_stone, feb_flower = MONTHS[1][1].lower(), bf.MONTHS[1][1].lower()
+
+    updated = data_date("tools/birthday.py")
+    aries = next(s for s in bd.SIGNS if s[0] == "Aries")
+    faq = [(q, a.format(aries="Aries", aries_start=md_text(aries[1]), aries_end=md_text(aries[2]))) for q, a in bd.FAQ]
+    faq_html = "\n".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
+    ld = {"@context": "https://schema.org", "@graph": [
+        webpage_ld("What day was I born? Birthday finder", path, updated),
+        {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]}
+    extra_head = '<script type="application/ld+json">' + json.dumps(ld) + "</script>"
+    card("birthday", "Free birthday finder", "What day was I born? Weekday, birthstone, flower and star sign", art.birthday_cake())
+
+    sources = bd.SOURCES + [BS_SOURCES[0], bf.SOURCES[0]]
+    body = f"""
+<section class="band">
+  <div class="wrap hero-small">
+    <div class="hero-text">
+      <h1>What day was I born? Your weekday, birthstone, birth flower and star sign</h1>
+      <p class="lede">{esc(birthday_answer())} {esc(bd.INTRO)}</p>
+    </div>
+  </div>
+</section>
+
+<section id="finder" class="wrap">
+  <div class="panel">
+    <h2>Birthday finder</h2>
+    <form id="d-form" class="cal-form" autocomplete="off">
+      <span class="cf cf-half"><label for="d-day">Day</label><select id="d-day">{day_opts}</select></span>
+      <span class="cf cf-half"><label for="d-month">Month</label><select id="d-month">{month_opts}</select></span>
+      <span class="cf"><label for="d-year">Year</label><input type="text" id="d-year" inputmode="numeric" maxlength="4" value="{ex[0]}"></span>
+      <button type="submit" class="button">Show my birthday</button>
+    </form>
+    <p id="d-msg" role="status"></p>
+    <div class="result" aria-live="polite">
+      <div class="material" id="d-panel" {tint(m0[4])}>
+        <p class="result-label" id="d-date">{p["date"]}</p>
+        <p class="material-name"><span id="d-weekday">{p["weekday"]}</span></p>
+        <p id="d-rhyme">&ldquo;{esc(p["rhyme"][0].upper() + p["rhyme"][1:])}&rdquo;</p>
+        <p id="d-next"></p>
+      </div>
+      <div class="ideas bday">
+        <h3 id="d-stone-title">Birthstone: {esc(m0[1])}</h3>
+        <div class="with-img"><img class="thumb thumb-art" id="d-stone-img" src="{gem_img(m0[1])}" alt="" width="64" height="64"><p id="d-stone-note"><a href="/birthstones#{m0[0].lower()}">More about {esc(m0[0])} birthstones</a></p></div>
+        <div class="gifts" id="d-stone-gifts">
+{gift_cards(m0[6])}
+        </div>
+        <h3 id="d-flower-title">Birth flower: {esc(f0[1])}</h3>
+        <div class="with-img"><img class="thumb thumb-art" id="d-flower-img" src="{flower_img(f0[1])}" alt="" width="64" height="64"><p id="d-flower-note">Meaning: {esc(f0[5])}. <a href="/birth-flowers#{f0[0].lower()}">More about {esc(f0[0])} flowers</a></p></div>
+        <div class="gifts" id="d-flower-gifts">
+{gift_cards(f0[8])}
+        </div>
+        <h3 id="d-sign-title">Star sign: {esc(p["sign"])}</h3>
+        <p id="d-sign-note">{md_text(sign0[1])} to {md_text(sign0[2])}. {sign0[3]} sign, symbol the {sign0[4]}.</p>
+        <div class="gifts" id="d-sign-gifts">
+{gift_cards(sign_gifts(p["sign"]))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="list" class="wrap">
+  <h2>Birthstone, birth flower and star signs by month</h2>
+  {byline(updated, sources)}
+  <div class="table-wrap">
+    <table class="stack">
+      <thead><tr><th scope="col">Month</th><th scope="col">Birthstone</th><th scope="col">Birth flower</th><th scope="col">Star signs</th></tr></thead>
+      <tbody>
+{chr(10).join(month_rows)}
+      </tbody>
+    </table>
+  </div>
+  <p>{esc(birthday_example())}</p>
+</section>
+
+<section id="days" class="wrap prose-wide">
+  <h2>Monday's child: the rhyme for each day of the week</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Born on a</th><th scope="col">The rhyme says</th></tr></thead>
+      <tbody>
+{rhyme_rows}
+      </tbody>
+    </table>
+  </div>
+{chr(10).join(f"  <p>{esc(t)}</p>" for t in bd.RHYME_NOTES)}
+</section>
+
+<section id="signs" class="wrap">
+  <h2>Star sign dates</h2>
+{chr(10).join(f'  <p class="intro">{esc(t)}</p>' for t in bd.SIGN_NOTES)}
+  <div class="table-wrap">
+    <table class="stack">
+      <thead><tr><th scope="col">Star sign</th><th scope="col">Dates</th><th scope="col">Element</th><th scope="col">Symbol</th><th scope="col">Shop</th></tr></thead>
+      <tbody>
+{chr(10).join(sign_rows)}
+      </tbody>
+    </table>
+  </div>
+  <h3 id="leap-day">Born on 29 February</h3>
+  <p class="intro">{esc(bd.LEAP_NOTE.format(stone=feb_stone, flower=feb_flower))}</p>
+</section>
+
+{related(path)}
+
+<section class="wrap faq">
+  <h2>Common questions</h2>
+{faq_html}
+</section>
+
+<script>
+const MONTHS = {json.dumps(months_json)};
+const SIGNS = {json.dumps(signs_json)};
+const RHYME = {json.dumps(dict(bd.RHYME))};
+const FIRST = {bd.FIRST_YEAR};
+const $ = (id) => document.getElementById(id);
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MNAMES = MONTHS.map((m) => m.month);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const fmt = (d) => d.getDate() + " " + MNAMES[d.getMonth()] + " " + d.getFullYear();
+function signFor(m, d) {{
+  const k = m * 100 + d;
+  return SIGNS.find((s) => {{
+    const a = s.s[0] * 100 + s.s[1], b = s.e[0] * 100 + s.e[1];
+    return a <= b ? k >= a && k <= b : k >= a || k <= b;
+  }});
+}}
+function gifts(box, list) {{
+  $(box).replaceChildren(...list.map((g) => {{
+    const a = document.createElement("a");
+    a.className = "gift"; a.href = g.url; a.rel = "sponsored nofollow noopener"; a.target = "_blank";
+    const n = document.createElement("span"); n.className = "gift-name"; n.textContent = g.label;
+    const s = document.createElement("span"); s.className = "gift-shop"; s.textContent = "Shop at " + g.shop;
+    a.append(n, s); return a;
+  }}));
+}}
+function link(text, href) {{ const a = document.createElement("a"); a.href = href; a.textContent = text; return a; }}
+function nextBirthday(m, d) {{
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  for (let y = now.getFullYear(); y < now.getFullYear() + 9; y++) {{
+    const b = new Date(y, m - 1, d);
+    if (b.getMonth() === m - 1 && b >= now) return b;
+  }}
+}}
+function show(y, m, d) {{
+  const date = new Date(y, m - 1, d);
+  const thisYear = new Date().getFullYear();
+  if (date.getMonth() !== m - 1) {{ $("d-msg").textContent = MNAMES[m - 1] + " " + y + " has no " + d + "."; return false; }}
+  if (!(y >= FIRST && y <= thisYear)) {{ $("d-msg").textContent = "Enter a year from " + FIRST + " to " + thisYear + "."; return false; }}
+  $("d-msg").textContent = "";
+  const wd = DAYS[date.getDay()];
+  const mo = MONTHS[m - 1], sg = signFor(m, d);
+  $("d-date").textContent = fmt(date);
+  $("d-weekday").textContent = wd;
+  $("d-rhyme").textContent = "\u201c" + cap(RHYME[wd]) + "\u201d";
+  const nb = nextBirthday(m, d);
+  $("d-next").textContent = nb ? (m === 2 && d === 29 ? "The next 29 February is " : "Your next birthday is ") + DAYS[nb.getDay()] + " " + fmt(nb) + "." : "";
+  $("d-panel").style.setProperty("--c", mo.sc);
+  $("d-stone-title").textContent = "Birthstone: " + mo.stone;
+  $("d-stone-img").src = mo.simg;
+  $("d-stone-note").replaceChildren(link("More about " + mo.month + " birthstones", "/birthstones#" + mo.month.toLowerCase()));
+  gifts("d-stone-gifts", mo.sg);
+  $("d-flower-title").textContent = "Birth flower: " + mo.flower;
+  $("d-flower-img").src = mo.fimg;
+  $("d-flower-note").replaceChildren("Meaning: " + mo.fmean + ". ", link("More about " + mo.month + " flowers", "/birth-flowers#" + mo.month.toLowerCase()));
+  gifts("d-flower-gifts", mo.fg);
+  $("d-sign-title").textContent = "Star sign: " + sg.name;
+  $("d-sign-note").textContent = sg.dates + ". " + sg.el + " sign, symbol the " + sg.sym + ".";
+  gifts("d-sign-gifts", sg.g);
+  return true;
+}}
+$("d-form").addEventListener("submit", (e) => {{
+  e.preventDefault();
+  const y = Number($("d-year").value.trim()), m = Number($("d-month").value), d = Number($("d-day").value);
+  if (show(y, m, d)) history.replaceState(null, "", "#" + y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"));
+}});
+const hm = location.hash.match(/^#([0-9]{{4}})-([0-9]{{2}})-([0-9]{{2}})$/);
+if (hm) {{
+  const [y, m, d] = hm.slice(1).map(Number);
+  $("d-year").value = y; $("d-month").value = m; $("d-day").value = d;
+  show(y, m, d);
+}} else {{
+  show({ex[0]}, {ex[1]}, {ex[2]});
+}}
+</script>
+"""
+    return page("What Day Was I Born? Weekday, Birthstone and Star Sign | Paper to Pearl",
+                "Find the day of the week you were born, with your birthstone, birth flower, star sign and Monday's child rhyme line, plus gift ideas for each.",
+                path, body, extra_head, crumb="What day was I born?", img="birthday")
 
 
 # ---------- party games: /mr-and-mrs-questions and /hen-party-games ----------
@@ -2738,6 +3015,7 @@ def main():
     write("calendar.html", build_calendar())
     write("mothers-day-searches.html", build_mothers_day_searches())
     write("widget.html", build_widget())
+    write("birthday.html", build_birthday())
     write("mr-and-mrs-questions.html", build_mr_and_mrs())
     write("hen-party-games.html", build_hen_games())
     write("hen-party-bingo.html", build_hen_bingo())
@@ -2755,6 +3033,7 @@ def main():
     write("calendar.html", build_calendar())
     write("mothers-day-searches.html", build_mothers_day_searches())
     write("widget.html", build_widget())
+    write("birthday.html", build_birthday())
     write("mr-and-mrs-questions.html", build_mr_and_mrs())
     write("hen-party-games.html", build_hen_games())
     write("hen-party-bingo.html", build_hen_bingo())

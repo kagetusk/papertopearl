@@ -7,6 +7,15 @@
   <description>Free UK gift tools: anniversary gifts by year, birthstones, occasion dates and more.</description>
   <language>en-gb</language>
   <item>
+    <title>What day was I born?</title>
+    <link>https://papertopearl.co.uk/birthday</link>
+    <guid isPermaLink="true">https://papertopearl.co.uk/birthday</guid>
+    <description>Enter a date of birth to see the day of the week, birthstone, birth flower and star sign, with gift ideas.</description>
+    <pubDate>Tue, 29 Dec 2026 09:00:00 +0000</pubDate>
+    <enclosure url="https://papertopearl.co.uk/img/pins/birthday.png" type="image/png" length="0"/>
+    <media:content url="https://papertopearl.co.uk/img/pins/birthday.png" medium="image" type="image/png"/>
+  </item>
+  <item>
     <title>UK calendar</title>
     <link>https://papertopearl.co.uk/calendar</link>
     <guid isPermaLink="true">https://papertopearl.co.uk/calendar</guid>

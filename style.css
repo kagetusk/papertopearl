@@ -361,3 +361,7 @@ figcaption { margin-top: 10px; }
   .stack th, .stack td { border: 0; padding: 2px 0; }
   .stack td::before { content: attr(data-label) ": "; font-weight: 600; }
 }
+
+/* Birthday finder: space between the birthstone, flower and star sign groups */
+.bday h3 { margin: 32px 0 8px; }
+.bday h3:first-child { margin-top: 0; }

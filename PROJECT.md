@@ -1,6 +1,6 @@
 # Paper to Pearl: project brief
 
-Last updated: 28 December 2026 (UK calendar tool, fact-check of live pages, Mother's Day upgrade, search data page, countdown widget, home and birthstones reviews)
+Last updated: 29 December 2026 (birthday profile tool `/birthday`; earlier: UK calendar tool, fact-check of live pages, Mother's Day upgrade, search data page, countdown widget, home and birthstones reviews)
 
 ## What it is
 
@@ -95,6 +95,7 @@ Success measures, in order: pages indexed, impressions and clicks in Search Cons
 | `/bank-holidays` UK bank holidays this year and next, by nation, with countdown and long weekends | bank holidays 2027 (40,500) | 15 Dec 2026 |
 | `/calendar` UK calendar for this year and next, with bank holidays, occasions, clock changes, working days, printable PDFs, and a tool to add your own birthdays and anniversaries (print or one .ics file) | 2027 calendar uk (4,400) | 28 Dec 2026 |
 | `/widget` Countdown box for other websites: picker, preview, copyable iframe code for every occasion (boxes at `/embed/<key>`, noindex) | For outreach and links, not a search target | 28 Dec 2026 |
+| `/birthday` What day was I born: weekday, Monday's child rhyme line, next birthday, birthstone, birth flower and star sign for any date from 1900, with gifts for each; tables by month, star sign and weekday. Data in `tools/birthday.py` | what day was i born (1,000) | 29 Dec 2026 |
 | `/mr-and-mrs-questions` 72 questions with a picker and printable list | mr and mrs questions (5,400), mr and mrs game (1,300), mr and mrs questions for hen do (1,000) | 27 Dec 2026 |
 | `/hen-party-games` 15 games with a filter, 12 dares and 12 bride questions | hen party games (6,600), hen do games (6,600), hen do dares (320), hen do quiz (260) | 27 Dec 2026 |
 | `/hen-party-bingo` Bingo card maker, printed two to a page | hen party bingo (480), hen do bingo (480) | 27 Dec 2026 |
@@ -109,7 +110,7 @@ The Tuesday weekly run takes the first undone item here. The Friday run (until 5
 
 1. Done 15 Dec 2026. UK bank holidays (`/bank-holidays`) (T2): "bank holidays 2027" 40,500, KD 13, peaking November to January. Every bank holiday for this year and next for England and Wales, Scotland and Northern Ireland, read from `tools/bank-holidays.json` (the GOV.UK feed, saved weekly by `.github/workflows/bank-holidays.yml`; never typed in, and never fetched from gov.uk during the build, which cannot reach it). If the file is missing, run that workflow by hand first. Include any one-off bank holidays the feed lists, with its notes, a countdown to the next one, "add to calendar", and a short long-weekend and Easter gifts section. Build it in the occasions style.
 2. Done 22 Dec 2026. Birth flower finder (`/birth-flowers`): birth flower by month, 590, KD 24. Include sections on flower meanings (1,900, KD 21) and "month flowers" (1,000, KD 13) on the same page, not separate pages (C7).
-3. Birthday profile tool (`/birthday`) (B2): enter a date, get the day of the week born, birthstone, birth flower and star sign, with gifts for each. "what day was i born" 1,000, KD 43. Needs item 2 first.
+3. Done 29 Dec 2026. Birthday profile tool (`/birthday`) (B2): enter a date, get the day of the week born, birthstone, birth flower and star sign, with gifts for each. "what day was i born" 1,000, KD 43. Needs item 2 first.
 4. Milestone birthday gift finder (`/milestone-birthday-gifts`) (B3): ONE tool page, pick an age (18, 21, 30, 40, 50, 60, 70, 80), see ideas and any UK traditions. 60th 14,800, 18th 12,100, 40th, 50th and 70th 8,100 each, KD 16 to 26. Do not make one page per age.
 5. Baby shower gifts (`/baby-shower-gifts`) (T5): 18,100, KD 21. What a UK baby shower is, what to bring, and gift ideas.
 6. Wedding gifts (`/wedding-gifts`) (T5): 14,800, KD 21. UK wedding gift list etiquette and gift ideas. No made-up spending figures.
