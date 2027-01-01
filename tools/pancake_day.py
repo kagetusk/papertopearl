@@ -9,6 +9,7 @@ PANCAKE_DAY = {
     "key": "pancake-day",
     "name": "Pancake Day",
     "short": "Pancake Day",
+    "minor": True,  # never takes the main nav place of a bigger gift occasion
     "added": "2027-01-01",
     "blurb": "Shrove Tuesday and Ash Wednesday for the next five years, a live countdown and gifts for the kitchen.",
     "accent": "#2F6F8F",

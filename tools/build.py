@@ -415,12 +415,14 @@ LOGO_W = round(LOGO_H * int(_vb.group(1)) / int(_vb.group(2)))
 
 
 def next_occasion_link():
-    """The nearest occasion from the build day goes in the main nav, so its page gets a link from
-    every page during its peak. The daily offer rebuild moves it on after the day passes."""
+    """The nearest main gift occasion from the build day goes in the main nav, so its page gets a link
+    from every page during its peak. An occasion marked "minor" (Pancake Day) never takes that place: while
+    it is the nearer date, its link sits in front. The daily offer rebuild moves the links on after each date."""
     from occasions import OCCASIONS
-    soonest = min(OCCASIONS, key=lambda o: min(d for d in (o["date"](TODAY.year), o["date"](TODAY.year + 1)) if d >= TODAY))
-    label = soonest.get("nav", soonest["short"])
-    return f'<a href="/{soonest["key"]}">{esc(label)}</a>'
+    when = lambda o: min(d for d in (o["date"](TODAY.year), o["date"](TODAY.year + 1)) if d >= TODAY)
+    order = sorted(OCCASIONS, key=when)
+    main = next(i for i, o in enumerate(order) if not o.get("minor"))
+    return "\n      ".join(f'<a href="/{o["key"]}">{esc(o.get("nav", o["short"]))}</a>' for o in order[:main + 1])
 
 
 HEADER_TMPL = HEADER_TMPL.replace("NEXT_OCCASION", next_occasion_link())
