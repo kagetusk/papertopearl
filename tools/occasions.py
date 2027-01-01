@@ -7,6 +7,7 @@ import datetime
 
 from easter_page import EASTER
 from mothers_day import MOTHERS_DAY
+from pancake_day import PANCAKE_DAY
 
 
 def easter(year):
@@ -53,6 +54,16 @@ def mothering_sunday(year):
     return easter(year) - datetime.timedelta(days=21)
 
 
+def shrove_tuesday(year):
+    """Pancake Day: 47 days before Easter Sunday, the day before Ash Wednesday."""
+    return easter(year) - datetime.timedelta(days=47)
+
+
+def ash_wednesday(year):
+    """The first day of Lent."""
+    return easter(year) - datetime.timedelta(days=46)
+
+
 def nth_sunday(year, month, n):
     d = datetime.date(year, month, 1)
     d += datetime.timedelta(days=(6 - d.weekday()) % 7)
@@ -69,6 +80,12 @@ def us_mothers_day(year):
 
 
 OCCASIONS = [
+    {
+        **PANCAKE_DAY,
+        "date": shrove_tuesday,
+        "columns": [("Pancake Day", shrove_tuesday), ("Ash Wednesday", ash_wednesday), ("Easter Sunday", easter)],
+        "dates": {"pancake_day": shrove_tuesday, "ash_wednesday": ash_wednesday, "easter_sunday": easter},
+    },
     {
         **MOTHERS_DAY,
         "date": mothering_sunday,

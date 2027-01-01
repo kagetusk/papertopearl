@@ -25,7 +25,7 @@
  },
  "/calendar": {
   "date": "2027-01-01",
-  "hash": "86e98de9b883032d831ce6080aee55eaaab17c5654eace8eee941e487ea07e70"
+  "hash": "1774f6733b28a37a3b28e80692141c74c2f086157de6ce219374a544cc968979"
  },
  "/christmas-countdown": {
   "date": "2027-01-01",
@@ -59,6 +59,10 @@
   "date": "2026-12-27",
   "hash": "357c4cd0cabfdaa48ea1bc2fd7c82fc3baf966c3b5ae7198ed25e1679dccbad3"
  },
+ "/pancake-day": {
+  "date": "2027-01-01",
+  "hash": "60b2bd4a3920ef92552f8b369e9cfc2a684a926d269fa08896879c1375d019c3"
+ },
  "/privacy": {
   "date": "2026-12-28",
   "hash": "95986e0dd7f3ae33430aaa2436d04a131d56f0905da213c50b516153cc6c5572"
@@ -68,7 +72,7 @@
   "hash": "c4da639388a08c24c617f1d19f0d75f633873936c010065140702a4b26183c23"
  },
  "/widget": {
-  "date": "2026-12-28",
-  "hash": "392d4efe2bd4ed9e9a3ebf11a3349b8c102b175baeb4337e476984034aa8a742"
+  "date": "2027-01-01",
+  "hash": "357be50738eb4bc308be3658dd428c66b3b8c3e83c487674b5f42f8431f8ca23"
  }
 }
