@@ -24,7 +24,7 @@ a { color: #1F2A44; }
 <p class="by"><a href="https://papertopearl.co.uk/christmas-countdown?ref=widget" target="_blank" rel="nofollow noopener">Paper to Pearl</a></p>
 </main>
 <script>
-const NAME = "Christmas", DATES = ["2027-12-25", "2028-12-25", "2029-12-25", "2030-12-25", "2031-12-25", "2032-12-25", "2033-12-25", "2034-12-25", "2035-12-25", "2036-12-25", "2037-12-25"];
+const NAME = "Christmas", DATES = ["2027-12-25", "2028-12-25", "2029-12-25", "2030-12-25", "2031-12-25", "2032-12-25", "2033-12-25", "2034-12-25", "2035-12-25", "2036-12-25", "2037-12-25", "2038-12-25"];
 function show() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const next = DATES.map((s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }).find((d) => d >= today);

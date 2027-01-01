@@ -24,7 +24,7 @@ a { color: #1F2A44; }
 <p class="by"><a href="https://papertopearl.co.uk/valentines-day?ref=widget" target="_blank" rel="nofollow noopener">Paper to Pearl</a></p>
 </main>
 <script>
-const NAME = "Valentine's Day", DATES = ["2027-02-14", "2028-02-14", "2029-02-14", "2030-02-14", "2031-02-14", "2032-02-14", "2033-02-14", "2034-02-14", "2035-02-14", "2036-02-14", "2037-02-14"];
+const NAME = "Valentine's Day", DATES = ["2027-02-14", "2028-02-14", "2029-02-14", "2030-02-14", "2031-02-14", "2032-02-14", "2033-02-14", "2034-02-14", "2035-02-14", "2036-02-14", "2037-02-14", "2038-02-14"];
 function show() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const next = DATES.map((s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }).find((d) => d >= today);

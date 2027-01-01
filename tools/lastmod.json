@@ -8,8 +8,8 @@
   "hash": "af239feae5efd17f1957e19f31d0338ebb5517758525c3bd84394f25960854c1"
  },
  "/bank-holidays": {
-  "date": "2026-12-29",
-  "hash": "b9db30c9aa73c55efb4b7fffed303036c45ecf214667d6f7a3e1c20549f7e574"
+  "date": "2027-01-01",
+  "hash": "7e5cde4a23314f831b5856aba29a92e45e447ca83f4e92188e81216a578ae6fe"
  },
  "/birth-flowers": {
   "date": "2026-12-28",
@@ -24,20 +24,20 @@
   "hash": "3fc2b04b3ef1065d751917323b6df6333271ba63a4f6907f9029f0622f6bd465"
  },
  "/calendar": {
-  "date": "2026-12-28",
-  "hash": "cb68170c8f31aae738b9a47c0fb37453c004526a22787331d89e6ffd8ad88d50"
+  "date": "2027-01-01",
+  "hash": "86e98de9b883032d831ce6080aee55eaaab17c5654eace8eee941e487ea07e70"
  },
  "/christmas-countdown": {
-  "date": "2026-12-28",
-  "hash": "f25f988de9042898be082563ba18c1691829717dfb8448fdd71c8f5618900202"
+  "date": "2027-01-01",
+  "hash": "1c037f430fcae02886ca4cb15e517cf80859df953d3a46ae05491a55790b6050"
  },
  "/easter": {
-  "date": "2026-12-28",
-  "hash": "c5836ac1733fe966b2a78535564476f3ac3e2e624c57a2412ce9c685be04b973"
+  "date": "2027-01-01",
+  "hash": "43fe2a12550fd7b375c4f24149519c5264fc939c9257db105f4b126bb0d7d793"
  },
  "/fathers-day": {
-  "date": "2026-12-28",
-  "hash": "4649dbaf6633c518f4952c4727510001c1b1d3953fe907a67d5e3e76fecb64f0"
+  "date": "2027-01-01",
+  "hash": "df0a4071134360be0781c9f40e1862d1621a58cca7af591bf64f5eeb7bd612ae"
  },
  "/hen-party-bingo": {
   "date": "2026-12-27",
@@ -48,8 +48,8 @@
   "hash": "381ce4da4d7791a083fd0c12bd4ea072db96cf64316c9653fe2770a4edbb01a0"
  },
  "/mothers-day": {
-  "date": "2026-12-28",
-  "hash": "cd6d0343703f84d6e6a902fd61ebe4a71dbd6e4d9ee43ae719208ff1f2afaf76"
+  "date": "2027-01-01",
+  "hash": "0dd704dd93828c6eb986ba45b6ab69bb4f50ff8262d41eb3f6822d8dcb9c1cc6"
  },
  "/mothers-day-searches": {
   "date": "2026-12-28",
@@ -64,8 +64,8 @@
   "hash": "95986e0dd7f3ae33430aaa2436d04a131d56f0905da213c50b516153cc6c5572"
  },
  "/valentines-day": {
-  "date": "2026-12-28",
-  "hash": "f5afd405c1a9f0828d4c198ffabcfe778a201242355aab6f2a69b6b4fa6b7bdb"
+  "date": "2027-01-01",
+  "hash": "c4da639388a08c24c617f1d19f0d75f633873936c010065140702a4b26183c23"
  },
  "/widget": {
   "date": "2026-12-28",
